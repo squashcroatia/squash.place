@@ -1,5 +1,6 @@
 ---
 import "../styles/site.css";
+import Brand from "../components/Brand.astro";
 const { title = "Squash.place — Vijesti iz squasha", description = "Squash vijesti iz Hrvatske i svijeta." } = Astro.props;
 ---
 <!doctype html>
@@ -15,7 +16,7 @@ const { title = "Squash.place — Vijesti iz squasha", description = "Squash vij
     <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
     <header class="masthead">
       <div class="frame bar">
-        <a class="wordmark" href="/" aria-label="Squash.place, naslovnica"><i aria-hidden="true"></i> squash<span>.place</span></a>
+        <Brand />
         <nav aria-label="Rubrike">
           <a href="/#hrvatska">Hrvatska</a>
           <a href="/#svijet">Svijet</a>
@@ -24,6 +25,6 @@ const { title = "Squash.place — Vijesti iz squasha", description = "Squash vij
       </div>
     </header>
     <main id="sadrzaj" class="frame"><slot /></main>
-    <footer><div class="frame"><a class="wordmark" href="/">squash<span>.place</span></a><span>Testno izdanje</span></div></footer>
+    <footer><div class="frame"><Brand /><span>Testno izdanje</span></div></footer>
   </body>
 </html>
