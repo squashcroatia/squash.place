@@ -1,0 +1,8 @@
+---
+const { theme, label } = Astro.props;
+---
+<div class:list={["court", theme]} aria-hidden="true">
+  <div class="court-lines"><span></span></div>
+  <span class="court-ball"></span>
+  <span class="court-label">{label}</span>
+</div>

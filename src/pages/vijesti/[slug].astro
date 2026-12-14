@@ -1,0 +1,27 @@
+---
+import Site from "../../layouts/Site.astro";
+import Court from "../../components/Court.astro";
+import { articles } from "../../articles.js";
+export function getStaticPaths() {
+  return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+}
+const { article } = Astro.props;
+---
+<Site title={`${article.title} — Squash.place`} description={article.summary}>
+  <article class="story">
+    <a class="back" href="/">← Sve vijesti</a>
+    <header>
+      <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time></div>
+      <h1>{article.title}</h1>
+      <p class="intro">{article.summary}</p>
+    </header>
+    <Court theme={article.theme} label={article.label} />
+    <div class="story-body">
+      {article.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <section class="sources" aria-labelledby="sources">
+        <h2 id="sources">Izvori</h2>
+        <ul>{article.sources.map((source) => <li><a href={source.url}>{source.name}</a></li>)}</ul>
+      </section>
+    </div>
+  </article>
+</Site>

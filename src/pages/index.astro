@@ -1,0 +1,33 @@
+---
+import Site from "../layouts/Site.astro";
+import Court from "../components/Court.astro";
+import { articles } from "../articles.js";
+const [lead, ...more] = articles;
+---
+<Site>
+  <div class="edition" id="olimpijske-igre"><h1>Vijesti iz squasha</h1><span>Testno izdanje</span></div>
+  <article class="lead">
+    <div class="lead-copy">
+      <div class="meta"><span>{lead.category}</span><time datetime={lead.date}>{lead.dateLabel}</time></div>
+      <h2><a href={`/vijesti/${lead.slug}/`}>{lead.title}</a></h2>
+      <p>{lead.summary}</p>
+      <a class="button" href={`/vijesti/${lead.slug}/`}>Pročitaj članak <span aria-hidden="true">↗</span></a>
+    </div>
+    <Court theme={lead.theme} label={lead.label} />
+  </article>
+  <section class="news" aria-labelledby="turniri">
+    <div class="section-title"><h2 id="turniri">S turnira</h2></div>
+    <div class="cards">
+      {more.map((article) => (
+        <article class="card" id={article.theme === "croatia" ? "hrvatska" : "svijet"}>
+          <a class="card-visual" href={`/vijesti/${article.slug}/`} aria-label={article.title}><Court theme={article.theme} label={article.label} /></a>
+          <div class="card-copy">
+            <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time></div>
+            <h3><a href={`/vijesti/${article.slug}/`}>{article.title}</a></h3>
+            <p>{article.summary}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Site>

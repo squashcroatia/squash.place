@@ -1,0 +1,29 @@
+---
+import "../styles/site.css";
+const { title = "Squash.place — Vijesti iz squasha", description = "Squash vijesti iz Hrvatske i svijeta." } = Astro.props;
+---
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
+    <header class="masthead">
+      <div class="frame bar">
+        <a class="wordmark" href="/" aria-label="Squash.place, naslovnica"><i aria-hidden="true"></i> squash<span>.place</span></a>
+        <nav aria-label="Rubrike">
+          <a href="/#hrvatska">Hrvatska</a>
+          <a href="/#svijet">Svijet</a>
+          <a href="/#olimpijske-igre">Olimpijske igre</a>
+        </nav>
+      </div>
+    </header>
+    <main id="sadrzaj" class="frame"><slot /></main>
+    <footer><div class="frame"><a class="wordmark" href="/">squash<span>.place</span></a><span>Testno izdanje</span></div></footer>
+  </body>
+</html>
