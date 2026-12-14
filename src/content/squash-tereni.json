@@ -1,0 +1,187 @@
+[
+  {
+    "name": "SQUASHer Osijek",
+    "city": "Brijest",
+    "address": "Ulica Zapadno predgrađe bb",
+    "postal": "31000",
+    "phone": "+385 91 203 2444",
+    "contactUrl": "https://www.squasher.hr/",
+    "note": "Rezervacija termina putem aplikacije PLAYOFF."
+  },
+  {
+    "name": "Start Fun Čavle",
+    "city": "Buzdohanj",
+    "address": "Rakovo selo 4",
+    "postal": "51219",
+    "phone": "+385 91 4455 567",
+    "contactUrl": "https://startfun.sporty.plus/",
+    "source": "https://start-fun.hr/online-rezervacija-terena/",
+    "note": "Sportski centar na području Općine Čavle. Rezervacija preko SportyPlusa."
+  },
+  {
+    "name": "Squash Arena Čakovec",
+    "city": "Čakovec",
+    "address": "Športska ulica bb",
+    "postal": "40000",
+    "phone": "+385 98 923 0943",
+    "email": "arenacakovec@gmail.com",
+    "contactUrl": "https://openresa.com/club/squasharenacakovec",
+    "source": "https://ballejaune.com/club/squasharenacakovec/contact",
+    "note": "Dva squash terena. Termin se može rezervirati online."
+  },
+  {
+    "name": "Gama Sportski Centar",
+    "city": "Đakovo",
+    "address": "Makarska ulica 25",
+    "postal": "31400",
+    "phone": "+385 98 917 9889",
+    "email": "gama.sportski.centar@gmail.com",
+    "contactUrl": "https://visitdjakovo.com/Istrazite/fitness/88?p=8824",
+    "source": "https://djakovo.biz/oglas/gama-sportski-centar/",
+    "note": "Za termin na squash terenu nazovite centar."
+  },
+  {
+    "name": "Villa Sunset",
+    "city": "Fuškulin",
+    "address": "Fuškulin 55 d",
+    "postal": "52440",
+    "contactUrl": "https://www.booking.com/hotel/hr/villa-sunset-fuskulin.html",
+    "note": "Privatni teren u sklopu smještaja. Za korištenje se obratite domaćinu preko platforme.",
+    "contactLabel": "Kontakt domaćina i rezervacija"
+  },
+  {
+    "name": "Sportska dvorana Kostrena",
+    "city": "Kostrena",
+    "address": "Žuknica 1b",
+    "postal": "51221",
+    "phone": "+385 99 228 8312",
+    "contactUrl": "https://kd-kostrena.hr/sportski-objekti/sportska-dvorana/",
+    "note": "Dva terena i najam opreme. Jutarnji i popodnevni termini uz rezervaciju."
+  },
+  {
+    "name": "Squash Kutina",
+    "city": "Kutina",
+    "address": "Gradine 3",
+    "postal": "44320",
+    "phone": "+385 98 9886 773",
+    "contactUrl": "https://passsport.com/en/locations/squash-kutina",
+    "source": "https://benefitsystems.hr/en/multisport-facilities/squash-kutina/",
+    "note": "Obavezna rezervacija. Za radno vrijeme i slobodne termine nazovite."
+  },
+  {
+    "name": "Gradska sportska dvorana Novigrad",
+    "city": "Novigrad",
+    "address": "Marketi 2",
+    "postal": "52466",
+    "phone": "+385 99 258 6330",
+    "email": "sportska.dvorana@novigrad.hr",
+    "contactUrl": "https://novigrad.hr/ustanove/neapolis-sport-d-o-o-novigrad/",
+    "source": "https://novigrad.hr/sportska-dvorana/",
+    "note": "Dva squash terena u gradskoj dvorani. Za termin se obratite upravitelju."
+  },
+  {
+    "name": "Sun Gardens Dubrovnik — Sportski centar",
+    "city": "Orašac",
+    "address": "Na Moru 1",
+    "postal": "20235",
+    "phone": "+385 20 361 981",
+    "email": "sports.centre@sungardensdubrovnik.com",
+    "contactUrl": "https://app.sungardensdubrovnik.com/hr/sportski-centar?book=true",
+    "source": "https://www.dubrovniksungardens.com/hr/dozivljaji-u-resortu/resort/sportski-centar",
+    "note": "Stakleni squash teren u resortu. Za najam kontaktirajte sportski centar."
+  },
+  {
+    "name": "Sportski centar Jezero — TK Jezero",
+    "city": "Osijek",
+    "address": "Kupska ulica 31",
+    "postal": "31000",
+    "phone": "+385 31 272 900",
+    "email": "tenis.klub.jezero@gmail.com",
+    "contactUrl": "https://squashosijek.sporty.plus/",
+    "source": "https://tk-jezero.tenis.hr/",
+    "note": "Jedan squash teren. Centar organizira i rekreativnu squash piramidu."
+  },
+  {
+    "name": "Park Plaza Verudela",
+    "city": "Pula",
+    "address": "Verudella 11",
+    "postal": "52100",
+    "phone": "+385 52 590 781",
+    "email": "ppvpres@parkplazacroatia.hr",
+    "contactUrl": "https://www.arenahotels.com/hr/resort/park-plaza-verudela/lokacija",
+    "source": "https://www.arenahotels.com/hr/resort/park-plaza-verudela/sadrzaji",
+    "note": "Teren je u sklopu resorta. Za raspoloživost kontaktirajte recepciju."
+  },
+  {
+    "name": "Squash klub Brod",
+    "city": "Slavonski Brod",
+    "address": "Zagrebačka ulica 230",
+    "postal": "35000",
+    "phone": "+385 98 9175 421",
+    "email": "squashclub.sb@gmail.com",
+    "contactUrl": "https://benefitsystems.hr/objekti/squash-klub-brod/",
+    "note": "Za rezervaciju i cijenu termina obratite se klubu."
+  },
+  {
+    "name": "Valamar Tamaris Resort — Lanterna",
+    "city": "Tar",
+    "address": "Lanterna 6",
+    "postal": "52465",
+    "phone": "+385 52 401 000",
+    "contactUrl": "https://www.valamar.com/hr/hoteli-porec/valamar-tamaris-resort/karta-upute",
+    "source": "https://www.valamar.com/en/hotels-porec/valamar-tamaris-resort/sport-activities",
+    "note": "Squash teren u sezonskom sportskom centru na Lanterna poluotoku kod Poreča."
+  },
+  {
+    "name": "HILL Centar",
+    "city": "Zagreb",
+    "address": "Borčec 44",
+    "postal": "10000",
+    "phone": "+385 1 3470 094",
+    "email": "hillcentar@gmail.com",
+    "contactUrl": "https://www.hillcentar.eu/kontakt/",
+    "source": "https://www.hillcentar.eu/squash/",
+    "note": "Klimatizirani teren. Reketi i loptice mogu se unajmiti na recepciji."
+  },
+  {
+    "name": "Sparta Gym & Spa Rotor",
+    "city": "Zagreb",
+    "address": "Riječka ulica 10",
+    "postal": "10000",
+    "phone": "+385 1 6593 130",
+    "email": "rotor@spartagym.hr",
+    "contactUrl": "https://spartagym.hr/sparta-gym-spa-rotor/squash/",
+    "note": "Klimatizirana dvorana za squash s opremom za najam."
+  },
+  {
+    "name": "Squash centar Zagreb — SC Concordia",
+    "city": "Zagreb",
+    "address": "Klanječka ulica 37a",
+    "postal": "10000",
+    "phone": "+385 91 944 1915",
+    "email": "info@zekpro.hr",
+    "contactUrl": "https://squashcentar.com/contact.html",
+    "source": "https://sc-concordia.com/",
+    "note": "Squash centar Zek-Pro nalazi se u sklopu Concordije."
+  },
+  {
+    "name": "Teniski centar Maksimir",
+    "city": "Zagreb",
+    "address": "V. Ravnice 10",
+    "postal": "10000",
+    "phone": "+385 91 2010 242",
+    "email": "zrinka.sovic@sportskiobjekti.hr",
+    "contactUrl": "https://www.sportskiobjekti.hr/tenis-centar-maksimir/1371?tab=1495",
+    "note": "Jedno squash igralište u gradskom teniskom centru."
+  },
+  {
+    "name": "THE Fitness & Squash Zavrtnica",
+    "city": "Zagreb",
+    "address": "Zavrtnica 17",
+    "postal": "10000",
+    "phone": "+385 1 619 6666",
+    "email": "zavrtnica@thefitness.hr",
+    "contactUrl": "https://www.thefitness.hr/klub/zavrtnica/",
+    "note": "Četiri squash terena. Informacije o terminima na stranici kluba."
+  }
+]

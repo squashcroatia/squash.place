@@ -17,7 +17,10 @@ import { articles, categories, lead } from "../articles.js";
   </article>
   {categories.map(({ name, slug }) => (
     <section class="news" aria-labelledby={slug}>
-      <div class="section-title"><h2 id={slug}>{name}</h2></div>
+      <div class="section-title">
+        <h2 id={slug}>{name}</h2>
+        {slug === "hrvatska" && <a class="directory-link" href="/hrvatska/squash-tereni/">Squash tereni u Hrvatskoj <span aria-hidden="true">↗</span></a>}
+      </div>
       <div class="cards">
         {articles.filter((article) => article.category === name).map((article) => <NewsCard article={article} />)}
       </div>
