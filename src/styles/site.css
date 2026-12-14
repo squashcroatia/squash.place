@@ -28,13 +28,13 @@ a:focus-visible { outline: 3px solid #3773c0; outline-offset: 4px; }
 nav { display: flex; flex-wrap: wrap; column-gap: clamp(14px, 3vw, 36px); row-gap: 8px; }
 nav a { font-size: .88rem; font-weight: 680; text-decoration: none; }
 nav a:hover { color: var(--volt); }
-.ranking-menu { position: relative; z-index: 4; font-size: .88rem; font-weight: 680; }
-.ranking-menu summary { cursor: pointer; list-style: none; }
-.ranking-menu summary::-webkit-details-marker { display: none; }
-.ranking-menu summary::after { content: "⌄"; margin-left: .35rem; }
-.ranking-menu summary:focus-visible { outline: 2px solid var(--volt); outline-offset: 4px; }
-.ranking-menu ul { position: absolute; top: 100%; right: 0; min-width: 13.8rem; margin: .8rem 0 0; padding: .35rem; list-style: none; border: 1px solid #53634e; border-radius: 9px; background: var(--ink); box-shadow: 0 12px 25px #171c1933; }
-.ranking-menu ul a { display: block; padding: .57rem .7rem; }
+.nav-menu { position: relative; z-index: 4; font-size: .88rem; font-weight: 680; }
+.nav-menu summary { cursor: pointer; list-style: none; }
+.nav-menu summary::-webkit-details-marker { display: none; }
+.nav-menu summary::after { content: "⌄"; margin-left: .35rem; }
+.nav-menu summary:focus-visible { outline: 2px solid var(--volt); outline-offset: 4px; }
+.nav-menu ul { position: absolute; top: 100%; right: 0; min-width: 13.8rem; margin: .8rem 0 0; padding: .35rem; list-style: none; border: 1px solid #53634e; border-radius: 9px; background: var(--ink); box-shadow: 0 12px 25px #171c1933; }
+.nav-menu ul a { display: block; padding: .57rem .7rem; }
 .ranking { max-width: 940px; margin: 35px auto 70px; }
 .ranking-head { background: var(--volt); border-radius: 18px; padding: clamp(24px, 5vw, 56px); }
 .ranking-head h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 5rem); line-height: 1; letter-spacing: -.075em; }
@@ -152,6 +152,7 @@ footer .brand-domain { color: #485514; }
   .cards { grid-template-columns: 1fr; }
   .story-body { font-size: 1.06rem; }
   .ranking-menu ul { right: auto; left: -5rem; }
+  .croatia-menu ul { right: auto; left: 0; }
   .calendar-menu ul { left: auto; right: 0; }
   .ranking table { min-width: 480px; }
 }

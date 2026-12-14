@@ -40,5 +40,5 @@ export const leagues = [
     href: "https://skvosh.in/competitions/liga-skvosh-klub-medimurje-zene",
   },
   { name: "Liga Zavrtnica", city: "Zagreb", href: "https://squash.place/" },
-  { name: "SQUASHer liga", city: "Brijest, Osijek", href: "https://www.squasher.hr/" },
+  { name: "SQUASHer liga", city: "Brijest, Osijek", href: "https://www.squasher.hr/", standings: "https://www.squasher.hr/dashboard/league" },
 ];

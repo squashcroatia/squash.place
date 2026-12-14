@@ -20,9 +20,15 @@ const { title = "Squash.place — Vijesti iz squasha", description = "Squash vij
       <div class="frame bar">
         <Brand />
         <nav aria-label="Rubrike">
-          <a href="/#hrvatska">Hrvatska</a>
+          <details class="nav-menu croatia-menu">
+            <summary>Hrvatska</summary>
+            <ul>
+              <li><a href="/#hrvatska">Vijesti iz Hrvatske</a></li>
+              <li><a href="/hrvatska/squash-tereni/">Squash tereni u Hrvatskoj</a></li>
+            </ul>
+          </details>
           <a href="/#svijet">Svijet</a>
-          <details class="ranking-menu">
+          <details class="nav-menu ranking-menu">
             <summary>Ranking</summary>
             <ul>
               {rankingPages.map(({ slug, label }) => <li><a href={`/ranking/${slug}/`}>{label}</a></li>)}
@@ -30,7 +36,7 @@ const { title = "Squash.place — Vijesti iz squasha", description = "Squash vij
               <li><a href={esfRankings.masters}>Masters ESF ljestvica <span aria-hidden="true">↗</span></a></li>
             </ul>
           </details>
-          <details class="ranking-menu calendar-menu">
+          <details class="nav-menu calendar-menu">
             <summary>Kalendar</summary>
             <ul>
               <li><a href="/kalendar/">Natjecanja u Hrvatskoj</a></li>
