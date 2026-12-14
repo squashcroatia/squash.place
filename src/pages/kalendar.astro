@@ -38,8 +38,8 @@ const formatPeriod = (from, to) => dateFormat.formatRange(new Date(from), new Da
               <h3><a href={league.href}>{league.name}</a></h3>
               <p>{league.city}{league.from && league.to ? ` · ${formatPeriod(league.from, league.to)}` : ""}</p>
             </div>
-            <a class="read-link" href={league.standings ?? league.href} aria-label={`${league.standings ? "Poredak uživo" : "Raspored i informacije"}: ${league.name}`}>
-              {league.standings ? "Poredak uživo" : "Raspored i informacije"} <span aria-hidden="true">↗</span>
+            <a class="read-link" href={league.standings ?? league.href} aria-label={`Poredak i informacije: ${league.name}`}>
+              Poredak i informacije <span aria-hidden="true">↗</span>
             </a>
           </li>
         ))}
