@@ -1,7 +1,10 @@
-export const articles = [
+import croatia from "./content/hrvatska.json";
+import world from "./content/svijet.json";
+
+const originalArticles = [
   {
     slug: "squash-olimpijske-igre-la28",
-    category: "Olimpijske igre",
+    category: "Svijet",
     photo: {
       src: "/photos/la28.webp",
       alt: "Dvoje igrača na squash terenu s crvenim linijama",
@@ -77,3 +80,30 @@ export const articles = [
     ],
   },
 ];
+
+export const categories = [
+  { name: "Hrvatska", slug: "hrvatska" },
+  { name: "Svijet", slug: "svijet" },
+];
+
+const courtPhoto = originalArticles[0].photo;
+const addedArticles = [croatia, world].flatMap((items, index) =>
+  items.map((item) => ({
+    ...item,
+    category: categories[index].name,
+    photo: item.slug.includes("junior") ? originalArticles[2].photo : courtPhoto,
+  })),
+);
+const dateFormat = new Intl.DateTimeFormat("hr-HR", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
+
+export const articles = [...originalArticles, ...addedArticles]
+  .map((article) => ({
+    ...article,
+    dateLabel: dateFormat.format(new Date(article.date)),
+    minutes: Math.max(1, Math.ceil(article.paragraphs.join(" ").trim().split(/\s+/).length / 150)),
+  }))
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+export const lead = articles.find((article) => article.slug === "franka-vidovic-quito-2026");

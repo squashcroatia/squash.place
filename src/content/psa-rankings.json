@@ -1,0 +1,327 @@
+{
+  "date": "2026-12-14",
+  "men": [
+    {
+      "rank": 1,
+      "name": "Mostafa Asal",
+      "country": "EGY",
+      "change": 0,
+      "points": 2288.18,
+      "photo": "https://portal.psasquashtour.com/players/043ab3b6d0/pro_headshot?v=7bd4047e0cdb"
+    },
+    {
+      "rank": 2,
+      "name": "Paul Coll",
+      "country": "NZL",
+      "change": 0,
+      "points": 1886.36,
+      "photo": "https://portal.psasquashtour.com/players/0d8a318d8b/pro_headshot?v=92f0825df845"
+    },
+    {
+      "rank": 3,
+      "name": "Diego Elias",
+      "country": "PER",
+      "change": 0,
+      "points": 1697.05,
+      "photo": "https://portal.psasquashtour.com/players/3d14b10a87/pro_headshot?v=cb837b414c02"
+    },
+    {
+      "rank": 4,
+      "name": "Mohamad Zakaria",
+      "country": "EGY",
+      "change": 0,
+      "points": 1243.86,
+      "photo": "https://portal.psasquashtour.com/players/7e9c0c6207/pro_headshot?v=20c08d51e76d"
+    },
+    {
+      "rank": 5,
+      "name": "Karim Gawad",
+      "country": "EGY",
+      "change": 0,
+      "points": 1130.91,
+      "photo": "https://portal.psasquashtour.com/players/2f225301ff/pro_headshot?v=769a6a396107"
+    },
+    {
+      "rank": 6,
+      "name": "Victor Crouin",
+      "country": "FRA",
+      "change": 0,
+      "points": 1077.59,
+      "photo": "https://portal.psasquashtour.com/players/c732492e2f/pro_headshot?v=f6b5c7a013e4"
+    },
+    {
+      "rank": 7,
+      "name": "Joel Makin",
+      "country": "WAL",
+      "change": 0,
+      "points": 817.05,
+      "photo": "https://portal.psasquashtour.com/players/a99f47091c/pro_headshot?v=671f3de439bc"
+    },
+    {
+      "rank": 8,
+      "name": "Marwan ElShorbagy",
+      "country": "ENG",
+      "change": 0,
+      "points": 749.04,
+      "photo": "https://portal.psasquashtour.com/players/de903720b7/pro_headshot?v=1b7489413c2a"
+    },
+    {
+      "rank": 9,
+      "name": "Youssef Ibrahim",
+      "country": "EGY",
+      "change": 0,
+      "points": 663.82,
+      "photo": "https://portal.psasquashtour.com/players/569747557e/pro_headshot?v=42fd84d8caa7"
+    },
+    {
+      "rank": 10,
+      "name": "Aly Abou Eleinen",
+      "country": "EGY",
+      "change": 0,
+      "points": 611.0,
+      "photo": "https://portal.psasquashtour.com/players/c38509add7/pro_headshot?v=0c29d651529d"
+    },
+    {
+      "rank": 11,
+      "name": "Mohamed ElShorbagy",
+      "country": "ENG",
+      "change": 0,
+      "points": 606.0,
+      "photo": "https://portal.psasquashtour.com/players/7b38bf3c51/pro_headshot?v=e8ac204f9d01"
+    },
+    {
+      "rank": 12,
+      "name": "Leonel Cardenas",
+      "country": "MEX",
+      "change": 0,
+      "points": 551.82,
+      "photo": "https://portal.psasquashtour.com/players/dcf4f8f0ed/pro_headshot?v=b63aab6e9d7c"
+    },
+    {
+      "rank": 13,
+      "name": "Yahya Elnawasany",
+      "country": "EGY",
+      "change": 0,
+      "points": 528.13,
+      "photo": "https://portal.psasquashtour.com/players/5e819c3b68/pro_headshot?v=a7e28e3be803"
+    },
+    {
+      "rank": 14,
+      "name": "Eain Yow Ng",
+      "country": "MAS",
+      "change": 1,
+      "points": 491.75,
+      "photo": "https://portal.psasquashtour.com/players/801cae4c4f/pro_headshot?v=abbdb5d0ede6"
+    },
+    {
+      "rank": 15,
+      "name": "Youssef Soliman",
+      "country": "EGY",
+      "change": -1,
+      "points": 447.27,
+      "photo": "https://portal.psasquashtour.com/players/00bce4ae6e/pro_headshot?v=c12ff5bcc510"
+    },
+    {
+      "rank": 16,
+      "name": "Gregoire Marche",
+      "country": "FRA",
+      "change": 0,
+      "points": 437.86,
+      "photo": "https://portal.psasquashtour.com/players/6b23895da5/pro_headshot?v=0ebb51bd6340"
+    },
+    {
+      "rank": 17,
+      "name": "Baptiste Masotti",
+      "country": "FRA",
+      "change": 0,
+      "points": 391.14,
+      "photo": "https://portal.psasquashtour.com/players/cdeca3a068/pro_headshot?v=28764a0d8b24"
+    },
+    {
+      "rank": 18,
+      "name": "Declan James",
+      "country": "JAM",
+      "change": 0,
+      "points": 388.38,
+      "photo": "https://portal.psasquashtour.com/players/e5ed6fd077/pro_headshot?v=69e8bcc479eb"
+    },
+    {
+      "rank": 19,
+      "name": "Dimitri Steinmann",
+      "country": "SUI",
+      "change": 0,
+      "points": 373.73,
+      "photo": "https://portal.psasquashtour.com/players/fc3d2ac48b/pro_headshot?v=d59e9a553959"
+    },
+    {
+      "rank": 20,
+      "name": "Mohamed Abouelghar",
+      "country": "EGY",
+      "change": 0,
+      "points": 372.42,
+      "photo": "https://portal.psasquashtour.com/players/191941f42c/pro_headshot?v=9e25df13e7cf"
+    }
+  ],
+  "women": [
+    {
+      "rank": 1,
+      "name": "Amina Orfi",
+      "country": "EGY",
+      "change": 0,
+      "points": 2169.09,
+      "photo": "https://portal.psasquashtour.com/players/e431450681/pro_headshot?v=b2b28ba05e7c"
+    },
+    {
+      "rank": 2,
+      "name": "Hania El Hammamy",
+      "country": "EGY",
+      "change": 0,
+      "points": 1832.27,
+      "photo": "https://portal.psasquashtour.com/players/7824668333/pro_headshot?v=30ffb203cdb7"
+    },
+    {
+      "rank": 3,
+      "name": "Nour ElSherbini",
+      "country": "EGY",
+      "change": 0,
+      "points": 1680.91,
+      "photo": "https://portal.psasquashtour.com/players/d66f5523c4/pro_headshot?v=17aacfc8d0fa"
+    },
+    {
+      "rank": 4,
+      "name": "Sivasangari Subramaniam",
+      "country": "MAS",
+      "change": 0,
+      "points": 1374.55,
+      "photo": "https://portal.psasquashtour.com/players/2e4a531c2d/pro_headshot?v=bb93fbc54b4d"
+    },
+    {
+      "rank": 5,
+      "name": "Fayrouz Aboelkheir",
+      "country": "EGY",
+      "change": 0,
+      "points": 987.36,
+      "photo": "https://portal.psasquashtour.com/players/60c87da884/pro_headshot?v=444aca204483"
+    },
+    {
+      "rank": 6,
+      "name": "Satomi Watanabe",
+      "country": "JPN",
+      "change": 0,
+      "points": 929.55,
+      "photo": "https://portal.psasquashtour.com/players/ebc086fa74/pro_headshot?v=6b0b50baa10d"
+    },
+    {
+      "rank": 7,
+      "name": "Olivia Weaver",
+      "country": "USA",
+      "change": 0,
+      "points": 875.0,
+      "photo": "https://portal.psasquashtour.com/players/15ee9e10c1/pro_headshot?v=3d935b4cc02e"
+    },
+    {
+      "rank": 8,
+      "name": "Georgina Kennedy",
+      "country": "ENG",
+      "change": 0,
+      "points": 861.67,
+      "photo": "https://portal.psasquashtour.com/players/aab747e496/pro_headshot?v=8323415929fd"
+    },
+    {
+      "rank": 9,
+      "name": "Tinne Gilis",
+      "country": "BEL",
+      "change": 0,
+      "points": 680.45,
+      "photo": "https://portal.psasquashtour.com/players/5013bc1bf9/pro_headshot?v=eed959b31543"
+    },
+    {
+      "rank": 10,
+      "name": "Marina Stefanoni",
+      "country": "USA",
+      "change": 0,
+      "points": 621.68,
+      "photo": "https://portal.psasquashtour.com/players/bd3a7532a7/pro_headshot?v=be28a6d5b366"
+    },
+    {
+      "rank": 11,
+      "name": "Amanda Sobhy",
+      "country": "USA",
+      "change": 0,
+      "points": 603.18,
+      "photo": "https://portal.psasquashtour.com/players/156428868d/pro_headshot?v=a3d3c56bebc3"
+    },
+    {
+      "rank": 12,
+      "name": "Jasmine Hutton",
+      "country": "ENG",
+      "change": 0,
+      "points": 586.67,
+      "photo": "https://portal.psasquashtour.com/players/2d061530f1/pro_headshot?v=c373ef4bfa88"
+    },
+    {
+      "rank": 13,
+      "name": "Nele Gilis",
+      "country": "BEL",
+      "change": 0,
+      "points": 514.95,
+      "photo": "https://portal.psasquashtour.com/players/d3b936b126/pro_headshot?v=3dd209725d8a"
+    },
+    {
+      "rank": 14,
+      "name": "Salma Hany",
+      "country": "EGY",
+      "change": 0,
+      "points": 474.17,
+      "photo": "https://portal.psasquashtour.com/players/b14b79dda8/pro_headshot?v=2a065d5c7182"
+    },
+    {
+      "rank": 15,
+      "name": "Farida Mohamed",
+      "country": "EGY",
+      "change": 5,
+      "points": 460.59,
+      "photo": "https://portal.psasquashtour.com/players/0382906c90/pro_headshot?v=715f8b9b4be5"
+    },
+    {
+      "rank": 16,
+      "name": "Anahat Singh",
+      "country": "IND",
+      "change": 0,
+      "points": 451.41,
+      "photo": "https://portal.psasquashtour.com/players/25728ecdd8/pro_headshot?v=e8cba821cef7"
+    },
+    {
+      "rank": 17,
+      "name": "Nada Abbas",
+      "country": "EGY",
+      "change": -2,
+      "points": 449.08,
+      "photo": "https://portal.psasquashtour.com/players/8076a8cc55/pro_headshot?v=4c79a7b3f9b1"
+    },
+    {
+      "rank": 18,
+      "name": "Rowan Elaraby",
+      "country": "EGY",
+      "change": -1,
+      "points": 441.59,
+      "photo": "https://portal.psasquashtour.com/players/80050f7bfd/pro_headshot?v=4d2c09940867"
+    },
+    {
+      "rank": 19,
+      "name": "Sana Ibrahim",
+      "country": "EGY",
+      "change": -1,
+      "points": 422.73,
+      "photo": "https://portal.psasquashtour.com/players/5d17bb0296/pro_headshot?v=5275028fba34"
+    },
+    {
+      "rank": 20,
+      "name": "Nouran Gohar",
+      "country": "EGY",
+      "change": -1,
+      "points": 411.82,
+      "photo": "https://portal.psasquashtour.com/players/048add43bd/broadcast_headshot?v=0be4ae0ee101"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+---
+import Site from "../../layouts/Site.astro";
+import { officialPsa, rankingDate, rankingPages } from "../../rankings.js";
+
+export function getStaticPaths() {
+  return rankingPages.map((table) => ({ params: { skupina: table.slug }, props: { table } }));
+}
+
+const { table } = Astro.props;
+const dateLabel = new Intl.DateTimeFormat("hr-HR", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+}).format(new Date(rankingDate));
+const pointsFormat = new Intl.NumberFormat("hr-HR", { maximumFractionDigits: 2 });
+---
+<Site title={`${table.label} — Squash.place`}>
+  <section class="ranking">
+    <header class="ranking-head">
+      <h1>{table.label}</h1>
+      <p>Top 20 · Preuzeto <time datetime={rankingDate}>{dateLabel}</time></p>
+      <a class="button" href={officialPsa}>Službena PSA ljestvica <span aria-hidden="true">↗</span></a>
+    </header>
+    <nav class="ranking-tabs" aria-label="PSA ljestvice">
+      {rankingPages.map(({ label, slug }) => <a href={`/ranking/${slug}/`} aria-current={slug === table.slug ? "page" : undefined}>{label}</a>)}
+    </nav>
+    <div class="ranking-scroll" tabindex="0" role="region" aria-label={`Tablica: ${table.label}`}>
+      <table>
+        <caption class="sr-only">{table.label} · prvih 20 prema PSA</caption>
+        <thead><tr><th scope="col">Mjesto</th><th scope="col">Ime</th><th scope="col">Zemlja</th><th scope="col">Promjena</th><th scope="col">Prosjek bodova</th></tr></thead>
+        <tbody>
+          {table.players.map(({ rank, name, country, change, points, photo }) => (
+            <tr>
+              <td class="ranking-number">{rank}</td>
+              <th scope="row">
+                <span class="rank-player">
+                  <span class="rank-portrait" aria-hidden="true">
+                    <span>{name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}</span>
+                    <img src={photo} alt="" width="44" height="44" loading={rank <= 5 ? "eager" : "lazy"} decoding="async" referrerpolicy="no-referrer" />
+                  </span>
+                  {name}
+                </span>
+              </th>
+              <td>{country}</td>
+              <td>
+                <span class:list={["rank-change", { up: change > 0, down: change < 0 }]}>
+                  <span aria-hidden="true">{change === 0 ? "—" : `${change > 0 ? "↑" : "↓"} ${Math.abs(change)}`}</span>
+                  <span class="sr-only">{change === 0 ? "Bez promjene" : `${change > 0 ? "Napredak" : "Pad"} za ${Math.abs(change)}`}</span>
+                </span>
+              </td>
+              <td>{pointsFormat.format(points)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ranking-note">Promjena mjesta u odnosu na prethodnu objavu. Podaci i portreti: PSA Squash Tour.</p>
+  </section>
+</Site>
+<script>
+  for (const image of document.querySelectorAll<HTMLImageElement>(".rank-portrait img")) {
+    image.addEventListener("error", () => { image.hidden = true; }, { once: true });
+    if (image.complete && !image.naturalWidth) image.hidden = true;
+  }
+</script>

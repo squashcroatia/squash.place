@@ -1,11 +1,11 @@
 ---
 import Site from "../layouts/Site.astro";
 import ArticlePhoto from "../components/ArticlePhoto.astro";
-import { articles } from "../articles.js";
-const [lead, ...more] = articles;
+import NewsCard from "../components/NewsCard.astro";
+import { articles, categories, lead } from "../articles.js";
 ---
 <Site>
-  <div class="edition" id="olimpijske-igre"><h1>Vijesti iz squasha</h1><span>Testno izdanje</span></div>
+  <div class="edition"><h1>Vijesti iz squasha</h1><span>Testno izdanje</span></div>
   <article class="lead">
     <div class="lead-copy">
       <div class="meta"><span>{lead.category}</span><time datetime={lead.date}>{lead.dateLabel}</time></div>
@@ -15,20 +15,12 @@ const [lead, ...more] = articles;
     </div>
     <ArticlePhoto photo={lead.photo} priority />
   </article>
-  <section class="news" aria-labelledby="turniri">
-    <div class="section-title"><h2 id="turniri">S turnira</h2></div>
-    <div class="cards">
-      {more.map((article) => (
-        <article class="card" id={article.category === "Hrvatska" ? "hrvatska" : "svijet"}>
-          <ArticlePhoto photo={article.photo} />
-          <div class="card-copy">
-            <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time></div>
-            <h3><a href={`/vijesti/${article.slug}/`}>{article.title}</a></h3>
-            <p>{article.summary}</p>
-            <a class="read-link" href={`/vijesti/${article.slug}/`} aria-label={`Pročitaj članak: ${article.title}`}>Pročitaj članak <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+  {categories.map(({ name, slug }) => (
+    <section class="news" aria-labelledby={slug}>
+      <div class="section-title"><h2 id={slug}>{name}</h2></div>
+      <div class="cards">
+        {articles.filter((article) => article.category === name).map((article) => <NewsCard article={article} />)}
+      </div>
+    </section>
+  ))}
 </Site>

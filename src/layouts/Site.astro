@@ -1,6 +1,7 @@
 ---
 import "../styles/site.css";
 import Brand from "../components/Brand.astro";
+import { esfRankings, rankingPages } from "../rankings.js";
 const { title = "Squash.place — Vijesti iz squasha", description = "Squash vijesti iz Hrvatske i svijeta." } = Astro.props;
 ---
 <!doctype html>
@@ -20,7 +21,14 @@ const { title = "Squash.place — Vijesti iz squasha", description = "Squash vij
         <nav aria-label="Rubrike">
           <a href="/#hrvatska">Hrvatska</a>
           <a href="/#svijet">Svijet</a>
-          <a href="/#olimpijske-igre">Olimpijske igre</a>
+          <details class="ranking-menu">
+            <summary>Ranking</summary>
+            <ul>
+              {rankingPages.map(({ slug, label }) => <li><a href={`/ranking/${slug}/`}>{label}</a></li>)}
+              <li><a href={esfRankings.juniors}>Juniorska ESF ljestvica <span aria-hidden="true">↗</span></a></li>
+              <li><a href={esfRankings.masters}>Masters ESF ljestvica <span aria-hidden="true">↗</span></a></li>
+            </ul>
+          </details>
         </nav>
       </div>
     </header>

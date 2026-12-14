@@ -11,7 +11,7 @@ const { article } = Astro.props;
   <article class="story">
     <a class="back" href="/">← Sve vijesti</a>
     <header>
-      <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time></div>
+      <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time><span>{article.minutes} min čitanja</span></div>
       <h1>{article.title}</h1>
       <p class="intro">{article.summary}</p>
     </header>

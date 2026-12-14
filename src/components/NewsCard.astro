@@ -1,0 +1,12 @@
+---
+const { article } = Astro.props;
+const href = `/vijesti/${article.slug}/`;
+---
+<article class="card">
+  <div class="card-copy">
+    <div class="meta"><time datetime={article.date}>{article.dateLabel}</time><span>{article.minutes} min čitanja</span></div>
+    <h3><a href={href}>{article.title}</a></h3>
+    <p>{article.summary}</p>
+    <a class="read-link" href={href} aria-label={`Pročitaj članak: ${article.title}`}>Pročitaj članak <span aria-hidden="true">↗</span></a>
+  </div>
+</article>
