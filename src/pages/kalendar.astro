@@ -1,0 +1,55 @@
+---
+import Site from "../layouts/Site.astro";
+import { internationalCalendars, leagues, tournaments } from "../calendar.js";
+
+const dateFormat = new Intl.DateTimeFormat("hr-HR", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
+const formatPeriod = (from, to) => dateFormat.formatRange(new Date(from), new Date(to));
+---
+<Site title="Kalendar squash natjecanja — Squash.place" description="Raspored squash natjecanja u Hrvatskoj i službeni kalendari ESF-a i PSA Toura.">
+  <div class="squash-calendar">
+    <header class="ranking-head">
+      <h1>Kalendar squash natjecanja</h1>
+      <p>Objavljeni termini u Hrvatskoj te službeni kalendari ESF-a i PSA Toura.</p>
+    </header>
+    <section class="news" aria-labelledby="turniri">
+      <div class="section-title"><h2 id="turniri">Turniri u Hrvatskoj</h2></div>
+      <ol class="calendar-events">
+        {tournaments.map((event) => (
+          <li>
+            <time class="calendar-date" datetime={event.from}>{formatPeriod(event.from, event.to)}</time>
+            <div>
+              <h3><a href={event.href}>{event.name}</a></h3>
+              <p>{event.city} · {event.type}</p>
+            </div>
+            {event.tentative && <span class="calendar-status">Okvirni termin</span>}
+          </li>
+        ))}
+      </ol>
+      <p class="ranking-note">ESF trenutačno vodi datume i lokacije obaju turnira kao okvirne. Konačne informacije bit će u pozivu organizatora.</p>
+    </section>
+    <section class="news" aria-labelledby="lige">
+      <div class="section-title"><h2 id="lige">Domaće lige</h2></div>
+      <ul class="calendar-events">
+        {leagues.map((league) => (
+          <li>
+            <div>
+              <h3><a href={league.href}>{league.name}</a></h3>
+              <p>{league.city}{league.from && league.to ? ` · ${formatPeriod(league.from, league.to)}` : ""}</p>
+            </div>
+            <a class="read-link" href={league.href} aria-label={`Raspored i informacije: ${league.name}`}>Raspored i informacije <span aria-hidden="true">↗</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="news" aria-labelledby="medunarodni">
+      <div class="section-title"><h2 id="medunarodni">Međunarodni kalendari</h2></div>
+      <ul class="calendar-events">
+        {internationalCalendars.map((calendar) => (
+          <li><div><h3><a href={calendar.href}>{calendar.label} <span aria-hidden="true">↗</span></a></h3><p>{calendar.summary}</p></div></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Site>
