@@ -57,7 +57,7 @@ const locations = cities.map((city) => ({
     element,
     courts: Array.from(element.querySelectorAll<HTMLElement>("[data-court]")),
   }));
-  const normalize = (value: string) => value.toLocaleLowerCase("hr").normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d");
+  const normalize = (value: string) => value.toLocaleLowerCase("hr").normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ|dj/g, "d");
 
   if (search && controls && count && empty) {
     controls.hidden = false;
