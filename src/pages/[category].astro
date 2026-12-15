@@ -1,0 +1,20 @@
+---
+import Site from "../layouts/Site.astro";
+import ArticleList from "../components/ArticleList.astro";
+import {articles,categories} from "../articles.js";
+export function getStaticPaths(){return categories.map(category=>({params:{category:category.slug},props:{category}}));}
+const {category}=Astro.props;
+const items=articles.filter(a=>a.category===category.name || (category.slug==="juniori"&&a.slug.includes("junior")&&a.category!=="Za početnike")).sort((a,b)=>category.slug==="juniori"?b.date.localeCompare(a.date):0);
+const description=category.slug==="za-pocetnike"?"Sve za prve korake na squash terenu: pravila, oprema, tehnika i gdje igrati.":category.slug==="juniori"?"Međunarodni i domaći juniorski squash, izvještaji, rezultati i fotografije.":`Najnovije squash vijesti iz rubrike ${category.name}.`;
+---
+<Site title={`${category.name} — Squash.place`} description={description}>
+  <header class="section-hero"><a class="back" href="/">← Naslovnica</a><h1>{category.name}</h1><p>{description}</p>{category.slug==="za-pocetnike"&&<a href="/hrvatska/squash-tereni/" class="button">Pronađi squash teren ↗</a>}</header>
+  {category.slug==="juniori"&&<label class="filter-label">Pretraži juniorske članke <input id="junior-filter" type="search" placeholder="Turnir, godina, igrač" /></label>}
+  <ArticleList items={items} title={category.slug==="za-pocetnike"?"Vodiči za početnike":"Članci"} filters={false}/>
+  {category.slug==="juniori"&&<div id="junior-data" hidden>{items.map(a=><span data-slug={a.slug}>{[a.title,a.summary,a.date,...a.tags,...(a.results||[]).map(r=>r.player)].join(" ")}</span>)}</div>}
+</Site>
+<script>
+import {matches} from "../lib/content.js";
+const input=document.querySelector<HTMLInputElement>("#junior-filter");
+if(input){const index=Array.from(document.querySelectorAll<HTMLElement>("#junior-data span"));const cards=Array.from(document.querySelectorAll<HTMLElement>("[data-cards] > .card"));input.addEventListener("input",()=>{cards.forEach((card,i)=>card.hidden=!matches(index[i]?.textContent,input.value));const more=document.querySelector<HTMLElement>("[data-more]");if(more)more.hidden=true;});}
+</script>

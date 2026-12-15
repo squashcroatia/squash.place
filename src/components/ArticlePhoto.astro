@@ -1,7 +1,14 @@
 ---
-const { photo, priority = false } = Astro.props;
+import { imageUrl, safeUrl } from "../lib/content.js";
+const { photo, priority = false, card = false } = Astro.props;
+const src=imageUrl(photo,card?640:1400,card?360:0) || safeUrl(photo?.src,true) || "/photos/squash-placeholder.svg";
+const alt=photo?.alt || "";
+const credit=photo?.credit || photo?.caption;
+const source=safeUrl(photo?.source);
+const license=safeUrl(photo?.licenseUrl);
 ---
-<figure class="article-photo">
-  <img src={photo.src} alt={photo.alt} loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : "auto"} decoding="async" />
-  <figcaption>{photo.caption} <a href={photo.source}>{photo.author}</a> · <a href={photo.licenseUrl}>{photo.license}</a></figcaption>
+<figure class:list={["article-photo",{"placeholder-photo":!photo,"card-photo":card}]}>
+  <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : "auto"} decoding="async" width={card?640:1400} height={card?360:875} />
+  {!card && (credit || photo?.author || !photo) && <figcaption>{credit || (!photo?"Ilustracija · squash.place":"")} {source && <a href={source} target="_blank" rel="noopener noreferrer">{photo.author}</a>} {license && <a href={license} target="_blank" rel="noopener noreferrer">{photo.license}</a>}</figcaption>}
+  {card && credit && <figcaption>{credit}</figcaption>}
 </figure>

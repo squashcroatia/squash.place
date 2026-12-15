@@ -4,20 +4,12 @@ import { esfRankings, rankingPages } from "../rankings.js";
 import { internationalCalendars } from "../calendar.js";
 
 const sections = [
-  { label: "Hrvatska", links: [
-    { label: "Vijesti iz Hrvatske", href: "/#hrvatska" },
-    { label: "Squash tereni u Hrvatskoj", href: "/hrvatska/squash-tereni/" },
-  ] },
-  { label: "Svijet", href: "/#svijet" },
-  { label: "Ranking", links: [
-    ...rankingPages.map(({ label, slug }) => ({ label, href: `/ranking/${slug}/` })),
-    { label: "Juniorska ESF ljestvica", href: esfRankings.juniors },
-    { label: "Masters ESF ljestvica", href: esfRankings.masters },
-  ] },
-  { label: "Kalendar", links: [
-    { label: "Natjecanja u Hrvatskoj", href: "/kalendar/" },
-    ...internationalCalendars,
-  ] },
+ {label:"Naslovnica",href:"/"},{label:"Hrvatska",href:"/hrvatska/"},{label:"Svijet",href:"/svijet/"},
+ {label:"Junior Squash",href:"/juniori/"},{label:"Za početnike",href:"/za-pocetnike/"},{label:"Squash tereni",href:"/hrvatska/squash-tereni/"},
+ {label:"Media",href:"/media/"},
+ {label:"Ranking",links:[...rankingPages.map(({label,slug})=>({label,href:`/ranking/${slug}/`})),{label:"Juniorska ESF ljestvica",href:esfRankings.juniors},{label:"Masters ESF ljestvica",href:esfRankings.masters}]},
+ {label:"Kalendar",links:[{label:"Natjecanja u Hrvatskoj",href:"/kalendar/"},...internationalCalendars]},
+ {label:"⌕ Pretraga",href:"/pretraga/"}
 ];
 const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
 ---
@@ -41,7 +33,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
             ))}
           </ul>
         </details>
-      ) : <a href={section.href}>{section.label}</a>)}
+      ) : <a href={section.href} aria-current={section.href===currentPath?"page":undefined}>{section.label}</a>)}
     </nav>
   </div>
 </header>
@@ -51,7 +43,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
   const nav = header.querySelector<HTMLElement>("#rubrike")!;
   const button = header.querySelector<HTMLButtonElement>(".nav-toggle")!;
   const menus = Array.from(nav.querySelectorAll<HTMLDetailsElement>("details"));
-  const mobile = window.matchMedia("(max-width: 46rem)");
+  const mobile = window.matchMedia("(max-width: 76rem)");
 
   function closeMenus(except?: HTMLDetailsElement | null) {
     for (const menu of menus) {
@@ -113,14 +105,14 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
   nav { gap: clamp(.15rem, 1vw, 1rem); }
   nav a, summary, .nav-toggle { font: inherit; font-size: .94rem; font-weight: 680; text-decoration: none; }
   nav > a, summary, .nav-toggle, li a { display: flex; align-items: center; min-height: 44px; border-radius: .5rem; }
-  nav > a, summary { padding: .5rem .85rem; }
+  nav > a, summary { padding: .5rem .35rem; }
   summary { gap: .55rem; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: ""; width: .43rem; height: .43rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
   details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
   details { position: relative; }
   details[open] > summary, .nav-toggle[aria-expanded="true"] { color: var(--volt); background: #30392f; }
-  .current-section, li [aria-current="page"] { color: var(--volt); }
+  .current-section, nav [aria-current="page"] { color: var(--volt); }
   ul { position: absolute; top: calc(100% + .35rem); right: 0; width: max-content; min-width: 14rem; max-width: 19rem; margin: 0; padding: .35rem; list-style: none; border: 1px solid #495346; border-radius: .75rem; background: #1d251f; box-shadow: 0 12px 30px #15211933; }
   li a { justify-content: space-between; gap: .85rem; padding: .6rem .8rem; }
   li a span { color: #b7c2ae; }
@@ -135,7 +127,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
     nav a:hover, summary:hover, .nav-toggle:hover { color: var(--volt); background: #30392f; }
   }
   :is(a, summary, button):focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
-  @media (max-width: 46rem) {
+  @media (max-width: 76rem) {
     .bar { min-height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .5rem; padding-block: .6rem; }
     .bar :global(.wordmark) { justify-self: start; font-size: clamp(1.34rem, 5.4vw, 1.7rem); }
     [data-interactive] .nav-toggle { display: inline-flex; }

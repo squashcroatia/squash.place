@@ -1,0 +1,52 @@
+---
+import ArticlePhoto from "./ArticlePhoto.astro";
+const { items }=Astro.props;
+---
+{items.length>0 && <section class="news-carousel" data-carousel aria-label="Najnovije vijesti" aria-roledescription="carousel" tabindex="0">
+  <div class="carousel-slides">
+   {items.map((article,i)=><article class="lead carousel-slide" data-slide hidden={i!==0} aria-roledescription="slajd" aria-label={`${i+1} od ${items.length}`}>
+    <div class="lead-copy">
+      <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time></div>
+      <h2><a href={`/vijesti/${article.slug}/`}>{article.title}</a></h2>
+      <p>{article.summary}</p>
+      <a class="button" href={`/vijesti/${article.slug}/`}>Pročitaj članak ↗</a>
+    </div>
+    <ArticlePhoto photo={article.photo} priority={i===0}/>
+   </article>)}
+  </div>
+  {items.length>1&&<div class="carousel-controls" data-controls hidden>
+    <button type="button" data-prev aria-label="Prethodni članak">←</button>
+    <div class="carousel-dots">{items.map((_,i)=><button type="button" data-dot={i} aria-label={`Prikaži članak ${i+1}`} aria-pressed={i===0?"true":"false"}>{i+1}</button>)}</div>
+    <button type="button" data-next aria-label="Sljedeći članak">→</button>
+    <button type="button" data-pause aria-label="Zaustavi automatsku izmjenu">Pauza</button>
+  </div>}
+  <span class="sr-only" data-status aria-live="polite"></span>
+</section>}
+<script>
+for(const root of document.querySelectorAll<HTMLElement>("[data-carousel]")){
+ const slides=Array.from(root.querySelectorAll<HTMLElement>("[data-slide]"));if(slides.length<2)continue;
+ const controls=root.querySelector<HTMLElement>("[data-controls]")!;
+ const dots=Array.from(root.querySelectorAll<HTMLButtonElement>("[data-dot]"));
+ const pause=root.querySelector<HTMLButtonElement>("[data-pause]")!;
+ const status=root.querySelector<HTMLElement>("[data-status]")!;
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ let index=0,stopped=reduced.matches,timer:number|undefined,startX=0,startY=0;
+ function stop(){if(timer!==undefined)window.clearInterval(timer);timer=undefined;}
+ function autoplay(){stop();if(!stopped&&!reduced.matches&&!document.hidden)timer=window.setInterval(()=>show(index+1,false),6000);}
+ function updatePause(){pause.textContent=stopped?"Pokreni":"Pauza";pause.setAttribute("aria-label",stopped?"Pokreni automatsku izmjenu":"Zaustavi automatsku izmjenu");}
+ function show(next:number,announce=true){index=(next+slides.length)%slides.length;slides.forEach((s,i)=>s.hidden=i!==index);dots.forEach((d,i)=>d.setAttribute("aria-pressed",String(i===index)));if(announce)status.textContent=`Članak ${index+1} od ${slides.length}`;}
+ function manual(next:number){stopped=true;stop();updatePause();show(next);}
+ controls.hidden=false;updatePause();autoplay();
+ root.querySelector("[data-prev]")?.addEventListener("click",()=>manual(index-1));
+ root.querySelector("[data-next]")?.addEventListener("click",()=>manual(index+1));
+ dots.forEach((dot,i)=>dot.addEventListener("click",()=>manual(i)));
+ pause.addEventListener("click",()=>{stopped=!stopped;updatePause();autoplay();});
+ root.addEventListener("focusin",()=>{stopped=true;stop();updatePause();});
+ root.addEventListener("mouseenter",stop);root.addEventListener("mouseleave",autoplay);
+ root.addEventListener("keydown",event=>{if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();manual(index+(event.key==="ArrowRight"?1:-1));}});
+ root.addEventListener("touchstart",event=>{startX=event.changedTouches[0].clientX;startY=event.changedTouches[0].clientY;stop();},{passive:true});
+ root.addEventListener("touchend",event=>{const x=event.changedTouches[0].clientX-startX,y=event.changedTouches[0].clientY-startY;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y))manual(index+(x<0?1:-1));else autoplay();},{passive:true});
+ reduced.addEventListener("change",()=>{if(reduced.matches){stopped=true;updatePause();}autoplay();});
+ document.addEventListener("visibilitychange",autoplay);
+}
+</script>

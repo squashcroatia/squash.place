@@ -1,23 +1,26 @@
 ---
 import "../styles/site.css";
 import "../styles/responsive-content.css";
+import "../styles/portal.css";
 import Brand from "../components/Brand.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-const { title = "Squash.place — Vijesti iz squasha", description = "Squash vijesti iz Hrvatske i svijeta." } = Astro.props;
+const {title="Squash.place — Vijesti iz squasha",description="Squash vijesti iz Hrvatske i svijeta.",image="/photos/squash-placeholder.svg",ogType="website",jsonLd}=Astro.props;
+const canonical=new URL(Astro.url.pathname,"https://squash.place").href;
+const socialImage=new URL(image,"https://squash.place").href;
 ---
 <!doctype html>
 <html lang="hr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content={description} />
-    <title>{title}</title>
-  </head>
-  <body>
-    <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
-    <SiteHeader />
-    <main id="sadrzaj" class="frame"><slot /></main>
-    <footer><div class="frame"><Brand /><span>Testno izdanje</span></div></footer>
-  </body>
+ <head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex, nofollow"/><meta name="description" content={description}/>
+  <title>{title}</title><link rel="canonical" href={canonical}/>
+  <meta property="og:type" content={ogType}/><meta property="og:site_name" content="Squash.place"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/><meta property="og:image" content={socialImage}/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  {jsonLd&&<script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g,"\\u003c")}/>}
+ </head>
+ <body>
+  <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a><SiteHeader/>
+  <main id="sadrzaj" class="frame"><slot/></main>
+  <footer><div class="frame footer-inner"><div><Brand/><p>Squash vijesti, juniorski rezultati i vodiči za igru.</p></div><nav aria-label="Poveznice u podnožju"><a href="/hrvatska/">Hrvatska</a><a href="/svijet/">Svijet</a><a href="/juniori/">Junior Squash</a><a href="/za-pocetnike/">Za početnike</a><a href="/hrvatska/squash-tereni/">Squash tereni</a><a href="/media/">Media</a></nav><span>© {new Date().getFullYear()} Squash.place · Testno izdanje</span></div></footer>
+ </body>
 </html>

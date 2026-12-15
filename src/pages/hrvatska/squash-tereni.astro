@@ -1,6 +1,7 @@
 ---
 import Site from "../../layouts/Site.astro";
-import courts from "../../content/squash-tereni.json";
+import { courts } from "../../articles.js";
+import { imageUrl } from "../../lib/content.js";
 
 const cities = [...new Set(courts.map(({ city }) => city))].sort((a, b) => a.localeCompare(b, "hr"));
 const locations = cities.map((city) => ({
@@ -10,10 +11,10 @@ const locations = cities.map((city) => ({
 ---
 <Site title="Squash tereni u Hrvatskoj — Squash.place" description="Imenik squash terena u Hrvatskoj s adresama, kontaktima i poveznicama za rezervaciju.">
   <div class="courts-directory">
-    <a class="back" href="/#hrvatska">← Hrvatska</a>
+    <a class="back" href="/hrvatska/">← Hrvatska</a>
     <header class="ranking-head">
       <h1>Squash tereni u Hrvatskoj</h1>
-      <p>Adrese, kontakti i poveznice za rezervaciju. Provjereno prema javnim izvorima u prosincu 2026.</p>
+      <p>Adrese, kontakti i poveznice za rezervaciju. Podaci se uređuju u squash.place imeniku. Provjeri raspoloživost izravno kod centra.</p>
     </header>
     <div class="courts-controls" hidden>
       <label for="court-search">Pronađi teren</label>
@@ -26,18 +27,19 @@ const locations = cities.map((city) => ({
         <div class="section-title"><h2>{city}</h2></div>
         <div class="court-grid">
           {courts.map((court) => (
-            <article class="card court-card" data-court={`${city} ${court.name} ${court.address} ${court.postal} ${court.note ?? ""}`}>
+            <article class="card court-card" data-court={`${city} ${court.name} ${court.address} ${court.location ?? ""} ${(court.aliases ?? []).join(" ")} ${court.note ?? ""}`}>
               <div class="card-copy">
+                {imageUrl(court.image,500,280)&&<img class="court-image" src={imageUrl(court.image,500,280)} alt={court.image?.alt||""} loading="lazy" width="500" height="280"/>}
                 <h3>{court.name}</h3>
-                <address>{court.address}, {court.postal} {city}</address>
+                <address>{court.address}</address>
                 {court.note && <p>{court.note}</p>}
                 <ul>
                   {court.phone && <li><a href={`tel:${court.phone.replace(/[^+\d]/g, "")}`}>{court.phone}</a></li>}
                   {court.email && <li><a href={`mailto:${court.email}`}>{court.email}</a></li>}
                 </ul>
                 <div class="court-links">
-                  <a class="read-link" href={court.contactUrl}>{court.contactLabel ?? "Kontakt i rezervacije"} <span aria-hidden="true">↗</span></a>
-                  <a class="read-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${court.name}, ${court.address}, ${court.postal} ${city}, Hrvatska`)}`}>Karta <span aria-hidden="true">↗</span></a>
+                  {court.contactUrl&&<a class="read-link" href={court.contactUrl} target="_blank" rel="noopener noreferrer">{court.contactLabel ?? "Web / rezervacije"} <span aria-hidden="true">↗</span></a>}
+                  <a class="read-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${court.name}, ${court.address}, Hrvatska`)}`}>Karta <span aria-hidden="true">↗</span></a>
                 </div>
                 {court.source && <a class="court-source" href={court.source}>Izvor podataka</a>}
               </div>
@@ -61,6 +63,7 @@ const locations = cities.map((city) => ({
 
   if (search && controls && count && empty) {
     controls.hidden = false;
+    search.value = new URLSearchParams(location.search).get("q") || "";
     const filter = () => {
       const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
       let total = 0;
