@@ -46,3 +46,7 @@ The hosted Studio remains the schema source of truth. Existing article, court, m
 - Verify licensed image credit, source and license links. Confirm that published article routes match the CMS and no drafts appear in the public build.
 - Confirm the deploy hook and unpublish behavior using a non-production test.
 - Merge only after successful preview and user review. Production deployment is controlled by the existing Cloudflare Git integration.
+
+## Simplified public navigation
+
+Junior Squash CMS articles appear under Hrvatska on the public portal (the CMS category is kept for editorial use); old /juniori/ redirects to /hrvatska/. Ranking and calendar share Natjecanja. Beginners includes the live, shared court-directory component; the old standalone directory and article URLs remain available. The homepage excludes evergreen guides and orders news by displayed event/publication date. Media shows sources and descriptions, not payment badges.

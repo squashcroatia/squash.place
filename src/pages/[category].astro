@@ -1,13 +1,16 @@
 ---
 import Site from "../layouts/Site.astro";
 import ArticleList from "../components/ArticleList.astro";
+import CourtDirectory from "../components/CourtDirectory.astro";
 import {articles,categories} from "../articles.js";
 export function getStaticPaths(){return categories.map(category=>({params:{category:category.slug},props:{category}}));}
 const {category}=Astro.props;
-const items=articles.filter(a=>a.category===category.name || (category.slug==="juniori"&&a.slug.includes("junior")&&a.category!=="Za početnike")).sort((a,b)=>category.slug==="juniori"?b.date.localeCompare(a.date):0);
-const description=category.slug==="za-pocetnike"?"Sve za prve korake na squash terenu: pravila, oprema, tehnika i gdje igrati.":category.slug==="juniori"?"Međunarodni i domaći juniorski squash, izvještaji, rezultati i fotografije.":`Najnovije squash vijesti iz rubrike ${category.name}.`;
+const beginner=category.slug==="za-pocetnike";
+const items=articles.filter(a=>a.category===category.name && (!beginner || a.slug!=="gdje-igrati-squash")).sort((a,b)=>b.date.localeCompare(a.date));
+const description=beginner?"Pravila, oprema i prvi koraci na squash terenu.":`Squash vijesti iz rubrike ${category.name}.`;
 ---
 <Site title={`${category.name} — Squash.place`} description={description}>
-  <header class="section-hero"><a class="back" href="/">← Naslovnica</a><h1>{category.name}</h1><p>{description}</p>{category.slug==="za-pocetnike"&&<a href="/hrvatska/squash-tereni/" class="button">Pronađi squash teren ↗</a>}</header>
-  <ArticleList items={items} title={category.slug==="za-pocetnike"?"Vodiči za početnike":"Članci"} filters={false} searchable={category.slug==="juniori"}/>
+  <header class="plain-heading"><h1>{category.name}</h1>{beginner&&<p>{description}</p>}</header>
+  <ArticleList items={items} title={beginner?"Kako početi":"Vijesti"} filters={false}/>
+  {beginner && <CourtDirectory />}
 </Site>
