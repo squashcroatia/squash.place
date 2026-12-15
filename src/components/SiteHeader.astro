@@ -4,12 +4,15 @@ import { esfRankings, rankingPages } from "../rankings.js";
 import { internationalCalendars } from "../calendar.js";
 
 const sections = [
- {label:"Naslovnica",href:"/"},{label:"Hrvatska",href:"/hrvatska/"},{label:"Svijet",href:"/svijet/"},
- {label:"Junior Squash",href:"/juniori/"},{label:"Za početnike",href:"/za-pocetnike/"},{label:"Squash tereni",href:"/hrvatska/squash-tereni/"},
- {label:"Media",href:"/media/"},
- {label:"Ranking",links:[...rankingPages.map(({label,slug})=>({label,href:`/ranking/${slug}/`})),{label:"Juniorska ESF ljestvica",href:esfRankings.juniors},{label:"Masters ESF ljestvica",href:esfRankings.masters}]},
- {label:"Kalendar",links:[{label:"Natjecanja u Hrvatskoj",href:"/kalendar/"},...internationalCalendars]},
- {label:"⌕ Pretraga",href:"/pretraga/"}
+ {label:"Hrvatska",href:"/hrvatska/"},{label:"Svijet",href:"/svijet/"},
+ {label:"Za početnike",href:"/za-pocetnike/"},{label:"Tereni",href:"/hrvatska/squash-tereni/"},
+ {label:"Natjecanja",links:[
+  {label:"Kalendar natjecanja u Hrvatskoj",href:"/kalendar/"},...internationalCalendars,
+  ...rankingPages.map(({label,slug})=>({label,href:`/ranking/${slug}/`})),
+  {label:"Juniorska ESF ljestvica",href:esfRankings.juniors},
+  {label:"Masters ESF ljestvica",href:esfRankings.masters}
+ ]},
+ {label:"Mediji",href:"/media/"},{label:"Pretraga",href:"/pretraga/",search:true}
 ];
 const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
 ---
@@ -33,7 +36,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
             ))}
           </ul>
         </details>
-      ) : <a href={section.href} aria-current={section.href===currentPath?"page":undefined}>{section.label}</a>)}
+      ) : <a href={section.href} aria-current={section.href===currentPath?"page":undefined} class:list={[{"nav-search":section.search}]} aria-label={section.search?"Pretraži portal":undefined}>{section.search?<><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="search-text">Pretraga</span></>:section.label}</a>)}
     </nav>
   </div>
 </header>
@@ -43,7 +46,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
   const nav = header.querySelector<HTMLElement>("#rubrike")!;
   const button = header.querySelector<HTMLButtonElement>(".nav-toggle")!;
   const menus = Array.from(nav.querySelectorAll<HTMLDetailsElement>("details"));
-  const mobile = window.matchMedia("(max-width: 76rem)");
+  const mobile = window.matchMedia("(max-width: 60rem)");
 
   function closeMenus(except?: HTMLDetailsElement | null) {
     for (const menu of menus) {
@@ -105,7 +108,8 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
   nav { gap: clamp(.15rem, 1vw, 1rem); }
   nav a, summary, .nav-toggle { font: inherit; font-size: .94rem; font-weight: 680; text-decoration: none; }
   nav > a, summary, .nav-toggle, li a { display: flex; align-items: center; min-height: 44px; border-radius: .5rem; }
-  nav > a, summary { padding: .5rem .35rem; }
+  nav > a, summary { padding: .5rem .65rem; }
+  .nav-search {gap:.6rem} .search-text{display:none}
   summary { gap: .55rem; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: ""; width: .43rem; height: .43rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
@@ -127,12 +131,13 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
     nav a:hover, summary:hover, .nav-toggle:hover { color: var(--volt); background: #30392f; }
   }
   :is(a, summary, button):focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
-  @media (max-width: 76rem) {
+  @media (max-width: 60rem) {
     .bar { min-height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .5rem; padding-block: .6rem; }
     .bar :global(.wordmark) { justify-self: start; font-size: clamp(1.34rem, 5.4vw, 1.7rem); }
     [data-interactive] .nav-toggle { display: inline-flex; }
     [data-interactive] .nav-toggle[aria-expanded="false"] + nav { display: none; }
     nav { grid-column: 1 / -1; display: grid; gap: .15rem; margin-top: .55rem; padding-top: .45rem; border-top: 1px solid #394239; }
+     .search-text{display:inline} .nav-search{justify-content:flex-start!important}
     nav > a, summary { min-height: 48px; justify-content: space-between; padding-inline: .75rem; }
     ul { position: static; width: auto; min-width: 0; max-width: none; margin: .15rem 0 .5rem .75rem; padding: .15rem .25rem .15rem .45rem; border: 0; border-left: 2px solid #697b53; border-radius: 0; background: transparent; box-shadow: none; }
     li a { font-weight: 550; }

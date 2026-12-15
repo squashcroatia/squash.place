@@ -10,5 +10,6 @@ const license=safeUrl(photo?.licenseUrl);
 <figure class:list={["article-photo",{"placeholder-photo":!photo,"card-photo":card}]}>
   <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : "auto"} decoding="async" width={card?640:1400} height={card?360:875} />
   {!card && (credit || photo?.author || !photo) && <figcaption>{credit || (!photo?"Ilustracija · squash.place":"")} {source && <a href={source} target="_blank" rel="noopener noreferrer">{photo.author}</a>} {license && <a href={license} target="_blank" rel="noopener noreferrer">{photo.license}</a>}</figcaption>}
-  {card && credit && <figcaption>{credit}</figcaption>}
+  {card && credit && /arhivska/i.test(credit) && <figcaption class="archive-label">Arhivska fotografija</figcaption>}
+  {card && !credit && photo?.caption && /arhivska/i.test(photo.caption) && <figcaption class="archive-label">Arhivska fotografija</figcaption>}
 </figure>

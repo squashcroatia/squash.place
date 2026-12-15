@@ -7,7 +7,8 @@ for(const p of ["index.html","hrvatska/index.html","svijet/index.html","juniori/
 const index=await read("index.html");assert.ok(index.includes("Najnovije vijesti"));assert.ok(index.includes("noindex"));assert.ok(!index.includes('class="directory-link"'));
 const courts=await read("hrvatska/squash-tereni/index.html");for(const value of ["Dubrovnik (Orašac)","Čavle (Buzdohanj)","Poreč (Tar)","Squasher","hello@squasher.hr"])assert.ok(courts.includes(value),value);
 assert.ok((await read("media/index.html")).includes("SQUASHTV"));
-assert.ok((await read("za-pocetnike/index.html")).includes("Osnovna pravila squasha"));
+const beginners=await read("za-pocetnike/index.html");assert.ok(beginners.includes("Osnovna pravila squasha"));assert.ok(beginners.includes("hello@squasher.hr"));assert.ok(beginners.includes("Gdje igrati squash?"));
+const croatia=await read("hrvatska/index.html");assert.ok(croatia.includes("balkan-squash-championships-2026"));assert.ok(!index.includes(">Junior Squash</a>"));assert.ok(!(await read("media/index.html")).includes("Pristup prema izvoru"));
 assert.ok((await read("pretraga/index.html")).includes("Squasher"));
 const published=await fetchPublishedContent();
 const expected=published.articles.map(a=>a.slug.current).sort();

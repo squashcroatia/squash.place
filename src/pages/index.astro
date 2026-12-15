@@ -2,10 +2,10 @@
 import Site from "../layouts/Site.astro";
 import Carousel from "../components/Carousel.astro";
 import ArticleList from "../components/ArticleList.astro";
-import {articles} from "../articles.js";
+import {newsArticles} from "../articles.js";
 ---
 <Site>
-  <div class="edition"><h1>Vijesti iz squasha</h1><span>Testno izdanje</span></div>
-  <Carousel items={articles.slice(0,5)} />
-  <ArticleList items={articles}/>
+  <h1 class="sr-only">Squash vijesti</h1>
+  <Carousel items={newsArticles.slice(0,5)} />
+  <ArticleList items={newsArticles} filters={false}/>
 </Site>
