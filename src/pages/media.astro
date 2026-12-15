@@ -1,0 +1,13 @@
+---
+import Site from "../layouts/Site.astro";
+import {media} from "../articles.js";
+import {imageUrl} from "../lib/content.js";
+const groups=[...new Set(media.map(m=>m.group||"Ostalo"))];
+const order=["Profesionalni squash","Vijesti i intervjui","Trening i edukacija"];
+groups.sort((a,b)=>(order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)));
+---
+<Site title="Media — Squash.place" description="Prijenosi, videozapisi, squash vijesti i izvori za trening.">
+ <header class="section-hero"><h1>Media</h1><p>Prati vrhunski squash i pronađi kvalitetne izvore za učenje.</p></header>
+ {!groups.length&&<p>Trenutačno nema objavljenih medijskih izvora.</p>}
+ {groups.map(group=><section class="news"><div class="section-title"><h2>{group}</h2></div><div class="cards">{media.filter(m=>(m.group||"Ostalo")===group).map(m=><article class="card media-card"><div class="media-brand">{imageUrl(m.image,500,280)?<img src={imageUrl(m.image,500,280)} alt={m.image?.alt||""} loading="lazy" width="500" height="280"/>:<span aria-hidden="true">{m.title.split(" ").slice(0,2).map(s=>s[0]).join("")}</span>}</div><div class="card-copy"><div class="meta"><span>{m.access||"Pristup prema izvoru"}</span></div><h3>{m.title}</h3><p>{m.description}</p><a class="read-link" href={m.url} target="_blank" rel="noopener noreferrer">Otvori izvor ↗</a></div></article>)}</div></section>)}
+</Site>

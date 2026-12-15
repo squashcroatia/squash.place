@@ -1,12 +1,15 @@
 ---
+import ArticlePhoto from "./ArticlePhoto.astro";
+import {plainText} from "../lib/content.js";
 const { article } = Astro.props;
 const href = `/vijesti/${article.slug}/`;
 ---
-<article class="card">
+<article class="card news-card" data-category={article.category} data-search={[article.title,article.summary,article.date,...(article.tags||[]),plainText(article.body)||article.paragraphs?.join(" "),...(article.results||[]).flatMap(r=>[r.player,r.division,r.placement])].join(" ")}>
+  <ArticlePhoto photo={article.photo} card />
   <div class="card-copy">
-    <div class="meta"><time datetime={article.date}>{article.dateLabel}</time><span>{article.minutes} min čitanja</span></div>
+    <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time></div>
     <h3><a href={href}>{article.title}</a></h3>
     <p>{article.summary}</p>
-    <a class="read-link" href={href} aria-label={`Pročitaj članak: ${article.title}`}>Pročitaj članak <span aria-hidden="true">↗</span></a>
+    <div class="card-end"><span>{article.minutes} min čitanja</span><a class="read-link" href={href} aria-label={`Pročitaj članak: ${article.title}`}>Pročitaj ↗</a></div>
   </div>
 </article>

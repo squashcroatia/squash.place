@@ -1,27 +1,41 @@
 ---
 import Site from "../../layouts/Site.astro";
 import ArticlePhoto from "../../components/ArticlePhoto.astro";
-import { articles } from "../../articles.js";
+import NewsCard from "../../components/NewsCard.astro";
+import { articles, categories } from "../../articles.js";
+import {imageUrl,portableHtml,medal,safeUrl} from "../../lib/content.js";
 export function getStaticPaths() {
   return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
 }
-const { article } = Astro.props;
+const { article }=Astro.props;
+const canonical=new URL(`/vijesti/${article.slug}/`,"https://squash.place").href;
+const category=categories.find(c=>c.name===article.category);
+const related=articles.filter(a=>a.slug!==article.slug).map(a=>({a,score:(a.category===article.category?3:0)+(a.tags||[]).filter(t=>(article.tags||[]).includes(t)).length})).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.a);
+const photoUrl=imageUrl(article.photo,1200,630)||safeUrl(article.photo?.src,true)||"/photos/squash-placeholder.svg";
+const shareText=encodeURIComponent(article.title+" "+canonical);
+const jsonLd={"@context":"https://schema.org","@type":article.category==="Za početnike"?"Article":"NewsArticle",headline:article.title,description:article.summary,url:canonical,image:new URL(photoUrl,"https://squash.place").href,datePublished:article.publishedAt||article.date,...(article.author?{author:{"@type":"Person",name:article.author}}:{}),publisher:{"@type":"Organization",name:"Squash.place"},mainEntityOfPage:canonical};
 ---
-<Site title={`${article.title} — Squash.place`} description={article.summary}>
-  <article class="story">
-    <a class="back" href="/">← Sve vijesti</a>
-    <header>
-      <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time><span>{article.minutes} min čitanja</span></div>
-      <h1>{article.title}</h1>
-      <p class="intro">{article.summary}</p>
-    </header>
-    <ArticlePhoto photo={article.photo} priority />
-    <div class="story-body">
-      {article.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-      <section class="sources" aria-labelledby="sources">
-        <h2 id="sources">Izvori</h2>
-        <ul>{article.sources.map((source) => <li><a href={source.url}>{source.name}</a></li>)}</ul>
-      </section>
-    </div>
-  </article>
+<Site title={`${article.seoTitle||article.title} — Squash.place`} description={article.seoDescription||article.summary} image={photoUrl} ogType="article" jsonLd={jsonLd}>
+ <article class="story">
+  <nav class="crumbs" aria-label="Putanja"><a href="/">Naslovnica</a> / {category&&<><a href={`/${category.slug}/`}>{category.name}</a> / </>}<span>Članak</span></nav>
+  <header>
+   <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time><span>{article.minutes} min čitanja</span>{article.author&&<span>{article.author}</span>}</div>
+   <h1>{article.title}</h1><p class="intro">{article.summary}</p>
+  </header>
+  <ArticlePhoto photo={article.photo} priority />
+  <div class="story-body">
+   {article.body ? <div set:html={portableHtml(article.body)} /> : article.paragraphs.map(p=><p>{p}</p>)}
+   {article.results?.length>0&&<section aria-labelledby="results"><h2 id="results">Rezultati hrvatskih predstavnika</h2><div class="result-scroll" tabindex="0" role="region" aria-label="Tablica rezultata"><table class="results-table"><thead><tr><th scope="col">Igrač</th><th scope="col">Kategorija</th><th scope="col">Plasman</th></tr></thead><tbody>{article.results.map(r=><tr><td>{r.player}</td><td>{r.division}</td><td>{medal(r.placement)} {r.placement}</td></tr>)}</tbody></table></div></section>}
+   {article.gallery?.length>0&&<section aria-labelledby="gallery"><h2 id="gallery">Fotografije</h2><div class="story-gallery">{article.gallery.map(photo=><ArticlePhoto photo={photo}/>)}</div></section>}
+   {article.photoGalleryUrl&&<p><a class="button" href={article.photoGalleryUrl} target="_blank" rel="noopener noreferrer">Otvori fotogaleriju ↗</a></p>}
+   {article.category==="Za početnike"&&<p><a href="/hrvatska/squash-tereni/">Pronađi squash teren u Hrvatskoj ↗</a></p>}
+   {article.sources?.length>0&&<section class="sources" aria-labelledby="sources"><h2 id="sources">Izvori</h2><ul>{article.sources.map(s=>safeUrl(s.url,true)&&<li><a href={safeUrl(s.url,true)} target="_blank" rel="noopener noreferrer">{s.name}</a></li>)}</ul></section>}
+   <div class="share-links" aria-label="Podijeli članak"><a href={`https://wa.me/?text=${shareText}`} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}`} target="_blank" rel="noopener noreferrer">Facebook</a><button type="button" id="copy-link" data-url={canonical}>Kopiraj poveznicu</button><span id="copy-status" aria-live="polite"></span></div>
+  </div>
+ </article>
+ {related.length>0&&<section class="news"><div class="section-title"><h2>Povezani članci</h2></div><div class="cards">{related.map(a=><NewsCard article={a}/>)}</div></section>}
 </Site>
+<script>
+const button=document.querySelector<HTMLButtonElement>("#copy-link");
+button?.addEventListener("click",async()=>{const status=document.querySelector<HTMLElement>("#copy-status");try{await navigator.clipboard.writeText(button.dataset.url||location.href);if(status)status.textContent="Poveznica kopirana.";}catch{if(status)status.textContent=button.dataset.url||location.href;}});
+</script>

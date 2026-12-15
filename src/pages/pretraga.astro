@@ -1,0 +1,25 @@
+---
+import Site from "../layouts/Site.astro";
+import {articles,courts,media} from "../articles.js";
+import {plainText} from "../lib/content.js";
+const records=[
+ ...articles.map(a=>({title:a.title,description:a.summary,type:a.category,url:`/vijesti/${a.slug}/`,search:[a.title,a.summary,a.category,a.date,...(a.tags||[]),plainText(a.body)||a.paragraphs?.join(" "),...(a.results||[]).flatMap(r=>[r.player,r.division,r.placement])].join(" ")})),
+ ...courts.map(c=>({title:c.name,description:`${c.city} · ${c.address}`,type:"Squash tereni",url:`/hrvatska/squash-tereni/?q=${encodeURIComponent(c.name)}`,search:[c.name,c.city,c.location,c.address,c.note,...(c.aliases||[])].join(" ")})),
+ ...media.map(m=>({title:m.title,description:m.description,type:"Media",url:m.url,search:[m.title,m.description,m.group,m.access].join(" ")}))
+];
+---
+<Site title="Pretraga — Squash.place" description="Pretraži vijesti, juniorske rezultate, terene i medijske izvore.">
+ <header class="section-hero"><h1>Pretraga</h1><p>Pronađi članak, igrača, grad ili squash teren.</p></header>
+ <label class="search-label" for="site-search">Upiši pojam</label><input id="site-search" class="search-input" type="search" placeholder="Npr. juniori, Čavle, squash reket" autocomplete="off"/>
+ <p id="search-count" aria-live="polite"></p><div class="search-results">{records.map(r=><article class="search-result" data-record={r.search}><div class="meta"><span>{r.type}</span></div><h2><a href={r.url} target={r.url.startsWith("http")?"_blank":undefined} rel={r.url.startsWith("http")?"noopener noreferrer":undefined}>{r.title}</a></h2><p>{r.description}</p></article>)}</div><p id="search-empty" hidden>Nema rezultata za upisani pojam.</p>
+</Site>
+<script>
+import {matches} from "../lib/content.js";
+const input=document.querySelector<HTMLInputElement>("#site-search")!;
+const cards=Array.from(document.querySelectorAll<HTMLElement>("[data-record]"));
+const count=document.querySelector<HTMLElement>("#search-count")!;
+const empty=document.querySelector<HTMLElement>("#search-empty")!;
+input.value=new URLSearchParams(location.search).get("q")||"";
+function render(){let shown=0;cards.forEach(card=>{card.hidden=!matches(card.dataset.record,input.value);if(!card.hidden)shown++;});count.textContent=`${shown} rezultata`;empty.hidden=shown!==0;}
+input.addEventListener("input",render);render();
+</script>
