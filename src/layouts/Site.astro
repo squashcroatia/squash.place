@@ -1,8 +1,8 @@
 ---
 import "../styles/site.css";
+import "../styles/responsive-content.css";
 import Brand from "../components/Brand.astro";
-import { esfRankings, rankingPages } from "../rankings.js";
-import { internationalCalendars } from "../calendar.js";
+import SiteHeader from "../components/SiteHeader.astro";
 const { title = "Squash.place — Vijesti iz squasha", description = "Squash vijesti iz Hrvatske i svijeta." } = Astro.props;
 ---
 <!doctype html>
@@ -16,36 +16,7 @@ const { title = "Squash.place — Vijesti iz squasha", description = "Squash vij
   </head>
   <body>
     <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
-    <header class="masthead">
-      <div class="frame bar">
-        <Brand />
-        <nav aria-label="Rubrike">
-          <details class="nav-menu croatia-menu">
-            <summary>Hrvatska</summary>
-            <ul>
-              <li><a href="/#hrvatska">Vijesti iz Hrvatske</a></li>
-              <li><a href="/hrvatska/squash-tereni/">Squash tereni u Hrvatskoj</a></li>
-            </ul>
-          </details>
-          <a href="/#svijet">Svijet</a>
-          <details class="nav-menu ranking-menu">
-            <summary>Ranking</summary>
-            <ul>
-              {rankingPages.map(({ slug, label }) => <li><a href={`/ranking/${slug}/`}>{label}</a></li>)}
-              <li><a href={esfRankings.juniors}>Juniorska ESF ljestvica <span aria-hidden="true">↗</span></a></li>
-              <li><a href={esfRankings.masters}>Masters ESF ljestvica <span aria-hidden="true">↗</span></a></li>
-            </ul>
-          </details>
-          <details class="nav-menu calendar-menu">
-            <summary>Kalendar</summary>
-            <ul>
-              <li><a href="/kalendar/">Natjecanja u Hrvatskoj</a></li>
-              {internationalCalendars.map(({ label, href }) => <li><a href={href}>{label} <span aria-hidden="true">↗</span></a></li>)}
-            </ul>
-          </details>
-        </nav>
-      </div>
-    </header>
+    <SiteHeader />
     <main id="sadrzaj" class="frame"><slot /></main>
     <footer><div class="frame"><Brand /><span>Testno izdanje</span></div></footer>
   </body>
