@@ -56,7 +56,7 @@ export function articleFromSanity(a){
 }
 export function courtFromSanity(c){
  const lines=(c.description||"").split("\n");
- return {id:c._id,slug:c.slug?.current,name:c.title||"",city:c.city||"",location:c.location||"",address:c.address||"",phone:c.phone,email:c.email,aliases:c.aliases||[],note:lines.filter(l=>!l.startsWith("Izvor podataka: ")&&!l.startsWith("Vrsta kontakta: ")).join("\n"),source:safeUrl(lines.find(l=>l.startsWith("Izvor podataka: "))?.slice(15)),contactLabel:lines.find(l=>l.startsWith("Vrsta kontakta: "))?.slice(16),contactUrl:safeUrl(c.website),image:c.image};
+ return {id:c._id,slug:c.slug?.current,name:c.title||"",city:c.city||"",location:c.location||"",address:c.address||"",phone:c.phone,email:c.email,aliases:c.aliases||[],note:lines.filter(l=>!l.startsWith("Izvor podataka: ")&&!l.startsWith("Vrsta kontakta: ")).join("\n"),source:safeUrl(lines.find(l=>l.startsWith("Izvor podataka: "))?.slice("Izvor podataka: ".length)),contactLabel:lines.find(l=>l.startsWith("Vrsta kontakta: "))?.slice("Vrsta kontakta: ".length),contactUrl:safeUrl(c.website),image:c.image};
 }
 export function searchTerms(value){return normalize(value).trim().split(/\s+/).filter(Boolean);}
 export function matches(text,query){return searchTerms(query).every(t=>normalize(text).includes(t));}

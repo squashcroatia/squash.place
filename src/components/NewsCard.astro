@@ -1,9 +1,10 @@
 ---
 import ArticlePhoto from "./ArticlePhoto.astro";
+import {plainText} from "../lib/content.js";
 const { article } = Astro.props;
 const href = `/vijesti/${article.slug}/`;
 ---
-<article class="card news-card" data-category={article.category}>
+<article class="card news-card" data-category={article.category} data-search={[article.title,article.summary,article.date,...(article.tags||[]),plainText(article.body)||article.paragraphs?.join(" "),...(article.results||[]).flatMap(r=>[r.player,r.division,r.placement])].join(" ")}>
   <ArticlePhoto photo={article.photo} card />
   <div class="card-copy">
     <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time></div>

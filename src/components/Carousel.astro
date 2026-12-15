@@ -41,7 +41,7 @@ for(const root of document.querySelectorAll<HTMLElement>("[data-carousel]")){
  root.querySelector("[data-next]")?.addEventListener("click",()=>manual(index+1));
  dots.forEach((dot,i)=>dot.addEventListener("click",()=>manual(i)));
  pause.addEventListener("click",()=>{stopped=!stopped;updatePause();autoplay();});
- root.addEventListener("focusin",()=>{stopped=true;stop();updatePause();});
+ root.addEventListener("focusin",event=>{if(event.target!==pause){stopped=true;stop();updatePause();}});
  root.addEventListener("mouseenter",stop);root.addEventListener("mouseleave",autoplay);
  root.addEventListener("keydown",event=>{if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();manual(index+(event.key==="ArrowRight"?1:-1));}});
  root.addEventListener("touchstart",event=>{startX=event.changedTouches[0].clientX;startY=event.changedTouches[0].clientY;stop();},{passive:true});
