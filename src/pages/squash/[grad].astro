@@ -1,12 +1,16 @@
 ---
+import GuideStory from "../../components/GuideStory.astro";
+import {guides,topics} from "../../guides.js";
 import CourtDirectory from "../../components/CourtDirectory.astro";
 import {courtCities} from "../../court-cities.js";
 
 export function getStaticPaths() {
-  return courtCities().map(area=>({params:{grad:area.slug}}));
+  return [...courtCities(),...topics].map(area=>({params:{grad:area.slug}}));
 }
+const stories=guides(Astro.locals.portal);
+const story=stories.find(a=>a.slug===Astro.params.grad);
 const areas = courtCities(Astro.locals.portal?.courts);
 const area = areas.find(a=>a.slug===Astro.params.grad);
-if (!area) { Astro.response.status=404; return Astro.rewrite("/404/"); }
+if (!area && !story) { Astro.response.status=404; return Astro.rewrite("/404/"); }
 ---
-<CourtDirectory area={area} areas={areas}/>
+{story ? <GuideStory story={story} stories={stories}/> : <CourtDirectory area={area} areas={areas}/>}
