@@ -1,5 +1,4 @@
 import { fragment } from "./search.js";
-import { production } from "./domains.js";
 import { articleSources, articleTags, orderedResults } from "./news-format.js";
 import photoInfo from "./content/photos.json" with {type:"json"};
 import portfolio from "./content/sanity-catalog.json" with {type:"json"};
@@ -47,9 +46,12 @@ function safeUrl(input) {
   } catch { /* Missing or incomplete links are omitted. */ }
 }
 
+// Both hosted portals use published photos. Keep preview-only assets in the offline editor.
+const publishedPhotosOnly = import.meta.env?.PORTAL_LIVE;
+
 function catalogPhoto(name) {
   const info=photoInfo[name];
-  if (!info || !portfolio[name] || (production && info.previewOnly)) return;
+  if (!info || !portfolio[name] || (publishedPhotosOnly && info.previewOnly)) return;
   const credit=info.illustration ? "Squash.place · AI ilustracija" :
     info.caption+" "+info.author+(info.license ? " · "+info.license : "");
   return asPhoto({ref:portfolio[name],alt:info.alt,credit});
@@ -67,7 +69,7 @@ export function asPhoto(image, coverSlug) {
   // Keep the Studio selection only for the specified article and catalog image.
   const selectedCover = name && publishedCovers[coverSlug] === name;
   const previewOnly = (Boolean(info?.previewOnly) && !selectedCover) || /samo za testni pregled/i.test(credit);
-  if (production && previewOnly) return catalogPhoto(info?.fallback);
+  if (publishedPhotosOnly && previewOnly) return catalogPhoto(info?.fallback);
   const dim = (v, max) => Math.round(Math.max(0,Math.min(1,Number(v)||0))*max);
   const crop = image.crop || {};
   const x = dim(crop.left,+w), y = dim(crop.top,+h);
