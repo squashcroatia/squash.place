@@ -1,0 +1,29 @@
+name: Provjera produkcije bez objave
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SITE: https://squash.place
+  LEAGUE: https://liga.squash.place
+jobs:
+  verify:
+    name: Provjera produkcije
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/ci-public.mjs "$SITE"
+      - if: ${{ !cancelled() }}
+        run: node scripts/check-admin.mjs "$LEAGUE"
+      - if: ${{ !cancelled() }}
+        run: node scripts/verify-published.mjs "$SITE"
+      - if: ${{ !cancelled() }}
+        run: node scripts/ci-seo.mjs "$SITE"
