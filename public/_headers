@@ -1,5 +1,3 @@
-# Only the canonical production hostname may be indexed.
-/*
+# Keep the public Worker and all workers.dev preview hostnames out of search.
+https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex, nofollow
-https://squash.place/*
-  ! X-Robots-Tag
