@@ -1,3 +1,4 @@
+import {guides} from "../guides.js";
 import {courtCities} from "../court-cities.js";
 import {hub} from "../domains.js";
 import { articles as archive, categories } from "../articles.js";
@@ -14,6 +15,8 @@ export function GET({locals}) {
     { title: "Squash tereni u Hrvatskoj", href: "/hrvatska/squash-tereni/", keywords: "pronađi teren rezervacija" },
     { title: "Kalendar squash natjecanja", href: "/kalendar/", keywords: "turniri prvenstva" },
     { title: "Lige u Hrvatskoj", href: "/lige/", keywords: leagues.map(c => c.name + " " + c.city).join(" ") },
+    {title:"Squash vodič",href:"/squash/",keywords:"osnove pravila oprema početnici"},
+    ...guides(locals.portal).map(g=>({title:g.title,href:g.href,meta:g.category,keywords:[g.summary,...g.tags].join(" ")})),
     ...rankingPages.map(({label, slug}) => ({title: label, href: `/ranking/${slug}/`, keywords: "ranking"})),
     ...categories.map(({name,slug}) => ({title: name, href: `/${slug}/`})),
     ...(!locals.portal || guide ? [{title:guide?.title ?? "Za početnike",href:"/za-pocetnike/",keywords:"squash oprema trening prvi termin pravila servis poeni setovi "+(guide?.summary||"")}] : []),

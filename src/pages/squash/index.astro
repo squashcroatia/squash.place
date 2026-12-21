@@ -1,0 +1,50 @@
+---
+import Site from "../../layouts/Site.astro";
+import ArticlePhoto from "../../components/ArticlePhoto.astro";
+import {itemList} from "../../seo.js";
+import {guides,firstVisit} from "../../guides.js";
+import {photos} from "../../articles.js";
+import offline from "../../content/beginner-guide.json";
+import "../../styles/services.css";
+
+const portal=Astro.locals.portal;
+const first=portal ? portal.guide : firstVisit(offline);
+const stories=guides(portal);
+const groups=[...new Set(stories.map(s=>s.group))].map(name=>({name,articles:stories.filter(s=>s.group===name)}));
+const ordered=[...(first ? [{...first,href:"/za-pocetnike/"}] : []),...groups.flatMap(g=>g.articles)];
+const items=itemList(ordered.map(s=>({"@type":"Article",name:s.title,url:new URL(s.href,Astro.site ?? Astro.url).href})));
+---
+<Site title="Squash vodič – pravila, oprema i prvi trening — Squash.place" description="Kako se igra squash, što ponijeti na teren i kako odabrati opremu? Vodiči za rekreativce, roditelje i ljubitelje squasha." items={items}>
+  <div class="service-page handbook">
+    <header class="service-head"><h1>Squash vodič</h1></header>
+    {first && <a class="intro" href="/za-pocetnike/">
+      <ArticlePhoto photo={first.photo ?? photos["bijeli-squash-teren"]} variant="card" priority/>
+      <div><h2>{first.title}</h2><p>{first.summary}</p><strong>Otvori vodič <span aria-hidden="true">→</span></strong></div>
+    </a>}
+    {groups.map(g=><section>
+      <h2>{g.name}</h2>
+      <div class="topics">{g.articles.map(s=><a href={s.href}>
+        <h3>{s.title}</h3><span aria-hidden="true">↗</span>
+      </a>)}</div>
+    </section>)}
+    <a class="button" href="/hrvatska/squash-tereni/">Pronađi teren u Hrvatskoj</a>
+  </div>
+</Site>
+<style>
+  .intro {display:grid;grid-template-columns: 2fr 3fr;align-items:center;margin-top:1.55rem;background:var(--ink);color:white;border-radius:var(--radius);overflow:hidden}
+  .intro :global(img) {width:100%;height:100%;object-fit:cover;min-height:15rem;display:block}
+  .intro div {padding:clamp(1.3rem,4vw,3rem)}
+  .intro h2 {font-size:clamp(1.6rem,3vw,2.1rem);letter-spacing:-.04em;line-height:1.1}
+  .intro p {line-height:1.55;margin:.85rem 0 1.25rem;color:#e3e7ed}
+  .intro strong {color:var(--volt)}
+  .intro:hover strong {text-decoration:underline}
+  section,.handbook>.button {margin-top:2.4rem}
+  section h2 {margin-bottom:1rem;letter-spacing:-.035em;font-size:1.55rem}
+  .topics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  .topics a {border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  h3 {font-size:1.08rem;line-height:1.35;letter-spacing:-.018em}
+  .topics span {background:var(--soft);border-radius:50%;width:2rem;text-align:center;line-height:2rem;flex-shrink:0}
+  .topics a:is(:hover,:focus-visible) span {background:var(--volt)}
+  .topics a:hover {border-color:var(--ink)}
+  @media(max-width:44rem){.topics,.intro{grid-template-columns:1fr}.intro :global(img){min-height:0;height:11rem}}
+</style>

@@ -1,3 +1,4 @@
+import {guides} from "../guides.js";
 import {courtCities} from "../court-cities.js";
 import { portalMap } from "../seo.js";
 import { rankingPages } from "../rankings.js";
@@ -10,6 +11,7 @@ export function GET({site,locals}) {
     "/", "/vijesti/", "/hrvatska/", "/svijet/", "/juniori/", "/lige/", "/kalendar/",
     "/hrvatska/squash-tereni/", "/media/", "/fotografije/", "/profili/",
     ...(!locals.portal || locals.portal.guide ? ["/za-pocetnike/"] : []),
+    "/squash/", ...guides(locals.portal).map(g=>g.href),
     ...rankingPages.map(p=>"/ranking/"+p.slug+"/"),
     ...courtCities(locals.portal?.courts).map(a=>a.href),
     ...profiles.map(p=>p.href),

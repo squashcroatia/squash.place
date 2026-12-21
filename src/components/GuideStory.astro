@@ -1,0 +1,62 @@
+---
+import Site from "../layouts/Site.astro";
+import ArticleBody from "./ArticleBody.astro";
+import ArticlePhoto from "./ArticlePhoto.astro";
+import "../styles/services.css";
+const {story,stories}=Astro.props;
+const related=stories.filter(s=>story.see.includes(s.slug));
+const updated=story.modified && new Intl.DateTimeFormat("hr-HR",{dateStyle:"long",timeZone:"Europe/Zagreb"}).format(new Date(story.modified));
+---
+<Site title={story.seoTitle || story.title+" — Squash.place"} description={story.seoDescription || story.summary} article={story}>
+  <article class="service-page story">
+    <a class="back" href="/squash/">← Squash vodič</a>
+    <header class="service-head">
+      <h1>{story.title}</h1>
+      <p>{story.summary}</p>
+      <div class="service-note">{story.author || "Squash.place"}{updated && <> · Ažurirano <time datetime={story.modified}>{updated}</time></>}</div>
+    </header>
+    {story.photo?.ref && <figure><ArticlePhoto photo={story.photo} priority/><figcaption>{story.photo.caption}</figcaption></figure>}
+    {story.slug==="dimenzije-terena" && <figure>
+      <svg viewBox="0 0 440 324" role="img" aria-label="Tlocrt terena dugog 9,75 m i širokog 6,40 m s dva servisna polja i označenim položajem T">
+        <rect x="25" y="46" width="390" height="256" fill="white" stroke="#101419" stroke-width="3"/>
+        <g fill="#e1f8b2" stroke="#c53832" stroke-width="3">
+          <path d="M244.6 46v64h64V46M244.6 302v-64h64v64"/>
+          <path d="M244.6 46v256m0-128H415"/>
+        </g>
+        <g fill="#101419" font-size="15" font-weight="650" text-anchor="middle">
+          <text x="220" y="29">9,75 m</text><text x="277" y="84">1,60 m</text>
+          <text x="277" y="276">1,60 m</text><text x="228" y="179">T</text>
+          <text transform="translate(48 174) rotate(-90)">Prednji zid</text>
+          <text transform="translate(397 174) rotate(90)">Stražnji zid</text>
+          <text x="128" y="179">6,40 m</text>
+        </g>
+        <path d="M128 56v102m0 32v102" stroke="#59616c" stroke-dasharray="4 4"/>
+      </svg><figcaption>Tlocrt pojedinačnog terena. Zelena polja označavaju mjesta za servis.</figcaption>
+    </figure>}
+    {story.slug==="loptice" && <figure class="balls">
+      {["Plava","Crvena","Žuta","Dvije žute"].map((label,i)=><div><span class:list={["ball","dot"+i]}></span>{label}</div>)}
+      <figcaption>Od većeg prema manjem odskoku u uobičajenoj Dunlopovoj seriji.</figcaption>
+    </figure>}
+    <div class="text"><ArticleBody article={story}/></div>
+    {story.sources?.length>0 && <section><h2>Izvori</h2>{story.sources.map(s=><a href={s.url}>{s.name} ↗</a>)}</section>}
+    <section><h2>Pročitaj i ovo</h2>
+      {related.map(s=><a href={s.href}>{s.title}</a>)}
+      <a href="/za-pocetnike/">Prvi put na squash terenu</a>
+      <a href="/hrvatska/squash-tereni/">Gdje igrati squash u Hrvatskoj?</a>
+    </section>
+  </article>
+</Site>
+<style>
+  .story{max-width:750px}
+  .service-head p,.text{font-size:1.08rem;line-height:1.7}
+  figure {margin-top:1.8rem;border-radius:var(--radius);background:var(--soft);padding:1rem}
+  svg,figure :global(img){display:block;width:100%;max-width:530px;margin:auto;height:auto}
+  figcaption{font-size:.87rem;line-height:1.4;color:var(--muted);text-align:center;margin-top:.7rem;grid-column:1/-1}
+  .balls{display:grid;grid-template-columns:repeat(4,1fr);font-size:.85rem;text-align:center;gap:.45rem}
+  .ball{display:flex;align-items:center;justify-content:center;gap:4px;margin:.45rem auto .7rem;width:clamp(38px,11vw,70px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,#555d67,#090c11 74%)}
+  .ball:before,.dot3:after{content:"";width:13%;aspect-ratio:1;border-radius:50%;background:#ffe235}
+  .dot0:before{background:#45aaff}.dot1:before{background:#ff5349}
+  section{margin-top:2rem;border-top:1px solid var(--line);padding-top:1.3rem}
+  section h2{font-size:1.25rem;margin-bottom:.6rem}
+  section a{display:block;width:fit-content;padding:.48rem 0;text-decoration:underline;line-height:1.45}
+</style>

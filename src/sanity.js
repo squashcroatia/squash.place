@@ -1,3 +1,4 @@
+import {topicFor,topics,firstVisit} from "./guides.js";
 import { fragment } from "./search.js";
 import { articleSources, articleTags, orderedResults } from "./news-format.js";
 import photoInfo from "./content/photos.json" with {type:"json"};
@@ -21,7 +22,7 @@ const imageFields = '{alt,credit,hotspot,crop,"ref":asset._ref,"file":asset->{or
 // Parameters are encoded as JSON values, never interpolated into the GROQ expression.
 const storyAddress = 'coalesce(slug.current,"clanak-"+_id)';
 const articlesQuery = '*[_type=="article" && defined(title)] | order(coalesce(publishedAt,_createdAt) desc,_id asc){'+
-  '_id, title, "slug":'+storyAddress+', category, tags, excerpt, publishedAt, eventDate, _createdAt, author,'+
+  '_id, _updatedAt, title, "slug":'+storyAddress+', category, tags, excerpt, publishedAt, eventDate, _createdAt, author,'+
   'mainImage'+imageFields+', "text":pt::text(body), "resultPlayers":results[].player,'+
   storyAddress+' == $detail => {body, results[]{player,division,placement}, sources[]{label,url}, photoGalleryUrl, gallery[]'+imageFields+',seoTitle,seoDescription}}';
 const courtsQuery = '*[_type=="court" && defined(title)]{_id,title,city,address,phone,email,description,website,"slug":slug.current}';
@@ -98,6 +99,7 @@ export function edition(rows) {
   if (!Array.isArray(rows)) throw new Error("Nedostaje popis članaka.");
   const news = [], used = new Set();
   let guide;
+  const guides=[];
   for (const d of rows) {
     if (!d.title?.trim() || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(d.slug) || oldGuides.has(d.slug) ||
         used.has(d.slug) || d._id?.startsWith("drafts.") || d._id?.startsWith("versions.")) continue;
@@ -122,12 +124,14 @@ export function edition(rows) {
       sources:articleSources(d.sources ?? []).flatMap(s=>safeUrl(s.url) ? [{name:s.label || s.url,url:safeUrl(s.url)}] : []),
       seoTitle:d.seoTitle,seoDescription:d.seoDescription,
     };
-    if (d.slug===guideSlug) guide=article;
+    if (d.slug===guideSlug) guide=firstVisit(article);
+    else if (topicFor(d.slug)) guides.push({...article,modified:d._updatedAt});
+    else if (d.slug.startsWith("vodic-") || d.tags?.includes("Squash vodič")) continue;
     else news.push(article);
   }
   news.sort((a,b)=>b.date.localeCompare(a.date) || Number(!!b.featured)-Number(!!a.featured) || b.order.localeCompare(a.order));
   const lead = news[0];
-  return {articles:news,lead,guide};
+  return {articles:news,lead,guide,guides};
 }
 
 function courts(rows) {
@@ -150,10 +154,11 @@ function courts(rows) {
 
 export async function forPage(path,request=fetch) {
   const story = /^\/vijesti\/([^/]+)\/?$/.exec(path)?.[1];
-  const detail = path==="/za-pocetnike/" ? guideSlug : story || "";
+  const topic=topics.find(t=>path==="/squash/"+t.slug+"/");
+  const detail = topic ? "vodic-"+topic.slug : path==="/za-pocetnike/" ? guideSlug : story || "";
   const search = path==="/pretraga.json" || path==="/pretraga/";
-  const cityPage = path.startsWith("/squash/");
-  const articles = cityPage || !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
+  const cityPage = !topic && path!=="/squash/" && path.startsWith("/squash/");
+  const articles = path==="/squash/" || cityPage || !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
   const includeCourts = cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
   const media = path==="/media/" || path==="/media-clanci/";
   const fields = [];

@@ -30,6 +30,14 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),url);
   }
   for(const path of ["/","/vijesti/","/kalendar/","/za-pocetnike/"]) await visit(site+path);
+  await page.locator('label[for="servis-left"]').click();
+  assert.ok(await page.locator("#servis-left").isChecked());
+  await visit(site+"/squash/");
+  assert.ok(await page.locator('main a[href="/za-pocetnike/"]').count());
+  if(!prod) {
+    await visit(site+"/squash/dimenzije-terena/");
+    assert.ok(await page.locator("article svg[role=img]").count());
+  }
   await visit(site+"/hrvatska/squash-tereni/");
   assert.ok(await page.locator('.places a[href="/squash/zagreb/"]').count());
   await visit(site+"/squash/rijeka/");

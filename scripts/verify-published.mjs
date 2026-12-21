@@ -9,6 +9,7 @@ import publishedCovers from "../src/content/published-covers.json" with {type:"j
 
 const [target, ...flags] = process.argv.slice(2);
 const migration = flags.includes("--migration");
+import {firstVisit,topicFor,guideURL} from "../src/guides.js";
 const guide = "squash-za-pocetnike";
 const failures = [];
 
@@ -68,7 +69,7 @@ async function checkStory(url, { title, image, publishedAt, results, slug }) {
   if (/testn[oa] (?:izdanje|stranica)|samo za test/i.test(normalize(text(find(html, "body"))))) {
     failures.push(`${url.pathname} — vidljiva oznaka probnog izdanja`);
   }
-  if (slug !== guide && publishedAt && attr(find(story, "time"), "datetime") !== publishedAt.slice(0, 10)) {
+  if (slug !== guide && !topicFor(slug) && publishedAt && attr(find(story, "time"), "datetime") !== publishedAt.slice(0, 10)) {
     failures.push(`${url.pathname} — neispravan datum objave`);
   }
   if (results?.length) {
@@ -91,6 +92,7 @@ async function checkStory(url, { title, image, publishedAt, results, slug }) {
     ? portfolio[photos[key].fallback] : image?._id;
   const asset = ref?.match(/^image-([\w]+-\d+x\d+)-(\w+)$/);
   const expected = asset && `https://cdn.sanity.io/images/lcj9mo6y/production/${asset[1]}.${asset[2]}`;
+  if (topicFor(slug) && !image) return;
   if (!expected || !src || new URL(src, url).href.split(/[?#]/)[0] !== expected) {
     failures.push(`${url.pathname} — naslovna slika ne odgovara Sanityju (${image?.originalFilename ?? "bez slike"})`);
   }
@@ -119,13 +121,16 @@ async function verify() {
       continue;
     }
     bySlug.set(slug, article);
+    const topic=topicFor(slug);
+    if (topic) {routes.set(guideURL(topic.slug),article);continue;}
+    if (slug===guide && base.hostname!=="squash.place") Object.assign(article,firstVisit(article));
     if (!archived.has(slug)) routes.set(slug === guide ? "/za-pocetnike/" : `/vijesti/${slug}/`, article);
   }
   if (!bySlug.has(guide)) failures.push("Nedostaje objavljeni vodič za početnike.");
   const migrated = migration ? await checkMigration(bySlug) : 0;
   const indexed = new Set();
   for (const { href, title } of search) {
-    if (href !== "/za-pocetnike/" && !href?.startsWith("/vijesti/")) continue;
+    if (!routes.has(href) && href !== "/za-pocetnike/" && !href?.startsWith("/vijesti/")) continue;
     const article = routes.get(href);
     if (!article) failures.push(`${href} — nepoznata adresa u pretrazi`);
     else if (normalize(title) !== normalize(article.title)) failures.push(`${href} — različit naslov u pretrazi`);

@@ -1,0 +1,370 @@
+{
+  "sto-je-squash": {
+    "title": "Što je squash i kako izgleda jedan poen?",
+    "summary": "Squash je sport u kojem dvoje igrača naizmjence udara lopticu prema istom prednjem zidu. Svaki je pokušava poslati tamo odakle će je suparnik teško vratiti prije drugog odskoka od poda.",
+    "body": [
+      "#Kako izgleda izmjena?",
+      "Jedan igrač servira s desne strane. Loptica se od prednjeg zida odbije visoko prema lijevom stražnjem kutu. Suparnik se okrene prema bočnom zidu, pričeka prvi odskok i pošalje je ravno uz isti zid. Server sada mora prijeći na drugu stranu terena.",
+      "Ako stigne na vrijeme, može ponovno odigrati dugu loptu ili je kratko spustiti u prednji kut. Ako loptica dvaput dodirne pod prije njegova udarca, poen dobiva suparnik.",
+      "#Zašto se igrači vraćaju u sredinu?",
+      "Na spoju dviju crta na podu vidi se slovo T. Iz njegove blizine igrač može krenuti prema bilo kojem kutu. Zato nakon udarca često napravi nekoliko koraka prema sredini, čak i kad je loptica još daleko od suparnika.",
+      "Pritom mora ostaviti dovoljno mjesta za prilaz loptici i zamah. Kad postoji opasnost da će reket ili loptica pogoditi drugog igrača, igra se prekida.",
+      "#Što prvo pokušati u dvorani?",
+      "Dobar je prvi cilj zajedno povezati pet udaraca. Viši pogodak u prednji zid daje partneru više vremena za pripremu. Kad oboje uspiju održati izmjenu, mogu početi igrati na poene. Uobičajeni set igra se do 11 uz dva poena razlike."
+    ],
+    "sources": [
+      {
+        "name": "US Squash – prvi koraci",
+        "url": "https://ussquash.org/get-started/"
+      },
+      {
+        "name": "World Squash – pravila pojedinačne igre",
+        "url": "https://worldsquashofficiating.com/wp-content/uploads/2025/08/250901_World-Squash-Rules-of-Singles-Squash-2025-V1.2.2.pdf"
+      }
+    ],
+    "tags": [
+      "Osnove",
+      "Squash za početnike"
+    ]
+  },
+  "pravila": {
+    "title": "Pravila squasha od servisa do meč-lopte",
+    "summary": "U squashu svaka osvojena izmjena donosi poen. Set osvaja igrač koji prvi dođe do 11 uz barem dva poena prednosti. Meč se obično igra na tri dobivena seta, a može se igrati i na dva.",
+    "body": [
+      "#Tko servira i odakle?",
+      "Prvi se server određuje ždrijebom. Na početku seta i nakon osvajanja prava na servis bira lijevo ili desno polje. Dok osvaja poene, izmjenjuje strane. Idući set otvara pobjednik prethodnog.",
+      "U trenutku udarca barem jedno stopalo mora dodirivati pod unutar servisnog polja bez dodirivanja crte. Loptica prvo mora pogoditi prednji zid iznad servisne i ispod gornje crte. Ako je primatelj ne presretne u zraku, mora prvi put pasti u suprotnu stražnju četvrtinu, unutar crta. Pogrešan servis odmah donosi poen suparniku.",
+      "#Vrijede li iste crte tijekom izmjene?",
+      "Nakon servisa loptica smije pogoditi bočni ili stražnji zid na putu do prednjeg. Do prednjeg zida mora stići bez dodira s podom, iznad donje prepreke i ispod gornje granice. Pogodak u servisnu crtu tada je dopušten. Pogodak u gornju graničnu crtu uvijek je aut.",
+      "#Što ako suparnik smeta?",
+      "Igrač koji ne može sigurno zamahnuti treba stati i odmah zatražiti let. Sudac procjenjuje je li mogao ispravno vratiti lopticu, je li pokušao doći do nje i je li se suparnik nastojao maknuti. Ovisno o okolnostima, može ponoviti poen, dodijeliti ga igraču kojem se smetalo ili odbiti zahtjev.",
+      "#Kako završava set pri 10:10?",
+      "Pri 11:10 igra se nastavlja. Vodeći igrač može završiti set s 12:10. Izjednači li suparnik na 11:11, prvi mogući završetak postaje 13:11. Gornje granice nema."
+    ],
+    "sources": [
+      {
+        "name": "World Squash – pravila pojedinačne igre",
+        "url": "https://worldsquashofficiating.com/wp-content/uploads/2025/08/250901_World-Squash-Rules-of-Singles-Squash-2025-V1.2.2.pdf"
+      }
+    ],
+    "tags": [
+      "Pravila",
+      "Servis",
+      "Bodovanje"
+    ]
+  },
+  "dimenzije-terena": {
+    "title": "Dimenzije squash terena i značenje crta",
+    "summary": "Standardni teren za pojedinačni squash dug je 9,75 m i širok 6,40 m. Površina poda iznosi 62,4 m². Oba igrača koriste cijeli teren.",
+    "body": [
+      "#Zašto se gornja crta spušta prema staklu?",
+      "Na prednjem zidu donji rub gornje granične crte nalazi se na 4,57 m, a na stražnjem zidu na 2,13 m. Crte na bočnim zidovima spajaju te dvije visine. Visoka lopta koja bi blizu prednjeg zida ostala u igri zato može završiti u autu bliže stražnjem staklu.",
+      "#Što označava vodoravna crta na prednjem zidu?",
+      "Donji rub servisne crte nalazi se na visini od 1,78 m. Servis mora pogoditi zid iznad te crte. Nakon servisa moguće je igrati znatno niže, sve dok loptica pogodi prednji zid iznad donje prepreke, koju igrači zovu tin.",
+      "#Gdje loptica mora pasti nakon servisa?",
+      "Poprečna crta na podu udaljena je 4,26 m od stražnjeg zida. Uzdužna crta dijeli stražnji dio na dvije jednake četvrtine. Njihovo sjecište igrači zovu T.",
+      "Uz svaki bočni zid je kvadrat unutarnjih mjera 1,60 × 1,60 m. Iz tog se kvadrata servira. S druge strane cilj je cijela suprotna stražnja četvrtina. Zato je dobar i servis koji padne duboko u kut, daleko iza malog kvadrata.",
+      "#Koliko prostora treba iznad terena?",
+      "Specifikacija predviđa najmanje 5,64 m slobodne visine iznad poda. Ta je mjera važna kod visokih lobova. Za gradnju dvorane treba provjeriti i tehničke zahtjeve za zidove, pod, vrata i rasvjetu."
+    ],
+    "sources": [
+      {
+        "name": "World Squash – specifikacije terena",
+        "url": "https://www.godeidrettsanlegg.no/sites/default/files/bilder/Squash-171128_Court-Specifications.pdf"
+      },
+      {
+        "name": "World Squash – nacrt i mjere terena, dodatak 7.1",
+        "url": "https://worldsquashofficiating.com/wp-content/uploads/2023/03/Rules-of-Singles-Squash-2020-V2.pdf#page=20"
+      },
+      {
+        "name": "World Squash – pravila pojedinačne igre",
+        "url": "https://worldsquashofficiating.com/wp-content/uploads/2025/08/250901_World-Squash-Rules-of-Singles-Squash-2025-V1.2.2.pdf"
+      }
+    ],
+    "tags": [
+      "Teren",
+      "Dimenzije",
+      "Pravila"
+    ]
+  },
+  "reketi": {
+    "title": "Kako odabrati reket za squash?",
+    "summary": "Pri izboru prvog reketa najviše pomaže kratka proba u dvorani. Dva reketa jednake mase mogu se u ruci ponašati vrlo različito jer im je težina drukčije raspoređena.",
+    "body": [
+      "#Što zapravo znači oznaka 130 grama?",
+      "Na okviru često piše masa samog okvira. Žice, zaštita na vrhu i omot drške utječu na masu reketa spremnog za igru. Prije usporedbe dvaju modela vrijedi pogledati što proizvođač uračunava u deklariranu vrijednost.",
+      "Prema vodiču proizvođača HEAD, među čestim su izborima okviri mase između 125 i 135 grama. Taj raspon može poslužiti kao polazište za probu.",
+      "#Kako se osjeti razlika u ravnoteži?",
+      "Reket s lakšom glavom lakše je brzo postaviti za volej. S većim dijelom mase prema vrhu glave igrač može osjetiti više zamaha pri dugom udarcu iz stražnjeg kuta. Ravnomjerno raspoređena masa treća je mogućnost za usporedbu.",
+      "#Tri udarca za probu",
+      "Svakim reketom najprije treba odigrati nekoliko ravnih lopti uz bočni zid. Zatim slijede kratki voleji ispred tijela i lagani udarci iz stražnjeg kuta. Usporedba ima najviše smisla s istom zagrijanom lopticom.",
+      "Ako se glava reketa stalno zakreće pri dodiru s lopticom, vrijedi provjeriti i dršku. Istrošen ili sklizak omot može otežati držanje čak i kad igraču oblik i masa reketa dobro odgovaraju."
+    ],
+    "sources": [
+      {
+        "name": "HEAD – izbor reketa",
+        "url": "https://www.head.com/en_US/rs/stories/how-to-choose-the-right-squash-racket"
+      },
+      {
+        "name": "England Squash – izbor opreme",
+        "url": "https://www.englandsquash.com/get-involved/play/equipment"
+      }
+    ],
+    "tags": [
+      "Oprema",
+      "Reketi"
+    ]
+  },
+  "loptice": {
+    "title": "Koju lopticu za squash odabrati i što znače točkice?",
+    "summary": "Za prvi susret sa squashom dobar je izbor loptica s plavom točkom. Više odskače pa igrač ima vremena doći do nje, pripremiti reket i nastaviti izmjenu.",
+    "body": [
+      "#Zašto loptica jedva odskače?",
+      "Na početku termina hladna loptica često se zaustavi prije nego što je igrač očekivao. Udarci je postupno zagrijavaju pa bolje odskače. Kod kratkih izmjena s mnogo stanki natjecateljska loptica teško zadržava toplinu.",
+      "#Što znače oznake na loptici?",
+      "U uobičajenoj Dunlopovoj seriji plava oznaka odgovara igračima koji tek povezuju prve udarce. Crvena je prijelaz prema bržoj igri za rekreativce koji već mogu održati izmjenu.",
+      "Jedna žuta točka čest je izbor klupskih igrača. Dvije žute označavaju lopticu s najmanjim odskokom u toj seriji. Na natjecanjima joj igrači snažnim, uzastopnim udarcima održavaju temperaturu.",
+      "#Kada prijeći na drugu lopticu?",
+      "Dobar je pokazatelj što se događa nakon običnog ravnog udarca. Ako oba igrača redovito stignu do loptice i mogu birati smjer vraćanja, mogu probati niži odskok. Ako se igra odmah pretvori u stalno skupljanje loptice s poda, prethodni model bolje odgovara njihovu ritmu.",
+      "Čak i iskusnom paru u hladnijoj dvorani može odgovarati jedna žuta točka umjesto dvije. Za zajednički trening mjerilo je koliko se dobro može izvesti planirana vježba."
+    ],
+    "sources": [
+      {
+        "name": "England Squash – izbor opreme",
+        "url": "https://www.englandsquash.com/get-involved/play/equipment"
+      },
+      {
+        "name": "US Squash – prvi koraci",
+        "url": "https://ussquash.org/get-started/"
+      }
+    ],
+    "tags": [
+      "Oprema",
+      "Loptice"
+    ]
+  },
+  "tenisice": {
+    "title": "Kako odabrati tenisice za squash?",
+    "summary": "Tenisice za squash trebaju dobro držati stopalo pri bočnom kretanju, naglom zaustavljanju i povratku iz iskoraka. Mnoge dvorane traže čist potplat koji ne ostavlja tragove na parketu.",
+    "body": [
+      "#Kako provjeriti potplat?",
+      "Na kutiji ili potplatu treba potražiti oznaku „non-marking”. Ona govori ostavlja li guma tragove. Boja potplata sama po sebi nije pouzdan pokazatelj. Ako klupska pravila traže određenu vrstu obuće, to je najbolje provjeriti pri dogovoru prvog termina.",
+      "#Zašto je važan bočni oslonac?",
+      "Igrač krene iz sredine, iskorači u prednji desni kut, zaustavi se i odmah se odgurne natrag. Pritom se stopalo oslanja i na bočnu stranu tenisice. Model namijenjen dvoranskim sportovima vrijedi isprobati upravo u tom pokretu.",
+      "#Što napraviti pri isprobavanju?",
+      "U čarapama za igru treba obuti obje tenisice i zavezati ih kao za meč. Slijedi nekoliko kratkih bočnih koraka i kontrolirani iskorak svakom nogom. Peta treba ostati na mjestu, a prsti pri zaustavljanju ne bi trebali udarati u prednji dio.",
+      "Ako tenisica pristaje po dužini, ali stišće mali prst, vrijedi probati širi model. Veći broj može riješiti pritisak, ali i ostaviti previše mjesta oko pete.",
+      "#Što ponijeti u dvoranu?",
+      "Obuću za teren najbolje je nositi u torbi i preobuti se u svlačionici. Tako na parketu neće završiti pijesak i sitni kamenčići s ulice."
+    ],
+    "sources": [
+      {
+        "name": "England Squash – izbor opreme",
+        "url": "https://www.englandsquash.com/get-involved/play/equipment"
+      },
+      {
+        "name": "ASICS – stabilnost i kretanje u squashu",
+        "url": "https://www.asics.com/gb/en-gb/indoor-court-advice/squash-shoes-speed-or-stability/"
+      }
+    ],
+    "tags": [
+      "Oprema",
+      "Tenisice"
+    ]
+  },
+  "cijene": {
+    "title": "Koliko košta igranje squasha za dvoje?",
+    "summary": "Ako sat terena stoji 20 €, dvoje igrača s vlastitom opremom plaća po 10 €. Kad se unajmljuju i reketi i loptica, iznos za prvi dolazak može biti znatno veći.",
+    "body": [
+      "#Koliko stoji prvi termin u Zagrebu?",
+      "Prema cjeniku centra Sparta Gym & Spa Rotor provjerenom 21. prosinca 2026., teren stoji 20 € po satu, jednokratni najam reketa 5 €, a loptice 1,50 €. Najkraći je termin 30 minuta. Ovo je primjer jedne zagrebačke dvorane.",
+      "Za sat igre s dva unajmljena reketa i jednom zajedničkom lopticom račun iznosi 31,50 €. Podijele li ga napola, svaki igrač plaća 15,75 €. Ako samo jedan unajmljuje reket, a drugi donese svoj reket i lopticu, ukupni je trošak 25 €.",
+      "#Koliko stoje četiri termina mjesečno?",
+      "Po istoj satnici, uz vlastitu opremu i ravnomjernu podjelu računa, četiri sata terena stoje 40 € po osobi. Najam jednog reketa na sva četiri dolaska tom igraču dodaje još 20 €.",
+      "#Kako usporediti dvije dvorane?",
+      "Prvo treba provjeriti koliko minuta traje termin i odnosi li se iznos na cijeli teren ili na jednog igrača. Primjerice, 15 € za 45 minuta i 20 € za 60 minuta daju jednaku cijenu po minuti.",
+      "U imeniku terena nalaze se kontakti centara. Prije odlaska vrijedi provjeriti cijenu za željeni dio dana, moguću članarinu i uvjete otkazivanja."
+    ],
+    "sources": [
+      {
+        "name": "Sparta Gym & Spa Rotor – cjenik",
+        "url": "https://spartagym.hr/sparta-gym-spa-rotor/cjenik/"
+      }
+    ],
+    "tags": [
+      "Cijene",
+      "Najam terena",
+      "Oprema"
+    ]
+  },
+  "djeca": {
+    "title": "Squash za djecu i prvi trening u dvorani",
+    "summary": "Na prvom treningu dijete može početi bacanjem loptice o zid i hvatanjem nakon jednog odskoka. Tako uči procijeniti kamo će se loptica vratiti prije nego što u ruke uzme reket.",
+    "body": [
+      "#Što pitati trenera prije dolaska?",
+      "Roditelj može opisati koliko dijete ima godina i je li već igralo neki sport s reketom. Korisno je saznati koliko djece dijeli teren, postoji li probni trening te osigurava li klub dječji reket, zaštitne naočale i lopticu za početnike.",
+      "#Kako izgleda prva igra?",
+      "Trener može na prednjem zidu odrediti veliku metu. Dijete najprije pokušava rukom baciti lopticu u metu. Zatim se ista vježba ponavlja laganim udarcem reketa. U paru je prvi zadatak zajedno povezati nekoliko udaraca.",
+      "Loptica koja više odskače ostavlja više vremena za kretanje. Kraćim reketom koji odgovara visini i snazi djeteta lakše je upravljati i kad se loptica odbije blizu tijela.",
+      "#Zašto se nose zaštitne naočale?",
+      "Igrači dijele prostor, a loptica se može naglo odbiti od zida ili okvira reketa. Za trening i igru djece preporučuju se zaštitne naočale namijenjene squashu. Pravila pojedinog natjecanja treba provjeriti kod organizatora. Primjerice, England Squash za juniore zahtijeva zaštitu očiju na natjecanjima, a na treningu je snažno preporučuje.",
+      "#Kada je dijete spremno za prvi meč?",
+      "Dobar je znak kad dijete zna pričekati svoj red, sigurno stati ako drugi igrač prilazi i prepoznati drugi odskok. Trener tada može uvesti kratke igre na nekoliko poena."
+    ],
+    "sources": [
+      {
+        "name": "England Squash – vježbe za djecu",
+        "url": "https://www.englandsquash.com/junior101athome"
+      },
+      {
+        "name": "England Squash – zaštita očiju juniora",
+        "url": "https://support.englandsquash.com/article/28-is-eye-protection-compulsory-for-all-junior-squash"
+      },
+      {
+        "name": "England Squash – izbor opreme",
+        "url": "https://www.englandsquash.com/get-involved/play/equipment"
+      }
+    ],
+    "tags": [
+      "Junior Squash",
+      "Trening",
+      "Zaštitne naočale"
+    ]
+  },
+  "povijest": {
+    "title": "Kako je squash iz školskog dvorišta stigao do Olimpijskih igara?",
+    "summary": "Povijest squasha počinje u engleskoj školi Harrow oko 1830. godine. Gotovo dva stoljeća poslije sport se priprema za prvi olimpijski nastup u Los Angelesu 2028.",
+    "body": [
+      "#Kako je mekša loptica promijenila igru?",
+      "Učenici Harrowa igrali su reketima o zid. Prema povijesnom pregledu saveza England Squash, otkrili su da se probušena loptica pri udarcu spljošti i odbije drukčije. Upravo je to spljoštavanje, na engleskom squash, dalo ime novoj igri.",
+      "Slabiji odskok otvorio je prostor za kratke udarce. Igrač koji je trenutak ranije čekao lopticu daleko od zida morao je biti spreman pojuriti naprijed. I danas je promjena dužine jedan od najjednostavnijih načina da se suparnika izvuče iz sredine.",
+      "#Kada su tereni dobili jednake mjere?",
+      "U Harrowu su 1865. otvoreni prvi tereni za squash. Dogovor o standardnim mjerama uslijedio je 1923., a tri godine poslije engleski Tennis and Rackets Association objavio je službena pravila. Klubovi su napokon imali zajednička mjerila za natjecanja.",
+      "#Kako se igra proširila na međunarodnu scenu?",
+      "Godine 1967. upravljanje sportom preuzima Međunarodni squash savez, preteča današnjeg World Squasha. U Birminghamu je 1979. održano prvo žensko ekipno svjetsko prvenstvo, a 1998. squash je ušao u program Igara Commonwealtha.",
+      "U listopadu 2023. u Mumbaiju je donesena odluka koja otvara sljedeće poglavlje. Los Angeles će 2028. prvi put ugostiti olimpijske turnire u squashu."
+    ],
+    "sources": [
+      {
+        "name": "England Squash – povijest squasha",
+        "url": "https://www.englandsquash.com/about-us/history-of-squash"
+      },
+      {
+        "name": "MOO – odluka o programu Igara u Los Angelesu",
+        "url": "https://newsroom.olympics.com/record/1285/media_id/3882"
+      },
+      {
+        "name": "LA28 – squash u Los Angelesu",
+        "url": "https://la28.org/en/games-plan/olympics/squash.html"
+      }
+    ],
+    "tags": [
+      "Povijest",
+      "Olimpijske igre"
+    ]
+  },
+  "olimpijske-igre": {
+    "title": "Squash na Olimpijskim igrama u Los Angelesu 2028.",
+    "summary": "Squash će 2028. u Los Angelesu prvi put biti olimpijski sport. Program predviđa dva pojedinačna turnira, ženski i muški, a borilište je u sklopu kompleksa Universal Studios.",
+    "body": [
+      "#Gdje će se igrati za prve medalje?",
+      "Organizacijski odbor LA28 za squash je odabrao Comcast Squash Center at Universal Studios. Gledatelji će na istom terenu pratiti oboje suparnika, a za razumijevanje igre vrijedi obratiti pozornost na prostor između njih.",
+      "Nakon dubokog udarca uz zid igrač obično pokušava zauzeti sredinu. Ako suparnik zakasni na povratak iz stražnjeg kuta, otvara se prilika za kratku loptu naprijed. Upravo se u tim promjenama smjera često odlučuje poen.",
+      "#Koliko setova treba za pobjedu?",
+      "Prema opisu olimpijskog natjecanja LA28, meč dobiva igrač koji prvi osvoji tri seta. Pri 10:10 set se nastavlja dok netko ne stekne dva poena prednosti. U odlučujućem petom setu vrijedi isto pravilo.",
+      "#Kada je potvrđen olimpijski debi?",
+      "Međunarodni olimpijski odbor prihvatio je prijedlog organizatora 16. listopada 2023. na zasjedanju u Mumbaiju. Uz squash, u dodatni program Los Angelesa ušli su bejzbol i softbol, kriket, flag football i lacrosse.",
+      "Odluka se odnosi na Igre u Los Angelesu. Za konačne termine pojedinih mečeva i eventualne promjene rasporeda mjerodavan je službeni program LA28."
+    ],
+    "sources": [
+      {
+        "name": "LA28 – squash u Los Angelesu",
+        "url": "https://la28.org/en/games-plan/olympics/squash.html"
+      },
+      {
+        "name": "LA28 – borilište u Universal Studiosu",
+        "url": "https://la28.org/en/games-plan/venues/comcast-squash-center-at-universal-studios.html"
+      },
+      {
+        "name": "MOO – odluka o programu Igara u Los Angelesu",
+        "url": "https://newsroom.olympics.com/record/1285/media_id/3882"
+      }
+    ],
+    "tags": [
+      "Olimpijske igre",
+      "Los Angeles 2028"
+    ]
+  },
+  "squash-ili-padel": {
+    "title": "Squash ili padel – koji sport odabrati za prvi termin?",
+    "summary": "Za uobičajeni meč squasha potrebna su dva igrača. Padel se standardno igra u parovima, pa za termin treba okupiti četvero. Najveća razlika na terenu vidi se već pri prvom udarcu.",
+    "body": [
+      "#Kamo se šalje loptica?",
+      "U squashu oba igrača gađaju isti prednji zid. Jedan može udariti ravno uz bočni zid, a drugi odmah zatim dijagonalno preko terena. Nakon udarca moraju jedan drugome ostaviti prostora za kretanje.",
+      "U padelu parove razdvaja mreža. Loptica mora prijeći na suparničku stranu. Kad ondje odskoči od poda i pogodi staklo, igrači je još mogu vratiti prije drugog odskoka od poda. Izravni pogodak u suparničko staklo bez prethodnog odskoka donosi poen drugom paru.",
+      "#Kako se razlikuju tereni i servis?",
+      "Teren za pojedinačni squash mjeri 9,75 × 6,40 m, a standardni teren za padel 20 × 10 m. U squashu server iz malog servisnog polja gađa prednji zid. U padelu prije servisa pušta lopticu da odskoči od poda pa je šalje dijagonalno preko mreže u suprotno servisno polje.",
+      "#Što odabrati za večer s prijateljima?",
+      "Kad su slobodne samo dvije osobe, squash se može zaigrati odmah. Društvu od četvero koje želi igrati u timovima više bi mogao odgovarati padel. Pri usporedbi troška treba provjeriti trajanje termina i cijenu opreme, pa ukupan račun podijeliti s brojem igrača."
+    ],
+    "sources": [
+      {
+        "name": "World Squash – pravila pojedinačne igre",
+        "url": "https://worldsquashofficiating.com/wp-content/uploads/2025/08/250901_World-Squash-Rules-of-Singles-Squash-2025-V1.2.2.pdf"
+      },
+      {
+        "name": "FIP – pravila padela",
+        "url": "https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf"
+      },
+      {
+        "name": "World Squash – specifikacije terena",
+        "url": "https://www.godeidrettsanlegg.no/sites/default/files/bilder/Squash-171128_Court-Specifications.pdf"
+      }
+    ],
+    "tags": [
+      "Padel",
+      "Squash za početnike"
+    ]
+  },
+  "rjecnik": {
+    "title": "Rječnik squasha od boasta do voleja",
+    "summary": "Što znači kad sudac kaže „yes, let”, a što kad trener traži povratak na T? Uz nekoliko izraza lakše je pratiti prijenos meča i razumjeti upute na prvom treningu.",
+    "body": [
+      "#Koje udarce igrači koriste?",
+      "Boast je udarac koji na putu prema prednjem zidu najprije pogađa bočni zid. Može izvući suparnika iz stražnjeg kuta prema naprijed.",
+      "Crosscourt je dijagonala. Loptica s jedne strane terena preko prednjeg zida putuje na drugu.",
+      "Drive je snažniji, dugi udarac. Kad trener traži straight drive, cilj je poslati lopticu duboko uz isti bočni zid.",
+      "Drop je kratak udarac koji nisko pogađa prednji zid. Cilj je da loptica drugi put odskoči što bliže tom zidu.",
+      "Lob je visoka lopta prema stražnjem dijelu terena. Igraču pod pritiskom može dati vremena za povratak u sredinu.",
+      "Volej je svaki udarac kojim igrač presretne lopticu prije odskoka od poda.",
+      "#Gdje su T, nick i tin?",
+      "T je sjecište poprečne i uzdužne crte na podu. Izraz povratak na T znači ponovno zauzimanje položaja blizu tog sjecišta.",
+      "Nick je spoj zida i poda. Kad loptica pogodi točno taj spoj, može se otkotrljati gotovo bez odskoka.",
+      "Tin je donja prepreka na prednjem zidu. Pogodak u nju ili u njezin gornji rub znači izgubljen poen.",
+      "#Što je odlučio sudac?",
+      "Yes, let znači da se poen ponavlja s iste strane za servis. No let znači da je sudac odbio zahtjev i igrač koji je zaustavio igru gubi poen.",
+      "Stroke znači da je sudac dodijelio poen jednom od igrača. Primjer je ometanje kojim je suparnik spriječio pobjednički udarac."
+    ],
+    "sources": [
+      {
+        "name": "World Squash – pravila pojedinačne igre",
+        "url": "https://worldsquashofficiating.com/wp-content/uploads/2025/08/250901_World-Squash-Rules-of-Singles-Squash-2025-V1.2.2.pdf"
+      },
+      {
+        "name": "US Squash – udarci i razine igre",
+        "url": "https://ussquash.org/rating-criteria/"
+      }
+    ],
+    "tags": [
+      "Rječnik",
+      "Pravila",
+      "Udarci"
+    ]
+  },
+  "first": {
+    "title": "Prvi put na squash terenu",
+    "seoTitle": "Prvi put na squash terenu – vodič za početnike | Squash.place",
+    "excerpt": "Što ponijeti u dvoranu, koju lopticu uzeti i odakle servirati? Vodič za prvi termin uz interaktivnu skicu servisa i primjer bodovanja.",
+    "seoDescription": "Kako izgleda prvi termin squasha? Oprema, odabir loptice, pravila, bodovanje i interaktivna skica prvog servisa za početnike."
+  }
+}

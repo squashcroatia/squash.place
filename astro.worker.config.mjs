@@ -13,7 +13,13 @@ export default defineConfig({
     imageService: "passthrough", prerenderEnvironment: "node"
   }),
   session: { driver: sessionDrivers.lruCache({ max: 1 }) },
-  vite: { define: {
+  vite: {
+    // Keep editorial previews entirely out of the production artifact.
+    plugins: production ? [{
+      name:"exclude-guide-preview", enforce:"pre",
+      load(id) { if (id.endsWith("/guide-preview.json")) return "{}"; }
+    }] : [],
+    define: {
     "import.meta.env.PORTAL_LIVE": "true",
     __SQUASH_PRODUCTION__: JSON.stringify(production),
   } },

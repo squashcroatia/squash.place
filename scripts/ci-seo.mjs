@@ -1,3 +1,4 @@
+import {topics,guideURL} from "../src/guides.js";
 import assert from "node:assert/strict";
 import {parse} from "parse5";
 const site=process.argv[2];
@@ -31,6 +32,14 @@ for(const slug of ["franka-vidovic","martin-kegel","dora-rezic","igor-levak","pa
   assert.match(res.headers.get("x-robots-tag"),/noindex/);
   await res.body?.cancel();
 }
+const guidePaths=topics.map(t=>guideURL(t.slug));
+assert.ok(paths.includes("/squash/") && search.includes('"/squash/"'));
+const [hub]=await get("/squash/");
+for (const path of guidePaths) {
+  if (prod && !paths.includes(path)) continue;
+  assert.ok(paths.includes(path) && hub.includes('href="'+path+'"') && search.includes('"'+path+'"'),path);
+  assert.ok(!search.includes("/vijesti/vodic-"));
+}
 const iter=paths.values();
 async function worker(){
   for(const path of iter){
@@ -56,6 +65,11 @@ async function worker(){
     assert.ok(data.publisher?.logo,path);
     if(path!=="/")assert.equal(data.breadcrumb?.itemListElement?.at(-1)?.item,url,path);
     assert.ok(!html.includes("/igraci/") && !html.includes("/profili/#igraci"),path+" poveznica na uklonjeni profil");
+    if(guidePaths.includes(path) || path==="/za-pocetnike/"){
+      assert.equal(data["@type"],"Article",path);
+      assert.equal(data.breadcrumb.itemListElement.at(-2).item,site+"/squash/",path);
+      assert.ok(nodes.some(n=>n.tag==="h2") && data.headline && data.author,path);
+    }
     if(path.startsWith("/klubovi/"))assert.equal(data.mainEntity?.["@type"],"SportsOrganization",path);
     if(path==="/hrvatska/squash-tereni/")assert.equal(data.mainEntity.itemListElement[0].item["@type"],"SportsActivityLocation");
     if(path.startsWith("/ranking/")||["/kalendar/","/profili/"].includes(path))assert.ok(data.mainEntity.numberOfItems>0,path);
@@ -67,3 +81,5 @@ async function worker(){
 }
 await Promise.all([worker(),worker(),worker()]);
 console.log("SEO OK",site,paths.length,"URL, bez poveznica na profile igrača");
+
+await import("./guide-audit.mjs");

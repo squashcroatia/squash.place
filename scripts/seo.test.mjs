@@ -34,3 +34,25 @@ test("Gradski vodiči obuhvaćaju svaku lokaciju jednom i čuvaju adresu naselja
   assert.deepEqual(list.itemListElement.map(e=>e.item.address.addressLocality).sort(),["Buzdohanj","Kostrena"]);
   assert.ok(list.itemListElement.every(e=>e.item.url.startsWith("https://squash.place/squash/rijeka/#")));
 });
+
+import {topics,guides,guideURL} from "../src/guides.js";
+import {edition} from "../src/sanity.js";
+
+test("Vodiči imaju jedinstvene putanje, izvore i poveznice, bez sudara s gradovima",()=>{
+  const preview=guides({},false);
+  assert.equal(preview.length,12);
+  const all=[...preview,...courtCities()].map(a=>a.href);
+  assert.equal(all.length,new Set(all).size);
+  for (const article of preview) {
+    assert.ok(article.sources.length && article.sources.every(s=>new URL(s.url).protocol==="https:"));
+    assert.ok(article.body.filter(b=>b.style==="h2").length>=3);
+    assert.ok(article.see.every(s=>topics.some(t=>t.slug===s && t.slug!==article.slug)));
+  }
+});
+test("Produkcija vodiče čita samo iz objavljenih članaka i ne prikazuje ih u vijestima",()=>{
+  const row={title:"Pravila igre",slug:"vodic-pravila",_createdAt:"2026-12-21T11:00:00Z"};
+  assert.deepEqual(guides(edition([{...row,_id:"drafts.demo"}]),true),[]);
+  const live=edition([{...row,_id:"demo"}]);
+  assert.equal(live.articles.length,0);
+  assert.deepEqual(guides(live,true).map(g=>g.href),[guideURL("pravila")]);
+});
