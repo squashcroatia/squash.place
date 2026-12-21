@@ -46,14 +46,21 @@ try{
   const map=await get(portal+"/sitemap.xml");
   assert.ok(map.includes("xmlns:news=") && !map.includes("/admin/"));
   assert.ok(!map.includes("/igraci/"));
-  assert.ok(!(await get(portal+"/pretraga.json")).includes("/igraci/"));
+  const search=await get(portal+"/pretraga.json");
+  assert.ok(!search.includes("/igraci/"));
+  const directory=await get(portal+"/hrvatska/squash-tereni/");
+  for(const path of ["/squash/zagreb/","/squash/rijeka/","/squash/cakovec/"]){
+    assert.ok(directory.includes('href="'+path+'"') && search.includes(path) && map.includes(portal+path),path);
+    const html=await get(portal+path);
+    assert.ok(html.includes('rel="canonical" href="'+portal+path+'"') && html.includes(portal+path+"#"),path);
+  }
   for(const path of ["/igraci/franka-vidovic/","/igraci/martin-kegel"]){
     const removed=await mf.dispatchFetch(portal+path,{redirect:"manual"});
     assert.equal(removed.status,410);
     assert.match(removed.headers.get("x-robots-tag"),/noindex/);
     await removed.body?.cancel();
   }
-  assert.ok((await get(portal+"/hrvatska/squash-tereni/")).includes('"@type":"SportsActivityLocation"'));
+  assert.ok(directory.includes('"@type":"SportsActivityLocation"'));
   assert.ok(home.includes('rel="canonical" href="'+portal+'/"'));
   assert.ok(home.includes('href="'+league+'/"'));
   const rootPage=await get(league+"/");

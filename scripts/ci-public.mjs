@@ -30,6 +30,15 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),url);
   }
   for(const path of ["/","/vijesti/","/kalendar/","/za-pocetnike/"]) await visit(site+path);
+  await visit(site+"/hrvatska/squash-tereni/");
+  assert.ok(await page.locator('.places a[href="/squash/zagreb/"]').count());
+  await visit(site+"/squash/rijeka/");
+  await page.locator("#map-toggle").click();
+  await page.locator("#court-map.leaflet-container").waitFor({timeout:10000});
+  assert.ok(await page.locator('[data-city="Kostrena"] .court-links .button').count());
+  await visit(site+"/squash/zagreb/");
+  await page.locator("#court-search").fill("Zavrtnica");
+  assert.equal(await page.locator("[data-court]:visible").count(),1);
   await visit(league);
   const player=await page.locator('a[href*="igrac="]').first().getAttribute("href");
   const profile=new URL(player,league);

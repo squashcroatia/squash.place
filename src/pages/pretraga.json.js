@@ -1,3 +1,4 @@
+import {courtCities} from "../court-cities.js";
 import {hub} from "../domains.js";
 import { articles as archive, categories } from "../articles.js";
 import { rankingPages } from "../rankings.js";
@@ -21,6 +22,7 @@ export function GET({locals}) {
       title: group.title, href: "/kalendar/#" + group.id,
       keywords: group.events.map(event => [event.name, event.city, event.type].join(" ")).join(" "),
     })),
+    ...courtCities(courts).map(a=>({title:"Squash "+a.where,href:a.href,keywords:"tereni rezervacija "+a.name+" "+a.places.join(" ")})),
     ...courts.map(({city, name, address, postal}) => ({
       title: name, meta: `Squash tereni · ${city}`, keywords: address + " " + postal,
       href: "/hrvatska/squash-tereni/#" + fragment(name),

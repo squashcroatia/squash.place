@@ -140,7 +140,7 @@ function courts(rows) {
     const city = r.city.includes("(") || id==="squasher" ? parts?.[3] || r.city : r.city;
     const phone = r.phone || undefined, contactUrl=safeUrl(r.website);
     const method = local?.method || (contactUrl?"online":"phone");
-    const note = r.description?.split("\nIzvor podataka:")[0];
+    const note = r.description?.split(/\n(?:Izvor podataka|Vrsta kontakta):/)[0];
     const source = safeUrl(r.description?.split("\nIzvor podataka: ")[1]) || local?.source || contactUrl;
     return {...local, name, city, address:parts?.[1] || r.address, postal:parts?.[2] || "",
       method:!phone && contactUrl && ["phone","resort"].includes(method) ? "online" : method,
@@ -152,8 +152,9 @@ export async function forPage(path,request=fetch) {
   const story = /^\/vijesti\/([^/]+)\/?$/.exec(path)?.[1];
   const detail = path==="/za-pocetnike/" ? guideSlug : story || "";
   const search = path==="/pretraga.json" || path==="/pretraga/";
-  const articles = !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
-  const includeCourts = search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
+  const cityPage = path.startsWith("/squash/");
+  const articles = cityPage || !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
+  const includeCourts = cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
   const media = path==="/media/" || path==="/media-clanci/";
   const fields = [];
   if (articles) fields.push('"news":'+articlesQuery);

@@ -11,10 +11,10 @@ export function profileEntity(profile, url) {
   return {"@type":type, "@id":url+"#entity", url, name:profile.name};
 }
 
-export function courtList(courts, site) {
+export function courtList(courts, site, path="/hrvatska/squash-tereni/") {
   return itemList(courts.map(c=>({
     "@type":"SportsActivityLocation", name:c.name,
-    url:new URL("/hrvatska/squash-tereni/#"+fragment(c.name),site).href,
+    telephone:c.phone || undefined, url:new URL(path+"#"+fragment(c.name),site).href,
     address:{"@type":"PostalAddress",addressCountry:"HR",addressLocality:c.city,
       streetAddress:c.address,postalCode:c.postal || undefined}
   })));
@@ -26,6 +26,7 @@ export function breadcrumbs(url, title, article, profile) {
   if (profile) items.push(["Klubovi i natjecanja","/profili/"]);
   if (article && article.section!=="za-pocetnike") items.push(["Vijesti","/vijesti/"]);
   if (url.pathname==="/hrvatska/squash-tereni/") items.push(["Hrvatska","/hrvatska/"]);
+  if (url.pathname.startsWith("/squash/")) items.push(["Hrvatska","/hrvatska/"],["Squash tereni u Hrvatskoj","/hrvatska/squash-tereni/"]);
   items.push([profile?.name || article?.title || title.replace(/ — Squash\.place$/,""), url.href]);
   return {"@type":"BreadcrumbList",itemListElement:items.map(([name,path],i)=>({
     "@type":"ListItem", position:i+1, name, item:new URL(path,url).href
