@@ -19,3 +19,18 @@ test("Klubovi i poveznice u navigaciji",()=>{
   assert.equal(itemList([p]).numberOfItems,1);
   assert.deepEqual(breadcrumbs(url,p.name,null,p).itemListElement.map(i=>i.item),[url.origin+"/",url.origin+"/profili/",url.href]);
 });
+
+import {courtCities} from "../src/court-cities.js";
+import directory from "../src/content/squash-tereni.json" with {type:"json"};
+import {courtList} from "../src/seo.js";
+
+test("Gradski vodiči obuhvaćaju svaku lokaciju jednom i čuvaju adresu naselja",()=>{
+  const cities=courtCities();
+  assert.equal(new Set(cities.map(c=>c.href)).size,cities.length);
+  assert.deepEqual(cities.flatMap(c=>c.courts.map(v=>v.name)).sort(),directory.map(v=>v.name).sort());
+  assert.deepEqual(courtCities([]),[]);
+  const rijeka=cities.find(c=>c.slug==="rijeka");
+  const list=courtList(rijeka.courts,"https://squash.place",rijeka.href);
+  assert.deepEqual(list.itemListElement.map(e=>e.item.address.addressLocality).sort(),["Buzdohanj","Kostrena"]);
+  assert.ok(list.itemListElement.every(e=>e.item.url.startsWith("https://squash.place/squash/rijeka/#")));
+});

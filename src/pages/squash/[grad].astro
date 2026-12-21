@@ -1,0 +1,12 @@
+---
+import CourtDirectory from "../../components/CourtDirectory.astro";
+import {courtCities} from "../../court-cities.js";
+
+export function getStaticPaths() {
+  return courtCities().map(area=>({params:{grad:area.slug}}));
+}
+const areas = courtCities(Astro.locals.portal?.courts);
+const area = areas.find(a=>a.slug===Astro.params.grad);
+if (!area) { Astro.response.status=404; return Astro.rewrite("/404/"); }
+---
+<CourtDirectory area={area} areas={areas}/>

@@ -1,3 +1,4 @@
+import {courtCities} from "../court-cities.js";
 import { portalMap } from "../seo.js";
 import { rankingPages } from "../rankings.js";
 import { profiles } from "../profiles.js";
@@ -10,6 +11,7 @@ export function GET({site,locals}) {
     "/hrvatska/squash-tereni/", "/media/", "/fotografije/", "/profili/",
     ...(!locals.portal || locals.portal.guide ? ["/za-pocetnike/"] : []),
     ...rankingPages.map(p=>"/ranking/"+p.slug+"/"),
+    ...courtCities(locals.portal?.courts).map(a=>a.href),
     ...profiles.map(p=>p.href),
     ...articles.map(a=>"/vijesti/"+a.slug+"/"),
   ];
