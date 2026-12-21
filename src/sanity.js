@@ -152,7 +152,7 @@ export async function forPage(path,request=fetch) {
   const story = /^\/vijesti\/([^/]+)\/?$/.exec(path)?.[1];
   const detail = path==="/za-pocetnike/" ? guideSlug : story || "";
   const search = path==="/pretraga.json" || path==="/pretraga/";
-  const articles = !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:igraci|klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
+  const articles = !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
   const includeCourts = search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
   const media = path==="/media/" || path==="/media-clanci/";
   const fields = [];

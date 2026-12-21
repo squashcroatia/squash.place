@@ -7,9 +7,8 @@ export function itemList(items) {
 }
 
 export function profileEntity(profile, url) {
-  const type = {igraci:"Person", klubovi:"SportsOrganization", natjecanja:"Thing"}[profile.type];
-  return {"@type":type, "@id":url+"#entity", url, name:profile.name,
-    ...(profile.type==="igraci" && profile.source ? {sameAs:profile.source} : {})};
+  const type = {klubovi:"SportsOrganization", natjecanja:"Thing"}[profile.type];
+  return {"@type":type, "@id":url+"#entity", url, name:profile.name};
 }
 
 export function courtList(courts, site) {
@@ -24,7 +23,7 @@ export function courtList(courts, site) {
 export function breadcrumbs(url, title, article, profile) {
   if (url.pathname==="/") return;
   const items=[["Početna","/"]];
-  if (profile) items.push(["Profili","/profili/"]);
+  if (profile) items.push(["Klubovi i natjecanja","/profili/"]);
   if (article && article.section!=="za-pocetnike") items.push(["Vijesti","/vijesti/"]);
   if (url.pathname==="/hrvatska/squash-tereni/") items.push(["Hrvatska","/hrvatska/"]);
   items.push([profile?.name || article?.title || title.replace(/ — Squash\.place$/,""), url.href]);

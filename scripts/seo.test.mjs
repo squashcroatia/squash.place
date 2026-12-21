@@ -12,10 +12,9 @@ test("Karta zadržava stare vijesti, a samo zadnjih 48 sati dobiva oznake za Goo
   assert.match(map,/A &amp; B &lt;C&gt;/);
   assert.doesNotMatch(map,/v[234]\/<\/loc><news:news>/);
 });
-test("Profili i poveznice u navigaciji",()=>{
-  const p={name:"Igrač",type:"igraci"};
-  const url=new URL("https://squash.place/igraci/primjer/");
-  assert.equal(profileEntity(p,url.href)["@type"],"Person");
+test("Klubovi i poveznice u navigaciji",()=>{
+  const p={name:"Klub",type:"klubovi"};
+  const url=new URL("https://squash.place/klubovi/primjer/");
   assert.equal(profileEntity({...p,type:"klubovi"},url.href)["@type"],"SportsOrganization");
   assert.equal(itemList([p]).numberOfItems,1);
   assert.deepEqual(breadcrumbs(url,p.name,null,p).itemListElement.map(i=>i.item),[url.origin+"/",url.origin+"/profili/",url.href]);

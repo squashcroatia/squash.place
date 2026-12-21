@@ -21,7 +21,16 @@ const paths=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>{
 assert.equal(paths.length,new Set(paths).size);
 assert.ok(paths.includes("/") && paths.includes("/profili/") && paths.includes("/hrvatska/squash-tereni/"));
 assert.ok(!paths.some(p=>p.includes("/admin/")||p==="/pretraga/"||p.startsWith("/lige/zavrtnica/")));
-const titles=new Set(), descriptions=new Set(), profiles=new Set(), players=paths.filter(p=>p.startsWith("/igraci/"));
+const titles=new Set(), descriptions=new Set();
+assert.ok(!paths.some(path=>path.startsWith("/igraci/")));
+const [search]=await get("/pretraga.json");
+assert.ok(!search.includes("/igraci/"));
+for(const slug of ["franka-vidovic","martin-kegel","dora-rezic","igor-levak","paul-coll"]){
+  const res=await fetch(site+"/igraci/"+slug+"/",{redirect:"manual",signal:AbortSignal.timeout(15000)});
+  assert.equal(res.status,410,slug);
+  assert.match(res.headers.get("x-robots-tag"),/noindex/);
+  await res.body?.cancel();
+}
 const iter=paths.values();
 async function worker(){
   for(const path of iter){
@@ -46,9 +55,7 @@ async function worker(){
     assert.equal(data.url,url,path);
     assert.ok(data.publisher?.logo,path);
     if(path!=="/")assert.equal(data.breadcrumb?.itemListElement?.at(-1)?.item,url,path);
-    if(path==="/")assert.ok(find("a","href","/profili/"));
-    if(path==="/profili/")for(const a of nodes.filter(n=>n.tag==="a"))profiles.add(a.href);
-    if(path.startsWith("/igraci/"))assert.equal(data.mainEntity?.["@type"],"Person",path);
+    assert.ok(!html.includes("/igraci/") && !html.includes("/profili/#igraci"),path+" poveznica na uklonjeni profil");
     if(path.startsWith("/klubovi/"))assert.equal(data.mainEntity?.["@type"],"SportsOrganization",path);
     if(path==="/hrvatska/squash-tereni/")assert.equal(data.mainEntity.itemListElement[0].item["@type"],"SportsActivityLocation");
     if(path.startsWith("/ranking/")||["/kalendar/","/profili/"].includes(path))assert.ok(data.mainEntity.numberOfItems>0,path);
@@ -59,5 +66,4 @@ async function worker(){
   }
 }
 await Promise.all([worker(),worker(),worker()]);
-assert.ok(players.length && players.every(p=>profiles.has(p)));
-console.log("SEO OK",site,paths.length,"URL",players.length,"profila igrača");
+console.log("SEO OK",site,paths.length,"URL, bez poveznica na profile igrača");

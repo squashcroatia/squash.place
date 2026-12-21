@@ -5,10 +5,10 @@ import {profiles, types} from "../profiles.js";
 import Icon from "../components/Icon.astro";
 import "../styles/services.css";
 ---
-<Site items={itemList(profiles.map(p=>profileEntity(p,new URL(p.href,Astro.site ?? Astro.url).href)))} title="Igrači, klubovi i natjecanja — Squash.place" description="Hrvatski igrači i klubovi, natjecanja i prvih 20 na muškoj i ženskoj ljestvici PSA.">
+<Site items={itemList(profiles.map(p=>profileEntity(p,new URL(p.href,Astro.site ?? Astro.url).href)))} title="Klubovi i natjecanja — Squash.place" description="Squash klubovi, turniri i lige u Hrvatskoj, povezane vijesti i informacije o terenima.">
   <div class="service-page">
     <header class="service-head">
-      <h1>Profili</h1>
+      <h1>Klubovi i natjecanja</h1>
       <p>Rezultati, povezane vijesti i informacije za dolazak na teren.</p>
     </header>
     <nav aria-label="Vrste profila">{Object.entries(types).map(([id,name]) => <a class="button" href={`#${id}`}>{name}</a>)}</nav>
@@ -18,7 +18,7 @@ import "../styles/services.css";
         <div class="entries">
           {profiles.filter(p=>p.type===id).map(p=>(
             <a href={p.href}>
-              <span>{p.name}<small>{p.country ?? p.court?.city ?? "Hrvatska"}{p.rank && ` · ${p.rank}. mjesto · ${p.label}`}</small></span><Icon name="right" size={16}/>
+              <span>{p.name}<small>{p.court?.city ?? "Hrvatska"}</small></span><Icon name="right" size={16}/>
             </a>
           ))}
         </div>
