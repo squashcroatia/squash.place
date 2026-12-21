@@ -1,0 +1,144 @@
+name: Squash CI/CD
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: "Za povrat upiši puni ID prethodne verzije Workera. Za redovnu objavu ostavi prazno."
+        required: false
+        type: string
+permissions:
+  contents: read
+  checks: read
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+  STAGE: https://squash-place.squashcroatia.workers.dev
+  SITE: https://squash.place
+  LEAGUE: https://liga.squash.place
+jobs:
+  checks:
+    name: Portal, liga i administracija
+    if: ${{ !inputs.rollback }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:content
+      - run: npm run typecheck:admin
+      - run: npm run build
+      - name: Lokalni test sučelja i simulirane administracije
+        run: |
+          npm ci --prefix .github/tools --no-audit --no-fund --ignore-scripts
+          .github/tools/node_modules/.bin/wrangler dev --local --config worker-dist/server/wrangler.json --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/local.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused --max-time 30 http://127.0.0.1:8787/lige/zavrtnica/admin/ -o /dev/null || { tail -40 "$RUNNER_TEMP/local.log"; exit 1; }
+          node scripts/ci-public.mjs http://127.0.0.1:8787
+          node scripts/check-admin.mjs http://127.0.0.1:8787
+      - run: npm run build:production
+      - run: npm run test:production
+      - name: Spremi provjereni paket
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          tar czf release.tgz production-dist
+          sha256sum release.tgz > release.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: release-${{ github.sha }}
+          path: |
+            release.tgz
+            release.sha256
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
+  staging:
+    name: Provjera testnog portala
+    needs: checks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: node scripts/ci-github.mjs staging
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/verify-published.mjs "$STAGE"
+      - run: node scripts/ci-public.mjs "$STAGE"
+      - run: node scripts/check-admin.mjs "$STAGE"
+      - run: echo "Pregledaj [$GITHUB_SHA]($STAGE) prije odobrenja objave na obje domene." >> "$GITHUB_STEP_SUMMARY"
+  release:
+    name: ${{ inputs.rollback && format('Povrat na {0}', inputs.rollback) || 'Objava na squash.place i liga.squash.place' }}
+    needs: [checks, staging]
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      github.repository == 'squashcroatia/squash.place' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.rollback != '') ||
+      (github.event_name != 'pull_request' && needs.checks.result == 'success' && needs.staging.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: squash-place-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://squash.place
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: ${{ !inputs.rollback }}
+        with:
+          name: release-${{ github.sha }}
+      - if: ${{ !inputs.rollback }}
+        run: |
+          sha256sum -c release.sha256
+          tar xzf release.tgz
+      - run: npm ci --prefix .github/tools --no-audit --no-fund --ignore-scripts
+      - run: node scripts/ci-github.mjs current
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Aktiviraj odobrenu verziju
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 8c9d0529867fc6468d87049f14912002
+          ROLLBACK: ${{ inputs.rollback }}
+        run: node scripts/ci-release.mjs
+  verify:
+    name: Provjera produkcije
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/ci-public.mjs "$SITE"
+      - if: ${{ !cancelled() }}
+        run: node scripts/check-admin.mjs "$LEAGUE"
+      - if: ${{ !cancelled() }}
+        run: node scripts/verify-published.mjs "$SITE"

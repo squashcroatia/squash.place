@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+
+const site = process.argv[2];
+const prod = site === "https://squash.place";
+assert.ok(prod || site === "https://squash-place.squashcroatia.workers.dev" || site === "http://127.0.0.1:8787");
+const league = prod ? "https://liga.squash.place/" : site + "/lige/zavrtnica/";
+if (prod) {
+  for (const [path, destination] of [["/lige/zavrtnica/", ""], ["/admin/", "admin/"], ["/lige/zavrtnica/admin/", "admin/"], ["/?view=Sezona","?prikaz=sezona"]]) {
+    const response = await fetch(site + path, {redirect:"manual",signal:AbortSignal.timeout(15000)});
+    assert.equal(response.status,302);
+    assert.equal(response.headers.get("location"), league + destination);
+  }
+}
+const browser = await chromium.launch({channel:"chrome"});
+try {
+  const page = await browser.newPage({viewport:{width:375,height:812},serviceWorkers:"block"});
+  const errors = [];
+  page.on("pageerror", e=>errors.push(e.message));
+  const origins = new Set([site,new URL(league).origin]);
+  await page.route("**/*",route=>{
+    const r=route.request();
+    return r.method()==="GET" && origins.has(new URL(r.url()).origin) ? route.continue() : route.abort();
+  });
+  async function visit(url) {
+    const response = await page.goto(url,{waitUntil:"domcontentloaded"});
+    assert.equal(response.status(),200,url);
+    assert.equal(page.url(),url);
+    assert.ok(await page.locator("h1").count(),url);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),url);
+  }
+  for(const path of ["/","/vijesti/","/kalendar/","/za-pocetnike/"]) await visit(site+path);
+  await visit(league);
+  const player=await page.locator('a[href*="igrac="]').first().getAttribute("href");
+  const profile=new URL(player,league);
+  assert.equal(profile.origin,new URL(league).origin);
+  await page.locator("details.scores summary").first().click();
+  assert.ok(await page.locator("details.scores[open]").count());
+  await visit(profile.href);
+  assert.match(await page.locator("body").innerText(),/Statistika po sezoni i ligi/);
+  for(const view of ["poredak","sezona","statistika","rezultati","pravila"]){
+    await visit(league+"?prikaz="+view);
+    if(view==="rezultati" || view==="pravila") continue;
+    const rates=await page.locator(".rate").allTextContents();
+    assert.ok(rates.length && rates.length%3===0,view);
+    for(const text of rates) assert.match(text,view==="statistika"?/^(\d+ %|–)$/:/^\([+-]?\d+\)$/);
+  }
+  assert.deepEqual(errors,[]);
+  console.log("OK · portal, mobilni prikaz, liga, profil, rezultati, pravila, razlike i postoci");
+} finally { await browser.close(); }

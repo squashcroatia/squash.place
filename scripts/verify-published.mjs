@@ -87,7 +87,7 @@ async function checkStory(url, { title, image, publishedAt, results, slug }) {
   // Provjeri naslovnu fotografiju, ne sliku iz povezanog članka ili metapodataka.
   const src = attr(find(find(story, "figure"), "img"), "src");
   const key = Object.keys(portfolio).find(k=>portfolio[k]===image?._id);
-  const ref = url.hostname==="squash.place" && photos[key]?.previewOnly && publishedCovers[slug]!==key
+  const ref = photos[key]?.previewOnly && publishedCovers[slug]!==key
     ? portfolio[photos[key].fallback] : image?._id;
   const asset = ref?.match(/^image-([\w]+-\d+x\d+)-(\w+)$/);
   const expected = asset && `https://cdn.sanity.io/images/lcj9mo6y/production/${asset[1]}.${asset[2]}`;
