@@ -1,0 +1,5 @@
+# Only the canonical production hostname may be indexed.
+/*
+  X-Robots-Tag: noindex, nofollow
+https://squash.place/*
+  ! X-Robots-Tag

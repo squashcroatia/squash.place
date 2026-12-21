@@ -30,7 +30,7 @@ This repository preserves the existing static Workers asset deployment in wrangl
 
 Docs: https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/ and https://www.sanity.io/docs/content-lake/webhooks.
 
-This branch does not modify Cloudflare account settings or create a live hook. The project already disallows indexing; robots.txt and noindex/nofollow remain in place on every environment until separately authorized.
+This branch does not modify Cloudflare account settings or create a live hook. Indexing is authorized for the canonical production domain `https://squash.place` only. `public/robots.txt` allows crawling and advertises the canonical sitemap; the HTML permits indexing. Cloudflare Static Assets applies `public/_headers`: all hosts receive `X-Robots-Tag: noindex, nofollow` except `squash.place`, where the header is detached. Crawling preview URLs is allowed so crawlers can see their noindex header. After deployment, verify `robots.txt`, the HTML robots meta tag and response headers on both the custom domain and the workers.dev host. No design or content changes are involved.
 
 ## Migration and schema
 
