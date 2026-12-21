@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { checkAdminResponse } from "./admin-response.mjs";
 import assert from "node:assert/strict";
 import { leagueOrigin as database } from "../src/league-config.js";
 
@@ -55,8 +56,7 @@ const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.s
 try {
   const response=await page.goto(origin+(production?"/admin/":"/lige/zavrtnica/admin/"));
   assert.equal(response.status(),200);
-  assert.match(response.headers()["cache-control"],/no-store/);
-  assert.match(response.headers()["content-security-policy"],/frame-ancestors 'none'/);
+  checkAdminResponse(new Headers(response.headers()), await response.text());
   await login();
   await page.getByText("Ovaj račun nema administratorska prava.").waitFor();
   assert.deepEqual(reads,[]);

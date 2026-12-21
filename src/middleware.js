@@ -25,7 +25,8 @@ export const onRequest = defineMiddleware(async (context,next)=>{
     "X-Content-Type-Options":"nosniff",
   };
   if (path===adminPath) {
-    headers["Cache-Control"]="private, no-store";
+    // Prevent proxy injection of the Cloudflare Web Analytics beacon on admin pages.
+    headers["Cache-Control"]="private, no-store, no-transform";
     headers["Referrer-Policy"]="no-referrer";
     headers["Content-Security-Policy"]="default-src 'self'; connect-src 'self' "+database+"; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'";
   }
