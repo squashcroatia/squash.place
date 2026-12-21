@@ -1,10 +1,11 @@
 ---
+import {itemList,profileEntity} from "../seo.js";
 import Site from "../layouts/Site.astro";
 import {profiles, types} from "../profiles.js";
 import Icon from "../components/Icon.astro";
 import "../styles/services.css";
 ---
-<Site title="Igrači, klubovi i natjecanja — Squash.place" description="Hrvatski igrači i klubovi, natjecanja i prvih 20 na muškoj i ženskoj ljestvici PSA.">
+<Site items={itemList(profiles.map(p=>profileEntity(p,new URL(p.href,Astro.site ?? Astro.url).href)))} title="Igrači, klubovi i natjecanja — Squash.place" description="Hrvatski igrači i klubovi, natjecanja i prvih 20 na muškoj i ženskoj ljestvici PSA.">
   <div class="service-page">
     <header class="service-head">
       <h1>Profili</h1>

@@ -112,7 +112,7 @@ export function edition(rows) {
     const carouselTag = d.tags?.find(tag => /^Vrtuljak [123]$/i.test(tag));
     const article = {
       slug:d.slug, title:d.title, summary:d.excerpt ?? paragraphs[0]?.slice(0,240) ?? "",
-      category, section, date, dateLabel:dateFormat.format(new Date(date)), order:dated,
+      category, section, date, publishedAt:d.publishedAt, dateLabel:dateFormat.format(new Date(date)), order:dated,
       tags:articleTags(d).filter(tag => tag !== carouselTag),
       carouselPosition:carouselTag ? Number(carouselTag.at(-1)) : undefined,
       featured:d.tags?.some(s=>s?.toLowerCase()==="istaknuto"), author:d.author,

@@ -1,6 +1,7 @@
 ---
 import "@fontsource-variable/inter";
 import "../styles/site.css";
+import {breadcrumbs,profileEntity} from "../seo.js";
 import Brand from "../components/Brand.astro";
 import {hub,leaguePath,production} from "../domains.js";
 import Icon from "../components/Icon.astro";
@@ -12,7 +13,7 @@ import { getImage } from "astro:assets";
 const {
   title = "Squash.place — Squash vijesti iz Hrvatske i svijeta",
   description = "Prati hrvatski i svjetski squash, provjeri PSA ljestvice i kalendar natjecanja te pronađi teren za igru u Hrvatskoj.",
-  article, profile,
+  article, profile, items,
 } = Astro.props;
 const photo = article?.photo ?? Astro.locals.portal?.lead?.photo ?? (Astro.locals.portal ? {src:"/znak.svg",alt:"Squash.place"} : lead.photo);
 const image = imageFor(photo);
@@ -20,14 +21,18 @@ const canonical = Astro.url.pathname === leaguePath ? hub : Astro.url.pathname =
 const url = new URL(canonical, Astro.site ?? Astro.url);
 const share = photo.previewOnly ? "/znak.svg" : typeof image === "string" ? image : (await getImage({src:image,width:1152,quality:78})).src;
 const imageUrl = new URL(share, url);
-const publisher = {"@type":"Organization", name:"Squash.place",url:Astro.site?.href};
+const base = Astro.site ?? new URL("/",url);
+const publisher = {"@type":"Organization","@id":new URL("/#publisher",base).href,name:"Squash.place",url:base.href,logo:new URL("/znak.svg",base).href};
+const hidden = Astro.response.status===404 || Astro.url.pathname===leaguePath || Astro.url.pathname==="/pretraga/";
+const published = article?.publishedAt || article?.date;
 const schema = {
   "@context":"https://schema.org",
-  "@type":article ? (article.section === "za-pocetnike" ? "Article" : "NewsArticle") : profile ? "ProfilePage" : Astro.url.pathname === "/" ? "WebSite" : "WebPage",
+  "@type":article ? (article.section === "za-pocetnike" ? "Article" : "NewsArticle") : items ? "CollectionPage" : Astro.url.pathname === "/" ? "WebSite" : "WebPage",
   url:url.href, name:article?.title ?? title, description, inLanguage:"hr", publisher,
-  ...(article && {headline:article.title, datePublished:article.date, articleSection:article.category, author:article.author && article.author!=="Squash.place" ? {"@type":"Person",name:article.author} : publisher,
+  ...(article && {headline:article.title, datePublished:published, articleSection:article.category, author:article.author && article.author!=="Squash.place" ? {"@type":"Person",name:article.author} : publisher,
      image:photo.previewOnly ? undefined : imageUrl.href, mainEntityOfPage:url.href}),
-  ...(profile && {mainEntity:{"@type":profile.type==="igraci"?"Person":profile.type==="klubovi"?"SportsOrganization":"Thing",name:profile.name}}),
+  mainEntity: profile ? profileEntity(profile,url.href) : items,
+  breadcrumb:hidden ? undefined : breadcrumbs(url,title,article,profile),
 };
 ---
 <!doctype html>
@@ -35,7 +40,7 @@ const schema = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {(!production || Astro.url.pathname===leaguePath || Astro.url.pathname==="/pretraga/") && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="robots" content={!production || hidden ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#101419" />
     <meta property="og:locale" content="hr_HR" />
@@ -49,7 +54,7 @@ const schema = {
     {Astro.site && <meta property="og:url" content={url} />}
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:alt" content={photo.previewOnly ? "Squash.place" : photo.alt} />
-    {article && <meta property="article:published_time" content={article.date} />}
+    {article && <meta property="article:published_time" content={published} />}
     <link rel="icon" href="/znak.svg" type="image/svg+xml" />
     <title>{title}</title>
   </head>
@@ -63,6 +68,7 @@ const schema = {
           <Brand />
           <nav aria-label="Podnožje">
             <a href="/vijesti/">Sve vijesti</a>
+            <a href="/profili/">Igrači, klubovi i natjecanja</a>
             <a href="/hrvatska/">Hrvatska</a>
             <a href="/svijet/">Svijet</a>
             <a href="/lige/">Lige</a>

@@ -1,4 +1,5 @@
 ---
+import {courtList} from "../../seo.js";
 import Site from "../../layouts/Site.astro";
 import locations from "../../content/squash-tereni.json" with {type:"json"};
 import { fragment } from "../../search.js";
@@ -17,7 +18,7 @@ const methods = {
 };
 const phoneLink = number => `tel:${number.replace(/[^+\d]/g, "")}`;
 ---
-<Site title="Squash tereni u Hrvatskoj — Squash.place" description="Pronađi squash teren na karti Hrvatske, provjeri adresu i kontakt centra te rezerviraj termin.">
+<Site items={courtList(courts,Astro.site ?? Astro.url)} title="Squash tereni u Hrvatskoj — Squash.place" description="Pronađi squash teren na karti Hrvatske, provjeri adresu i kontakt centra te rezerviraj termin.">
   <div class="service-page courts-directory">
     <a class="back" href="/hrvatska/"><Icon name="back" size={17}/> Hrvatska</a>
     <header class="service-head">

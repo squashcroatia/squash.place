@@ -1,4 +1,5 @@
 ---
+import {itemList} from "../../seo.js";
 import Site from "../../layouts/Site.astro";
 import { fragment } from "../../search.js";
 import { officialPsa, rankingDate, rankingPages } from "../../rankings.js";
@@ -15,7 +16,7 @@ const dateLabel = new Intl.DateTimeFormat("hr-HR", {
 }).format(new Date(rankingDate));
 const pointsFormat = new Intl.NumberFormat("hr-HR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
-<Site title={`${table.label} — Squash.place`} description={`${table.label} preuzeta ${dateLabel} Pogledaj prvih ${table.players.length} mjesta, promjene u poretku i prosjek bodova.`}>
+<Site items={itemList(table.players.map(({name})=>({"@type":"Person", name, url:new URL("/igraci/"+fragment(name)+"/",Astro.site ?? Astro.url).href})))} title={`${table.label} — Squash.place`} description={`${table.label} preuzeta ${dateLabel} Pogledaj prvih ${table.players.length} mjesta, promjene u poretku i prosjek bodova.`}>
   <section class="service-page ranking">
     <header class="service-head">
       <h1>{table.label}</h1>

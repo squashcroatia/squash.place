@@ -1,4 +1,5 @@
 ---
+import {itemList} from "../seo.js";
 import Site from "../layouts/Site.astro";
 import TournamentList from "../components/TournamentList.astro";
 import Icon from "../components/Icon.astro";
@@ -10,7 +11,7 @@ const league = await getLeague();
 
 const previewSize = 4;
 ---
-<Site title="Kalendar squash natjecanja — Squash.place" description="Turniri u Hrvatskoj, europski juniorski i Masters ciklus, velika prvenstva i vodeći turniri PSA Toura.">
+<Site items={itemList(calendarGroups.flatMap(group=>group.events.map(e=>({"@type":"Thing",name:e.name,description:e.city+" · "+e.type}))))} title="Kalendar squash natjecanja — Squash.place" description="Turniri u Hrvatskoj, europski juniorski i Masters ciklus, velika prvenstva i vodeći turniri PSA Toura.">
   <div class="service-page">
     <header class="service-head">
       <h1>Kalendar squash natjecanja</h1>
