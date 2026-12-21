@@ -4,7 +4,7 @@ import { leagueOrigin as database } from "../src/league-config.js";
 
 const origin=new URL(process.argv[2] || "http://localhost:8787").origin;
 const production=origin==="https://liga.squash.place";
-assert.ok(production || /^https:\/\/(?:[a-z0-9]+-)?squash-place\.squashcroatia\.workers\.dev$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin));
+assert.ok(production || /^https:\/\/(?:[a-z0-9-]+-)?squash-place\.squashcroatia\.workers\.dev$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin));
 const browser=await chromium.launch({channel:"chrome"});
 const page=await browser.newPage({serviceWorkers:"block", viewport:{width:375,height:812}});
 page.setDefaultTimeout(7500);
