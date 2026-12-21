@@ -4,7 +4,7 @@ import {execFileSync} from "node:child_process";
 import {setTimeout as wait} from "node:timers/promises";
 
 const {GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_SHA,GITHUB_REF,GITHUB_EVENT_NAME,
-  GITHUB_STEP_SUMMARY,RUNNER_TEMP,CLOUDFLARE_API_TOKEN,CLOUDFLARE_ACCOUNT_ID,ROLLBACK} = process.env;
+  GITHUB_STEP_SUMMARY,CLOUDFLARE_API_TOKEN,CLOUDFLARE_ACCOUNT_ID,ROLLBACK} = process.env;
 const name="squash-place-production";
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 assert.equal(GITHUB_ACTIONS,"true");
@@ -26,7 +26,7 @@ async function deployments(){
   return data.result.deployments;
 }
 function cli(args) {
-  const output=execFileSync(RUNNER_TEMP+"/cloudflare/node_modules/.bin/wrangler",args,{encoding:"utf8",env:{...process.env,NO_COLOR:"1"}});
+  const output=execFileSync(".github/tools/node_modules/.bin/wrangler",args,{encoding:"utf8",env:{...process.env,NO_COLOR:"1"}});
   console.log(output);
   return output;
 }

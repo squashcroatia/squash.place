@@ -38,7 +38,8 @@ jobs:
       - run: npm run build
       - name: Lokalni test sučelja i simulirane administracije
         run: |
-          ./node_modules/.bin/wrangler dev --local --config worker-dist/server/wrangler.json --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/local.log" 2>&1 &
+          npm ci --prefix .github/tools --no-audit --no-fund --ignore-scripts
+          .github/tools/node_modules/.bin/wrangler dev --local --config worker-dist/server/wrangler.json --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/local.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl -fsS --retry 12 --retry-delay 2 --retry-connrefused --max-time 30 http://127.0.0.1:8787/lige/zavrtnica/admin/ -o /dev/null || { tail -40 "$RUNNER_TEMP/local.log"; exit 1; }
@@ -113,7 +114,7 @@ jobs:
         run: |
           sha256sum -c release.sha256
           tar xzf release.tgz
-      - run: npm install --prefix "$RUNNER_TEMP/cloudflare" --no-audit --no-fund --ignore-scripts wrangler@4.171.0
+      - run: npm ci --prefix .github/tools --no-audit --no-fund --ignore-scripts
       - run: node scripts/ci-github.mjs current
         env:
           GITHUB_TOKEN: ${{ github.token }}
