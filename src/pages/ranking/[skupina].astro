@@ -1,6 +1,9 @@
 ---
 import Site from "../../layouts/Site.astro";
+import { fragment } from "../../search.js";
 import { officialPsa, rankingDate, rankingPages } from "../../rankings.js";
+import "../../styles/services.css";
+export const prerender = true;
 
 export function getStaticPaths() {
   return rankingPages.map((table) => ({ params: { skupina: table.slug }, props: { table } }));
@@ -10,36 +13,46 @@ const { table } = Astro.props;
 const dateLabel = new Intl.DateTimeFormat("hr-HR", {
   day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
 }).format(new Date(rankingDate));
-const pointsFormat = new Intl.NumberFormat("hr-HR", { maximumFractionDigits: 2 });
+const pointsFormat = new Intl.NumberFormat("hr-HR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
-<Site title={`${table.label} — Squash.place`}>
-  <section class="ranking">
-    <header class="ranking-head">
+<Site title={`${table.label} — Squash.place`} description={`${table.label} preuzeta ${dateLabel} Pogledaj prvih ${table.players.length} mjesta, promjene u poretku i prosjek bodova.`}>
+  <section class="service-page ranking">
+    <header class="service-head">
       <h1>{table.label}</h1>
-      <p>Top 20 · Preuzeto <time datetime={rankingDate}>{dateLabel}</time></p>
-      <a class="button" href={officialPsa}>Službena PSA ljestvica <span aria-hidden="true">↗</span></a>
+      <p>Prvih {table.players.length} na svijetu · Preuzeto <time datetime={rankingDate}>{dateLabel}</time></p>
     </header>
-    <nav class="ranking-tabs" aria-label="PSA ljestvice">
-      {rankingPages.map(({ label, slug }) => <a href={`/ranking/${slug}/`} aria-current={slug === table.slug ? "page" : undefined}>{label}</a>)}
-    </nav>
+    <div class="ranking-tools">
+      <nav class="ranking-tabs" aria-label="PSA ljestvice">
+        {rankingPages.map(({ tab, slug }) => <a href={`/ranking/${slug}/`} aria-current={slug === table.slug ? "page" : undefined}>{tab}</a>)}
+      </nav>
+      <a class="read-link" href={officialPsa}>Službena PSA ljestvica <span aria-hidden="true">↗</span></a>
+    </div>
     <div class="ranking-scroll" tabindex="0" role="region" aria-label={`Tablica: ${table.label}`}>
       <table>
-        <caption class="sr-only">{table.label} · prvih 20 prema PSA</caption>
-        <thead><tr><th scope="col">Mjesto</th><th scope="col">Ime</th><th scope="col">Zemlja</th><th scope="col">Promjena</th><th scope="col">Prosjek bodova</th></tr></thead>
+        <caption class="sr-only">{table.label} · prvih {table.players.length} mjesta</caption>
+        <thead>
+          <tr>
+            <th scope="col" aria-label="Mjesto"><span class="wide">Mjesto</span><span class="compact">#</span></th>
+            <th scope="col">Ime i prezime</th>
+            <th scope="col" class="wide">Zemlja</th>
+            <th scope="col" aria-label="Promjena"><span class="wide">Promjena</span><span class="compact">+/−</span></th>
+            <th scope="col" aria-label="Prosjek bodova"><span class="wide">Prosjek bodova</span><span class="compact">Bodovi</span></th>
+          </tr>
+        </thead>
         <tbody>
           {table.players.map(({ rank, name, country, change, points, photo }) => (
-            <tr>
-              <td class="ranking-number">{rank}</td>
+            <tr id={fragment(name)}>
+              <td><span class="ranking-number">{rank}</span></td>
               <th scope="row">
                 <span class="rank-player">
                   <span class="rank-portrait" aria-hidden="true">
                     <span>{name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}</span>
                     <img src={photo} alt="" width="44" height="44" loading={rank <= 5 ? "eager" : "lazy"} decoding="async" referrerpolicy="no-referrer" />
                   </span>
-                  {name}
+                  <a href={`/igraci/${fragment(name)}/`}>{name}<span class="compact country">{country}</span></a>
                 </span>
               </th>
-              <td>{country}</td>
+              <td class="wide">{country}</td>
               <td>
                 <span class:list={["rank-change", { up: change > 0, down: change < 0 }]}>
                   <span aria-hidden="true">{change === 0 ? "—" : `${change > 0 ? "↑" : "↓"} ${Math.abs(change)}`}</span>
@@ -52,7 +65,7 @@ const pointsFormat = new Intl.NumberFormat("hr-HR", { maximumFractionDigits: 2 }
         </tbody>
       </table>
     </div>
-    <p class="ranking-note">Promjena mjesta u odnosu na prethodnu objavu. Podaci i portreti: PSA Squash Tour.</p>
+    <p class="service-note">Strelice pokazuju promjenu od prethodne objave. Bodovi su prikazani kao prosjek. Podatke i portrete objavljuje PSA Squash Tour.</p>
   </section>
 </Site>
 <script>
@@ -61,3 +74,110 @@ const pointsFormat = new Intl.NumberFormat("hr-HR", { maximumFractionDigits: 2 }
     if (image.complete && !image.naturalWidth) image.hidden = true;
   }
 </script>
+<style>
+  .ranking-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    margin: 2rem 0 1rem;
+  }
+  .ranking-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--soft);
+  }
+  .ranking-tabs a {
+    display: grid;
+    min-height: 44px;
+    padding: .5rem 1.25rem;
+    place-items: center;
+    border-radius: 9px;
+    font-size: .925rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .ranking-tabs a:not([aria-current]):hover { background: var(--line); }
+  .ranking-tabs [aria-current="page"] { color: white; background: var(--ink); }
+  .ranking-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    font-size: .95rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: .625rem clamp(.55rem, 1.5vw, 1.25rem); }
+  thead th {
+    padding-block: .9rem;
+    color: var(--muted);
+    background: var(--soft);
+    font-size: .825rem;
+    font-weight: 650;
+  }
+  tbody tr { border-top: 1px solid var(--line); }
+  tbody tr:hover { background: var(--soft); }
+  tbody tr:target { background: #e7fdb3; }
+  tr > :first-child, tr > :nth-last-child(2) { width: 1%; text-align: center; }
+  tr > :last-child { text-align: right; white-space: nowrap; font-weight: 650; }
+  .ranking-number {
+    display: inline-grid;
+    width: 2em;
+    aspect-ratio: 1;
+    place-items: center;
+    font-weight: 750;
+    border-radius: 50%;
+  }
+  tbody tr:first-child .ranking-number { background: var(--volt); }
+  .rank-player { display: flex; align-items: center; gap: .8rem; letter-spacing: -.015em; }
+  .rank-player a {text-decoration:none;}
+  .rank-player a:hover {text-decoration:underline;}
+  .rank-portrait {
+    display: grid;
+    position: relative;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #eaf0f3;
+    font-size: .75rem;
+  }
+  .rank-portrait img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+    object-position: center 27%;
+    background: inherit;
+  }
+  .rank-change { font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .up { color: #167347; }
+  .down { color: #b1222b; }
+  .compact { display: none; }
+  @media (max-width: 39rem) {
+    .ranking-tools { margin: 1.25rem 0 .5rem; }
+    .ranking-tabs { width: 100%; }
+    .ranking-tabs a { padding-inline: .5rem; }
+    .ranking-scroll { font-size: .875rem; border-radius: 12px; }
+    .wide { display: none; }
+    .compact { display: block; }
+    .country { margin-top: .16rem; font-size: .75rem; color: var(--muted); font-weight: 550; }
+    th, td { padding: .6rem .3rem; }
+    thead th { font-size: .75rem; }
+    tr > :last-child { padding-right: .65rem; }
+    .rank-player { gap: .55rem; overflow-wrap: anywhere; }
+    .rank-portrait { width: 34px; font-size: .6rem; }
+  }
+  @media (max-width: 24rem) {
+    .rank-portrait { display: none; }
+    .ranking-scroll { font-size: .8125rem; }
+    th, td { padding-inline: .18rem; }
+  }
+</style>

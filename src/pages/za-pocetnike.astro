@@ -1,0 +1,49 @@
+---
+import Site from "../layouts/Site.astro";
+import ArticlePhoto from "../components/ArticlePhoto.astro";
+import ArticleBody from "../components/ArticleBody.astro";
+import ServeDiagram from "../components/ServeDiagram.astro";
+import PhotoCredit from "../components/PhotoCredit.astro";
+import { photos } from "../articles.js";
+import offlineGuide from "../content/beginner-guide.json";
+import "../styles/services.css";
+const guide=Astro.locals.portal?.guide;
+if (Astro.locals.portal && !guide) { Astro.response.status=404; return Astro.rewrite("/404/"); }
+const content=guide ?? offlineGuide;
+const photo=guide?.photo ?? photos["bijeli-squash-teren"];
+// Use the caption's stable Sanity key so editors can rename the heading.
+const blocks = content.body ?? [];
+const diagram = blocks.findIndex(block => block._key === "servisSkica");
+---
+<Site title={content.seoTitle || content.title+" — Squash.place"} description={content.seoDescription || content.summary} article={guide && {...guide,section:"za-pocetnike"}}>
+  <article class="guide service-page">
+    <header class="service-head">
+      <h1>{content.title}</h1>
+      <p>{content.summary}</p>
+    </header>
+    <figure>
+      <ArticlePhoto photo={photo} priority />
+      <PhotoCredit photo={photo}/>
+    </figure>
+    <section>
+      {diagram < 0 ? <ArticleBody article={content}/> : <>
+        <ArticleBody article={{...content, body:blocks.slice(0,diagram)}}/>
+        <ServeDiagram />
+        <ArticleBody article={{...content, body:blocks.slice(diagram)}}/>
+      </>}
+    </section>
+    {guide?.galleryPhotos?.map(photo=><figure><ArticlePhoto photo={photo}/><PhotoCredit photo={photo}/></figure>)}
+    <div class="links">
+      <a class="button" href="/hrvatska/squash-tereni/">Pronađi teren</a>
+      {content.sources.map(s=><a class="read-link" href={s.url}>{s.name} <span aria-hidden="true">↗</span></a>)}
+    </div>
+  </article>
+</Site>
+<style>
+  .guide { max-width: 760px; }
+  .service-head p { font-size: clamp(1.1rem, 2vw, 1.3rem); line-height: 1.6; }
+  figure { margin-top: 1.5rem; }
+  figure :global(img) { display: block; border-radius: var(--radius); width: 100%; height: auto; }
+  section { margin-top: 2rem; font-size: 1.06rem; line-height: 1.7; }
+  .links { display: flex; gap: .75rem 1.4rem; flex-wrap: wrap; align-items: center; margin-top: 2rem; }
+</style>

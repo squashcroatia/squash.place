@@ -1,4 +1,17 @@
-<a class="wordmark" href="/" aria-label="Squash.place, naslovnica">
-  <span class="brand-mark" aria-hidden="true"><span></span></span>
-  <span>squash<span class="brand-domain">.place</span></span>
+---
+import {home} from "../domains.js";
+---
+<a class="wordmark" href={home} aria-label="Squash.place, naslovnica">
+  <img src="/znak.svg" alt="" width="32" height="32" />
+  <span>squash<span class="domain">.place</span></span>
 </a>
+<style>
+  .wordmark {
+    display: inline-flex; align-items: center; gap: .22em; color: white; text-decoration: none;
+    font-weight: 855; font-size: 1.77rem; letter-spacing: -.066em; line-height: 1; white-space: nowrap;
+  }
+  .wordmark > span { transform: skewX(-9deg); }
+  .domain { color: var(--volt); }
+  img { width: 1em; height: auto; }
+  @media (max-width: 35rem) { .wordmark { font-size: clamp(1.24rem, 5.9vw, 1.57rem); } }
+</style>

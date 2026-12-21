@@ -1,11 +1,77 @@
 ---
 import Site from "../layouts/Site.astro";
-import Carousel from "../components/Carousel.astro";
-import ArticleList from "../components/ArticleList.astro";
-import {newsArticles} from "../articles.js";
+import Featured from "../components/Featured.astro";
+import NewsCard from "../components/NewsCard.astro";
+import Icon from "../components/Icon.astro";
+import RankPreview from "../components/RankPreview.astro";
+import CalendarPreview from "../components/CalendarPreview.astro";
+import { articles as offlineArticles, categories, lead as offlineLead } from "../articles.js";
+import { carouselSelection } from "../news-format.js";
+const { articles,lead } = Astro.locals.portal ?? {articles:offlineArticles,lead:offlineLead};
+
+const curated = carouselSelection(articles);
+const pinned = curated.length ? undefined : articles.find(item => item !== lead && item.featured);
+const remaining = articles.filter(item => item !== lead && item !== pinned && !curated.includes(item));
+const latest = remaining.slice(0, 4);
+const sections = categories.map(section => ({
+  ...section,
+  entries: remaining.filter(item => item.section === section.slug && !latest.includes(item)).slice(0, 2),
+}));
+const covered = new Set([lead, ...latest, ...sections.flatMap(section => section.entries)]);
+const features = curated.length ? curated : lead ? [lead, ...remaining.filter(item => !covered.has(item) && (item.photo.ref ?? item.photo.src) !== (lead.photo.ref ?? lead.photo.src)).slice(0, pinned ? 1 : 2)] : [];
+if (pinned) features.push(pinned);
 ---
 <Site>
-  <h1 class="sr-only">Squash vijesti</h1>
-  <Carousel items={newsArticles.slice(0,5)} />
-  <ArticleList items={newsArticles} filters={false}/>
+  <h1 class="sr-only">Squash vijesti iz Hrvatske i svijeta</h1>
+  <div class="homepage">
+    <div class="columns">
+      {lead ? <Featured stories={features}/> : <p>Trenutačno nema objavljenih vijesti.</p>}
+      <section class="latest" aria-labelledby="najnovije">
+        <div class="section-title">
+          <h2 id="najnovije">Najnovije</h2>
+          <a class="read-link" href="/vijesti/">Sve vijesti <Icon name="arrow" size={17}/></a>
+        </div>
+        <div class="feed">
+          {latest.map(article => <NewsCard article={article} compact />)}
+        </div>
+      </section>
+    </div>
+    {sections.map(({ name,slug,entries }) => (
+      <div class="columns group">
+        <section aria-labelledby={slug}>
+          <div class="section-title">
+            <h2 id={slug}>{name}</h2>
+            <a class="read-link" href={`/${slug}/`}>{slug === "hrvatska" ? "Sve iz Hrvatske" : "Sve iz svijeta"} <Icon name="arrow" size={17}/></a>
+          </div>
+          <div class="news-grid">
+            {entries.map(article => <NewsCard article={article}/>)}
+          </div>
+        </section>
+        {slug === "hrvatska" ? <RankPreview/> : <CalendarPreview/>}
+      </div>
+    ))}
+  </div>
 </Site>
+
+<style>
+  .homepage { padding: clamp(24px, 2.45vw, 36px) 0 72px; }
+  .columns { display: grid; grid-template-columns: minmax(0, 1.98fr) minmax(335px, 1fr); gap: var(--gap); }
+  .latest { display: flex; flex-direction: column; }
+  .latest .section-title { margin: 0; padding: .2rem 0 .4rem; }
+  .feed { display: grid; grid-template-rows: repeat(4, 1fr); flex: 1; margin-bottom: -1rem; }
+  .feed :global(.item) { padding-block: 1rem; }
+  .feed :global(.item + .item) { border-top: 1px solid var(--line); }
+  .group { align-items: start; border-top: 1px solid var(--line); margin-top: 42px; padding-top: 36px; }
+  .news-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 2vw, 28px); }
+  @media (max-width: 56rem) {
+    .columns { grid-template-columns: 1fr; gap: 2rem; }
+    .feed { grid-template-rows: none; }
+    .group { margin-top: 34px; padding-top: 28px; }
+  }
+  @media (max-width: 37rem) {
+    .homepage { padding-block: 18px 42px; }
+    .news-grid { grid-template-columns: 1fr; gap: 1.75rem; }
+    .columns { gap: 1.65rem; }
+    .latest .section-title { padding-bottom: .15rem; }
+  }
+</style>

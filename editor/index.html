@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Uredništvo · Squash.place</title>
+  <link rel="icon" href="/znak.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame bar">
+      <a class="brand" href="/"><img src="/znak.svg" alt="" width="34" height="30"><span>squash<b>.place</b></span></a>
+      <nav aria-label="Uredništvo"><a href="/" aria-current="page">Članci</a><a href="/turniri">Turniri</a></nav>
+      <a class="external" href="http://127.0.0.1:4321/" target="_blank" rel="noopener">Testni web ↗</a>
+    </div>
+  </header>
+  <div class="frame notice">
+    <p>Uređujete lokalno testno izdanje. Promjene se ne šalju u Sanity.</p>
+    <a href="https://squash-place.sanity.studio/" target="_blank" rel="noopener">Otvori Sanity Studio ↗</a>
+  </div>
+  <main class="frame workspace">
+    <aside aria-label="Članci i skice" class="archive panel">
+      <div class="heading">
+        <h2>Članci</h2>
+        <button id="new" type="button" class="primary">＋ Novi članak</button>
+      </div>
+      <label><span class="sr">Pretraži članke</span><input id="filter" type="search" placeholder="Pretraži članke…"></label>
+      <label>
+        <span class="sr">Filtriraj članke</span>
+        <select id="category">
+          <option value="">Sve rubrike</option>
+          <option value="draft">Samo skice</option>
+          <option value="hrvatska">Hrvatska</option>
+          <option value="svijet">Svijet</option>
+        </select>
+      </label>
+      <div class="items" id="list"></div>
+    </aside>
+    <div class="article-area">
+      <div class="tools">
+        <div>
+          <h1 id="heading" tabindex="-1">Uredi članak</h1>
+          <p role="status" id="message">Učitavanje…</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="preview">Pregled</button>
+          <button type="button" id="draft">Spremi skicu</button>
+          <button type="submit" class="primary" form="editor">Primijeni na test</button>
+        </div>
+      </div>
+      <form id="editor" class="columns">
+        <div class="content panel">
+          <label>Naslov<input id="title" maxlength="400" required></label>
+          <small>U naslovu koristi samo prezimena. U sažetku ili tekstu pri prvom spominjanju napiši ime i prezime.</small>
+          <label>Adresa članka
+            <input id="slug" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="145" required aria-describedby="slug-hint">
+          </label>
+          <small id="slug-hint"></small>
+          <label>Sažetak<textarea id="summary" rows="3" maxlength="5000" required></textarea></label>
+          <label>Tekst članka<textarea id="body" rows="13" required aria-describedby="paragraphs"></textarea></label>
+          <small id="paragraphs">Piši za širu sportsku publiku. Istakni ključne trenutke. Odlomke odvoji praznim redom.</small>
+          <label>Oznake<textarea id="tags" rows="3" aria-describedby="tags-hint"></textarea></label>
+          <small id="tags-hint">Upiši puno ime i prezime svakog igrača i igračice, uključujući suparnike. Svaku oznaku stavi u zaseban redak.</small>
+          <div class="heading">
+            <h2>Izvori</h2>
+            <button type="button" id="add-source">＋ Dodaj izvor</button>
+          </div>
+          <small>Izostavi popise prijavljenih. S ESF Tournamentsoftwarea dodaj samo konačni poredak po kategorijama.</small>
+          <div id="sources"></div>
+          <label>Galerija <small>Neobvezno</small>
+            <input type="url" pattern="https://.+" id="gallery" placeholder="https://…" maxlength="2000">
+          </label>
+        </div>
+        <div class="options">
+          <section class="panel">
+            <h2>Postavke</h2>
+            <label>Rubrika
+              <select id="section"><option value="hrvatska">Hrvatska</option><option value="svijet">Svijet</option></select>
+            </label>
+            <label>Datum vijesti<input type="date" id="date" required></label>
+            <label class="check"><input type="checkbox" id="featured"> Glavna vijest na naslovnici</label>
+          </section>
+          <section class="panel">
+            <h2>Naslovna slika</h2>
+            <img id="photo" class="hero" alt="">
+            <label><span class="sr">Odaberi sliku</span><select id="photoId" required></select></label>
+            <small id="credit"></small>
+            <button id="add-photo" type="button">＋ Dodaj fotografiju</button>
+          </section>
+          <section class="panel">
+            <h2>Prethodne verzije</h2>
+            <div id="history"></div>
+          </section>
+        </div>
+      </form>
+    </div>
+  </main>
+  <dialog id="reading" aria-labelledby="sample-title">
+    <div class="dialog-head"><strong>Pregled članka</strong><button type="button" data-close>Zatvori ×</button></div>
+    <article>
+      <small id="sample-meta"></small>
+      <h1 id="sample-title"></h1>
+      <p class="intro" id="sample-summary"></p>
+      <img class="hero" id="sample-photo" alt="">
+      <small id="sample-credit"></small>
+      <div id="sample-text"></div>
+      <h2>Izvori</h2>
+      <ul id="sample-links"></ul>
+    </article>
+  </dialog>
+  <dialog id="upload" aria-labelledby="upload-title">
+    <div class="dialog-head"><h2 id="upload-title">Dodaj fotografiju</h2><button type="button" data-close>Zatvori ×</button></div>
+    <form id="photo-form">
+      <p>Slika ostaje na računalu. Na testnom webu prikazat će se tek kad primijenite članak.</p>
+      <label>Datoteka <small>JPEG, PNG ili WebP do 10 MB</small>
+        <input id="file" type="file" accept="image/png,image/jpeg,image/webp" required>
+      </label>
+      <img class="hero" id="crop" alt="Pregled kadra" hidden>
+      <div class="pair">
+        <label>Fokus po širini<input name="focusX" type="range" min="0" max="100" value="50"></label>
+        <label>Fokus po visini<input name="focusY" type="range" min="0" max="100" value="50"></label>
+        <label>Autor<input name="author" required maxlength="500"></label>
+        <label>Licenca ili dopuštenje<input name="license" required maxlength="500"></label>
+        <label>Izvor <small>Neobvezno</small><input type="url" name="source" placeholder="https://…" pattern="https://.+"></label>
+        <label>Poveznica na licencu <small>Neobvezno</small><input type="url" name="licenseUrl" placeholder="https://…" pattern="https://.+"></label>
+      </div>
+      <label>Opis za čitače zaslona<input name="alt" required maxlength="500"></label>
+      <label>Tekst ispod fotografije<input name="caption" required maxlength="500"></label>
+      <label class="check"><input name="permissionConfirmed" type="checkbox" required> Potvrđujem da imam pravo koristiti ovu fotografiju.</label>
+      <p id="upload-notice" role="status"></p>
+      <button type="submit" class="primary">Spremi i odaberi fotografiju</button>
+    </form>
+  </dialog>
+</body>
+</html>

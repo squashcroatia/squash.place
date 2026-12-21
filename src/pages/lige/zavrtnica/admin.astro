@@ -1,0 +1,26 @@
+---
+import "../../../league-admin/style.css";
+---
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <link rel="icon" href="/znak.svg" type="image/svg+xml" />
+    <title>Administracija Lige Zavrtnica — Squash.place</title>
+  </head>
+  <body>
+    <div id="root">Učitavanje administracije lige…</div>
+    <noscript>Za prijavu je potrebno uključiti JavaScript.</noscript>
+    <script>
+      if (import.meta.env.PORTAL_LIVE) {
+        import("../../../league-admin/main.tsx").catch(()=>{
+          document.getElementById("root")!.textContent="Učitavanje nije uspjelo. Osvježite stranicu.";
+        });
+      } else {
+        document.getElementById("root")!.textContent="Administracija je dostupna samo na mrežnom izdanju portala.";
+      }
+    </script>
+  </body>
+</html>

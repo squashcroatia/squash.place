@@ -1,57 +1,78 @@
 ---
 import Site from "../layouts/Site.astro";
-import { internationalCalendars, leagues, tournaments } from "../calendar.js";
+import TournamentList from "../components/TournamentList.astro";
+import Icon from "../components/Icon.astro";
+import { internationalCalendars, calendarGroups } from "../calendar.js";
+import "../styles/services.css";
+import LeagueGames from "../components/LeagueGames.astro";
+import {getLeague,hub,period} from "../league.js";
+const league = await getLeague();
 
-const dateFormat = new Intl.DateTimeFormat("hr-HR", {
-  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-});
-const formatPeriod = (from, to) => dateFormat.formatRange(new Date(from), new Date(to));
+const previewSize = 4;
 ---
-<Site title="Kalendar squash natjecanja — Squash.place" description="Raspored squash natjecanja u Hrvatskoj i službeni kalendari ESF-a i PSA Toura.">
-  <div class="squash-calendar">
-    <header class="ranking-head">
+<Site title="Kalendar squash natjecanja — Squash.place" description="Turniri u Hrvatskoj, europski juniorski i Masters ciklus, velika prvenstva i vodeći turniri PSA Toura.">
+  <div class="service-page">
+    <header class="service-head">
       <h1>Kalendar squash natjecanja</h1>
-      <p>Objavljeni termini u Hrvatskoj te službeni kalendari ESF-a i PSA Toura.</p>
+      <nav aria-label="Skupine turnira">
+        {calendarGroups.map(group => <a href={`#${group.id}`}>{group.label}</a>)}
+        {league&&<a href="#zavrtnica">Liga Zavrtnica</a>}
+      </nav>
     </header>
-    <section class="news" aria-labelledby="turniri">
-      <div class="section-title"><h2 id="turniri">Turniri u Hrvatskoj</h2></div>
-      <ol class="calendar-events">
-        {tournaments.map((event) => (
-          <li>
-            <time class="calendar-date" datetime={event.from}>{formatPeriod(event.from, event.to)}</time>
-            <div>
-              <h3><a href={event.href}>{event.name}</a></h3>
-              <p>{event.city} · {event.type}</p>
-            </div>
-            {event.tentative && <span class="calendar-status">Okvirni termin</span>}
-          </li>
-        ))}
-      </ol>
-      <p class="ranking-note">ESF trenutačno vodi datume i lokacije obaju turnira kao okvirne. Konačne informacije bit će u pozivu organizatora.</p>
+    {calendarGroups.map(({id, title, events}) => (
+      <section aria-labelledby={id}>
+        <div class="section-title"><h2 id={id}>{title}</h2></div>
+        {events.length ? (
+          <div class="schedule">
+            <TournamentList events={events.slice(0,previewSize)} />
+            {events.length > previewSize && (
+              <details>
+                <summary>
+                  <span class="more">Prikaži sve turnire ({events.length})</span>
+                  <span class="less">Prikaži manje</span>
+                  <span class="sr-only"> · {title}</span>
+                  <Icon name="down" size={16}/>
+                </summary>
+                <TournamentList events={events.slice(previewSize)} />
+              </details>
+            )}
+          </div>
+        ) : <p class="service-note">Trenutačno nema najavljenih turnira.</p>}
+      </section>
+    ))}
+    {league&&<section aria-labelledby="zavrtnica">
+      <div class="section-title"><h2 id="zavrtnica">Liga Zavrtnica</h2></div>
+      {league.schedule.length ? <LeagueGames games={league.schedule.slice(0,5)}/> : <p class="service-note">Termini sljedećih mečeva još nisu objavljeni.</p>}
+      <nav aria-label="Mjesečni poredak Lige Zavrtnica">{league.months.map(m=><a href={hub+"?mjesec="+m}>{period(m)} →</a>)}</nav>
+    </section>}
+    <section aria-labelledby="medunarodni" class="sources">
+      <h2 id="medunarodni">Cjeloviti kalendari</h2>
+      {internationalCalendars.map(calendar => (
+        <a class="read-link" href={calendar.href}>{calendar.label} <span aria-hidden="true">↗</span></a>
+      ))}
+      <p class="service-note">Organizatori mogu promijeniti datume i lokacije. Klikom na naziv turnira provjeri pojedinosti prije prijave.</p>
     </section>
-    <section class="news" aria-labelledby="lige">
-      <div class="section-title"><h2 id="lige">Domaće lige</h2></div>
-      <ul class="calendar-events">
-        {leagues.map((league) => (
-          <li>
-            <div>
-              <h3><a href={league.href}>{league.name}</a></h3>
-              <p>{league.city}{league.from && league.to ? ` · ${formatPeriod(league.from, league.to)}` : ""}</p>
-            </div>
-            <a class="read-link" href={league.standings ?? league.href} aria-label={`Poredak i informacije: ${league.name}`}>
-              Poredak i informacije <span aria-hidden="true">↗</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-    <section class="news" aria-labelledby="medunarodni">
-      <div class="section-title"><h2 id="medunarodni">Međunarodni kalendari</h2></div>
-      <ul class="calendar-events">
-        {internationalCalendars.map((calendar) => (
-          <li><div><h3><a href={calendar.href}>{calendar.label} <span aria-hidden="true">↗</span></a></h3><p>{calendar.summary}</p></div></li>
-        ))}
-      </ul>
-    </section>
+    <a id="lige" class="read-link" href="/lige/">Poredak i informacije o hrvatskim ligama <Icon name="arrow" size={16}/></a>
   </div>
 </Site>
+<style>
+  nav { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.5rem; }
+  nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: .6rem 1.25rem; border-radius: 2rem; background: var(--soft); font-weight: 680; text-decoration: none; }
+  nav a:hover, nav a:focus-visible { background: var(--ink); color: var(--volt); }
+  section { margin-top: clamp(2.2rem,4vw,3rem); }
+  .schedule { border: 1px solid var(--line); border-radius: var(--radius); }
+  summary { display: flex; justify-content: center; align-items: center; gap: .5rem; min-height: 52px; border-top: 1px solid var(--line); font-size: .92rem; font-weight: 680; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display:none; }
+  summary:hover { text-decoration: underline; }
+  details:not([open]) .less, details[open] .more { display: none; }
+  details[open] summary { border-bottom: 1px solid var(--line); background: var(--soft); }
+  details[open] summary :global(svg) { transform: rotate(180deg); }
+  .sources { padding: clamp(1.1rem, 3vw, 2rem); background: var(--soft); border-radius: var(--radius); }
+  .sources h2 { font-size: 1.4rem; margin-bottom: .5rem; }
+  .sources a { margin-right: 1.5rem; }
+  #lige { margin-top: 1rem; }
+  @media (max-width: 35rem) {
+    nav { display: grid; grid-template-columns: 1fr 1fr; }
+    nav a { padding-inline: .5rem; font-size: .94rem; }
+  }
+</style>

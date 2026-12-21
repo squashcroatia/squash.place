@@ -1,26 +1,100 @@
 ---
+import "@fontsource-variable/inter";
 import "../styles/site.css";
-import "../styles/responsive-content.css";
-import "../styles/portal.css";
 import Brand from "../components/Brand.astro";
+import {hub,leaguePath,production} from "../domains.js";
+import Icon from "../components/Icon.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-const {title="Squash.place — Vijesti iz squasha",description="Squash vijesti iz Hrvatske i svijeta.",image="/photos/squash-placeholder.svg",ogType="website",jsonLd}=Astro.props;
-const canonical=new URL(Astro.url.pathname,"https://squash.place").href;
-const socialImage=new URL(image,"https://squash.place").href;
+import { imageFor } from "../photos.js";
+import { lead } from "../articles.js";
+import { getImage } from "astro:assets";
+
+const {
+  title = "Squash.place — Squash vijesti iz Hrvatske i svijeta",
+  description = "Prati hrvatski i svjetski squash, provjeri PSA ljestvice i kalendar natjecanja te pronađi teren za igru u Hrvatskoj.",
+  article, profile,
+} = Astro.props;
+const photo = article?.photo ?? Astro.locals.portal?.lead?.photo ?? (Astro.locals.portal ? {src:"/znak.svg",alt:"Squash.place"} : lead.photo);
+const image = imageFor(photo);
+const canonical = Astro.url.pathname === leaguePath ? hub : Astro.url.pathname === "/media-clanci/" ? "/media/" : Astro.url.pathname;
+const url = new URL(canonical, Astro.site ?? Astro.url);
+const share = photo.previewOnly ? "/znak.svg" : typeof image === "string" ? image : (await getImage({src:image,width:1152,quality:78})).src;
+const imageUrl = new URL(share, url);
+const publisher = {"@type":"Organization", name:"Squash.place",url:Astro.site?.href};
+const schema = {
+  "@context":"https://schema.org",
+  "@type":article ? (article.section === "za-pocetnike" ? "Article" : "NewsArticle") : profile ? "ProfilePage" : Astro.url.pathname === "/" ? "WebSite" : "WebPage",
+  url:url.href, name:article?.title ?? title, description, inLanguage:"hr", publisher,
+  ...(article && {headline:article.title, datePublished:article.date, articleSection:article.category, author:article.author && article.author!=="Squash.place" ? {"@type":"Person",name:article.author} : publisher,
+     image:photo.previewOnly ? undefined : imageUrl.href, mainEntityOfPage:url.href}),
+  ...(profile && {mainEntity:{"@type":profile.type==="igraci"?"Person":profile.type==="klubovi"?"SportsOrganization":"Thing",name:profile.name}}),
+};
 ---
 <!doctype html>
 <html lang="hr">
- <head>
-  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="robots" content="noindex, nofollow"/><meta name="description" content={description}/>
-  <title>{title}</title><link rel="canonical" href={canonical}/>
-  <meta property="og:type" content={ogType}/><meta property="og:site_name" content="Squash.place"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/><meta property="og:image" content={socialImage}/>
-  <meta name="twitter:card" content="summary_large_image"/>
-  {jsonLd&&<script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g,"\\u003c")}/>}
- </head>
- <body>
-  <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a><SiteHeader/>
-  <main id="sadrzaj" class="frame"><slot/></main>
-  <footer><div class="frame footer-inner"><Brand/><span>© {new Date().getFullYear()} Squash.place</span></div></footer>
- </body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {(!production || Astro.url.pathname===leaguePath || Astro.url.pathname==="/pretraga/") && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101419" />
+    <meta property="og:locale" content="hr_HR" />
+    <meta property="og:site_name" content="Squash.place" />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content={photo.previewOnly ? "summary" : "summary_large_image"} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll("<","\\u003c")}></script>
+    {Astro.site && <link rel="canonical" href={url} />}
+    {Astro.site && <meta property="og:url" content={url} />}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={photo.previewOnly ? "Squash.place" : photo.alt} />
+    {article && <meta property="article:published_time" content={article.date} />}
+    <link rel="icon" href="/znak.svg" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
+    <SiteHeader category={article?.category} />
+    <main id="sadrzaj" class="frame"><slot /></main>
+    <footer>
+      <div class="frame">
+        <div class="top">
+          <Brand />
+          <nav aria-label="Podnožje">
+            <a href="/vijesti/">Sve vijesti</a>
+            <a href="/hrvatska/">Hrvatska</a>
+            <a href="/svijet/">Svijet</a>
+            <a href="/lige/">Lige</a>
+            <a href="/za-pocetnike/">Za početnike</a>
+            <a href="/media/">Mediji</a>
+            <a href="/kalendar/">Kalendar</a>
+            <a href="/hrvatska/squash-tereni/">Squash tereni</a>
+          </nav>
+          <a class="to-top" href="#vrh" aria-label="Na vrh stranice"><Icon name="up"/></a>
+        </div>
+        <div class="bottom">
+          <span>Squash.place</span>
+          <a href="/pretraga/">Pretraga</a>
+        </div>
+      </div>
+    </footer>
+  </body>
 </html>
+<style>
+  footer { background: var(--ink); color: white; }
+  .top, .bottom, nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .top { padding: 2.3rem 0; }
+  nav { gap: .2rem 1rem; }
+  nav a, .bottom a, .to-top { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; font-weight: 560; }
+  nav a { font-size: .88rem; }
+  .to-top { width: 44px; justify-content: center; border-radius: 50%; border: 1px solid #ffffff55; }
+  .bottom { color: #b7c1cc; border-top: 1px solid #ffffff29; padding-block: .85rem; font-size: .8rem; }
+  footer a:hover { color: var(--volt); }
+  footer :global(a:focus-visible) { outline-color: var(--volt); }
+  @media (max-width: 56rem) {
+    nav { order: 1; width: 100%; justify-content: flex-start; }
+    .top { padding-block: 1.75rem; }
+    .bottom { row-gap: 0; }
+  }
+</style>

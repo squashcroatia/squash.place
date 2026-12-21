@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-15",
+  "leagues": [
+    {
+      "name": "Liga Skvosh Klub Međimurje",
+      "city": "Čakovec",
+      "from": "2026-10-10",
+      "to": "2027-05-22",
+      "href": "https://skvosh.in/competitions/liga-skvosh-klub-medimurje"
+    },
+    {
+      "name": "Liga Skvosh Klub Međimurje – žene",
+      "city": "Čakovec",
+      "from": "2026-10-18",
+      "to": "2027-05-23",
+      "href": "https://skvosh.in/competitions/liga-skvosh-klub-medimurje-zene"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+import { defineMiddleware } from "astro:middleware";
+import { forPage, oldGuides, guideSlug } from "./sanity.js";
+import { resolveDomain, adminPath, production, portalOrigin } from "./domains.js";
+import { leagueOrigin as database } from "./league-config.js";
+
+export const onRequest = defineMiddleware(async (context,next)=>{
+  if (!import.meta.env.PORTAL_LIVE || context.isPrerendered) return next();
+  const {redirect,rewrite}=resolveDomain(context.url);
+  if (redirect) return context.redirect(redirect,302);
+  const path = rewrite ?? context.url.pathname;
+  const slug = /^\/vijesti\/([^/]+)\/?$/.exec(path)?.[1];
+  if (oldGuides.has(slug) || slug===guideSlug || /^\/(oprema|trening)\/?$/.test(path)) {
+    return context.redirect("/za-pocetnike/",301);
+  }
+  if (!path.endsWith("/") && !path.includes(".") && path.startsWith("/") && !path.startsWith("//")) {
+    return context.redirect(path+"/"+context.url.search,308);
+  }
+  const headers = {
+    ...(!production || context.url.origin!==portalOrigin || path===adminPath ? {"X-Robots-Tag":"noindex, nofollow, noarchive"} : {}),
+    "Cache-Control":"no-store",
+    "Referrer-Policy":"strict-origin-when-cross-origin",
+    "X-Content-Type-Options":"nosniff",
+  };
+  if (path===adminPath) {
+    headers["Cache-Control"]="private, no-store";
+    headers["Referrer-Policy"]="no-referrer";
+    headers["Content-Security-Policy"]="default-src 'self'; connect-src 'self' "+database+"; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'";
+  }
+  try {
+    if (path!==adminPath) context.locals.portal=await forPage(path);
+  } catch (error) {
+    console.error("Sanity:", error.message);
+    return new Response("Vijesti su privremeno nedostupne. Pokušaj ponovno za nekoliko trenutaka.", {
+      status:503,headers:{...headers,"Retry-After":"15","Content-Type":"text/plain; charset=utf-8"},
+    });
+  }
+  const response = await next(rewrite ? new URL(rewrite+context.url.search,context.url) : undefined);
+  for (const [k,v] of Object.entries(headers)) response.headers.set(k,v);
+  return response;
+});

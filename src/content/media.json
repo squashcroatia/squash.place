@@ -1,0 +1,56 @@
+[
+  {
+    "description": "Europska natjecanja, kalendari i ljestvice juniora i seniora.",
+    "group": "Profesionalni squash",
+    "title": "European Squash Federation",
+    "url": "https://europeansquash.com/"
+  },
+  {
+    "description": "Službene vijesti, turniri, profesionalne ljestvice i rezultati.",
+    "group": "Profesionalni squash",
+    "title": "PSA Squash Tour",
+    "url": "https://www.psaworldtour.com/"
+  },
+  {
+    "description": "Video poduka, vježbe i planovi treninga za više razina igre.",
+    "group": "Profesionalni squash",
+    "title": "SquashSkills",
+    "url": "https://squashskills.com/"
+  },
+  {
+    "description": "Prijenosi uživo, snimke i sažeci profesionalnih PSA mečeva.",
+    "group": "Profesionalni squash",
+    "title": "SQUASHTV",
+    "url": "https://www.squash.tv/"
+  },
+  {
+    "description": "Sažeci profesionalnih mečeva, odabrani poeni, intervjui i videozapisi.",
+    "group": "Profesionalni squash",
+    "title": "SQUASHTV – YouTube",
+    "url": "https://www.youtube.com/@squashtv"
+  },
+  {
+    "description": "Međunarodna federacija: pravila, prvenstva i razvoj sporta.",
+    "group": "Profesionalni squash",
+    "title": "World Squash",
+    "url": "https://www.worldsquash.sport/"
+  },
+  {
+    "description": "Neovisne vijesti, razgovori i komentari o squashu.",
+    "group": "Vijesti i intervjui",
+    "title": "Squash Mad",
+    "url": "https://squashmad.com/"
+  },
+  {
+    "description": "Dulji članci, intervjui i magazin o squash kulturi.",
+    "group": "Vijesti i intervjui",
+    "title": "Squash Player Magazine",
+    "url": "https://squashplayermag.com/"
+  },
+  {
+    "description": "Rezultati, izvještaji s natjecanja i squash priče.",
+    "group": "Vijesti i intervjui",
+    "title": "SquashSite",
+    "url": "https://thesquashsite.com/"
+  }
+]

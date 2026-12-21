@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15",
+  "tournaments": [
+    {
+      "name": "Croatian Junior Open 2027",
+      "city": "Zagreb",
+      "type": "Juniorski turnir · ESF Bronze",
+      "from": "2027-03-12",
+      "to": "2027-03-14",
+      "tentative": true,
+      "href": "https://europeansquash.com/event/croatian-junior-open-2027/"
+    },
+    {
+      "name": "Croatian Masters Open 2027",
+      "city": "Zagreb",
+      "type": "Masters turnir · ESF Bronze",
+      "from": "2027-06-04",
+      "to": "2027-06-06",
+      "tentative": true,
+      "href": "https://europeansquash.com/event/croatian-masters-2027-mo/"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+---
+type Span = { text: string; marks?: string[] };
+type Block = {
+  _type: "block";
+  style?: string;
+  listItem?: "bullet" | "number";
+  level?: number;
+  children: Span[];
+  markDefs?: { _key: string; _type: string; href?: string }[];
+};
+type Photo = { _type: "image"; asset?: { _ref?: string }; alt?: string; credit?: string };
+interface Props {
+  article: { body?: (Block | Photo)[]; summary: string; paragraphs?: string[] };
+}
+type Element = { tag: string; children: Part[]; href?: string };
+type Part = string | Element | Photo;
+const { article } = Astro.props;
+
+function safeHref(value?: string) {
+  if (typeof value !== "string") return;
+  const href = value.trim();
+  if (!href || /[\u0000-\u001f\\]/.test(href) || href.startsWith("//")) return;
+  try {
+    const url = new URL(href, Astro.url);
+    if (["https:", "http:", "tel:", "mailto:"].includes(url.protocol)) return href;
+  } catch { /* Neispravna poveznica ostaje čitljiv tekst. */ }
+}
+
+const decorators = new Map([
+  ["strong", "strong"], ["em", "em"], ["code", "code"], ["underline", "u"], ["strike-through", "s"],
+]);
+function inline(block: Block) {
+  const defs = Array.isArray(block.markDefs) ? block.markDefs : [];
+  const links = new Map(defs.filter(def => def?._type === "link").map(def => [def._key, safeHref(def.href)]));
+  const parts: Part[] = [];
+  for (const span of block.children) {
+    const text = span?.text;
+    if (!text || typeof text !== "string") continue;
+    const marks = Array.isArray(span.marks) ? span.marks : [];
+    let part: Part = text;
+    for (const key of new Set(marks)) {
+      const tag = decorators.get(key);
+      if (tag) part = { tag, children: [part] };
+    }
+    const href = marks.map(key => links.get(key)).find(Boolean);
+    const last = parts.at(-1);
+    if (!href) parts.push(part);
+    else if (typeof last === "object" && "href" in last && last.href === href) last.children.push(part);
+    else parts.push({ tag: "a", href, children: [part] });
+  }
+  return parts;
+}
+
+const body: (Block | Photo)[] = article.body?.length ? article.body
+  : (article.paragraphs ?? []).map(text => ({ _type: "block", children: [{ text }] }));
+const content: Part[] = [];
+// Sanity pohranjuje stavke kao susjedne blokove. Ugniježđeni popis pripada prethodnoj stavci.
+const lists: { tag: string; children: Element[] }[] = [];
+for (const [index, block] of body.entries()) {
+  if (block?._type === "image") {
+    lists.length = 0;
+    content.push({ _type: "image", asset: block.asset, alt: block.alt, credit: block.credit });
+    continue;
+  }
+  if (block?._type !== "block" || !Array.isArray(block.children)) continue;
+  const children = inline(block);
+  if (block.listItem === "bullet" || block.listItem === "number") {
+    const tag = block.listItem === "number" ? "ol" : "ul";
+    const depth = Math.max(1, Math.min(Math.trunc(block.level ?? 1) || 1, lists.length + 1, 10));
+    if (lists.length > depth) lists.length = depth;
+    if (lists.length === depth && lists.at(-1)?.tag !== tag) lists.pop();
+    if (lists.length < depth) {
+      const parent = lists.at(-1)?.children.at(-1)?.children ?? content;
+      const list = { tag, children: [] };
+      parent.push(list);
+      lists.push(list);
+    }
+    lists.at(-1)!.children.push({ tag: "li", children });
+  } else {
+    lists.length = 0;
+    const style = block.style === "h1" ? "h2" : block.style ?? "";
+    const tag = typeof style === "string" && /^(h[2-6]|blockquote)$/.test(style) ? style : "p";
+    if (!children.length || (index === 0 && tag === "p" && children.join("") === article.summary)) continue;
+    content.push({ tag, children });
+  }
+}
+---
+{content.map(function render(part: Part) {
+  if (typeof part === "string") return part;
+  if ("tag" in part) {
+    const Tag = part.tag;
+    return <Tag href={part.href}>{part.children.map(render)}</Tag>;
+  }
+  const match = /^image-([A-Za-z0-9]+)-(\d+)x(\d+)-([a-z0-9]+)$/.exec(part.asset?._ref ?? "");
+  if (!match) return null;
+  const [, id, width, height, format] = match;
+  const src = `https://cdn.sanity.io/images/lcj9mo6y/production/${id}-${width}x${height}.${format}?w=1320&fit=max&auto=format`;
+  return <figure>
+    <img src={src} width={Number(width)} height={Number(height)} alt={part.alt ?? ""} loading="lazy" decoding="async" />
+    {part.credit && <figcaption>{part.credit}</figcaption>}
+  </figure>;
+})}
+<style>
+  p, li, blockquote { white-space: pre-line; }
+  p + p { margin-top: 1.25em; }
+  :is(h2,h3,h4,h5,h6) { margin: 1.65em 0 .6em; line-height: 1.2; text-wrap: balance; }
+  h2 { font-size: 1.5em; }
+  h3 { font-size: 1.25em; }
+  :is(h4,h5,h6) { font-size: 1.1em; }
+  :is(ul,ol) { margin-block: 1.1em; padding-inline-start: 1.5em; }
+  li :is(ul,ol) { margin-block: .35em; }
+  li + li { margin-top: .35em; }
+  a { text-decoration-thickness: .08em; }
+  a:hover { background: var(--volt); }
+  code { background: var(--soft); padding: .15em .3em; border-radius: .2em; }
+  blockquote { margin: 1.5em 0; border-left: 4px solid var(--volt); padding-inline-start: 1em; font-weight: 560; }
+  figure { margin-block: 1.8rem; }
+  img { border-radius: var(--radius); max-width: 100%; height: auto; margin: auto; }
+  figcaption { margin-top: .55rem; font-size: .82rem; line-height: 1.6; color: var(--muted); }
+</style>

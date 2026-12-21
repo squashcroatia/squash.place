@@ -1,0 +1,127 @@
+---
+import ArticlePhoto from "./ArticlePhoto.astro";
+import Icon from "./Icon.astro";
+const { stories } = Astro.props;
+---
+<section class="featured" aria-label="Izdvojene vijesti" aria-roledescription="vrtuljak">
+  <div class="slides" aria-live="polite" aria-atomic="true">
+    {stories.map((item, index) => (
+      <article hidden={index !== 0}>
+        <ArticlePhoto photo={item.photo} variant="lead" priority={index === 0}/>
+        <div class="gradient"></div>
+        <div class="headline">
+          <div class="meta">
+            <span class="category">{item.category}</span>
+            <time datetime={item.date}>{item.dateLabel}</time>
+            <span class="reading"><Icon name="clock" size={15}/>{item.minutes} min čitanja</span>
+          </div>
+          <h2><a href={`/vijesti/${item.slug}/`}>{item.title}</a></h2>
+        </div>
+        <span class="caption">{item.photo.illustration || item.photo.ai ? "AI ilustracija" : item.photo.caption?.includes("rhivska") ? "Arhivska fotografija" : "Fotografija"}</span>
+      </article>
+    ))}
+  </div>
+  {stories.length > 1 && <div class="controls" hidden>
+    <div class="steps">
+      {stories.map((item, index) => <button aria-label={`Prikaži vijest ${index + 1} od ${stories.length}`} aria-pressed={index === 0}></button>)}
+    </div>
+    <div class="arrows">
+      <button aria-label="Prethodna vijest" data-step="-1"><Icon name="left"/></button>
+      <button aria-label="Sljedeća vijest" data-step="1"><Icon name="right"/></button>
+    </div>
+  </div>}
+</section>
+
+<script>
+  const featured = document.querySelector<HTMLElement>(".featured")!;
+  const controls = featured.querySelector<HTMLElement>(".controls");
+  if (controls) {
+    const slides = Array.from(featured.querySelectorAll("article"));
+    const steps = Array.from(controls.querySelectorAll<HTMLButtonElement>(".steps button"));
+    let current = 0;
+    let timer: number;
+    function schedule() {
+      window.clearTimeout(timer);
+      if (!document.hidden && !featured.querySelector("h2 a:focus")) {
+        timer = window.setTimeout(() => show(current + 1), 5 * 60 * 1000);
+      }
+    }
+    function show(index: number) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== current;
+        steps[i].setAttribute("aria-pressed", String(i === current));
+      });
+      schedule();
+    }
+    document.addEventListener("visibilitychange", schedule);
+    featured.addEventListener("focusin", schedule);
+    featured.addEventListener("focusout", () => queueMicrotask(schedule));
+    schedule();
+    steps.forEach((button, i) => button.addEventListener("click", () => show(i)));
+    controls.querySelectorAll<HTMLButtonElement>("[data-step]").forEach(button => {
+      button.addEventListener("click", () => show(current + Number(button.dataset.step)));
+    });
+    controls.hidden = false;
+    let start: Touch | undefined;
+    featured.addEventListener("touchstart", (e) => {
+      start = e.touches.length === 1 ? e.touches[0] : undefined;
+    }, {passive: true});
+    featured.addEventListener("touchend", (e) => {
+      if (!start) return;
+      const dx = start.clientX - e.changedTouches[0].clientX;
+      const dy = start.clientY - e.changedTouches[0].clientY;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) show(current + Math.sign(dx));
+      start = undefined;
+    }, {passive: true});
+  }
+</script>
+
+<style>
+  .featured {
+    --pad: clamp(1.5rem, 2.85vw, 2.6rem);
+    position: relative; display: grid; background: #0a1a2c; color: white; isolation: isolate;
+    border-radius: var(--radius); overflow: hidden; min-height: clamp(440px, 38.6vw, 535px);
+  }
+  .slides { display: grid; }
+  article { display: flex; flex-direction: column; justify-content: flex-end; padding: 9.5rem var(--pad) 6.25rem; }
+  article :global(img), .gradient { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; object-position: center 27%; }
+  .gradient { z-index: -1; background: linear-gradient(0deg, #030c19ed, #06101fac 29%, #06111f25 64%, transparent 93%); }
+  .caption { position: absolute; right: 1.2rem; top: 1.1rem; font-size: .68rem; background: #0c111c99; border-radius: 5px; padding: .3rem .47rem; }
+  .meta, .reading, .controls, .steps, .arrows { display: flex; align-items: center; }
+  .meta { gap: .88rem; font-size: .84rem; font-weight: 530; flex-wrap: wrap; }
+  .category { color: var(--ink); background: var(--volt); padding: .36rem .62rem; border-radius: 5px; font-size: .73rem; font-weight: 820; letter-spacing: .055em; text-transform: uppercase; }
+  .reading { gap: .35rem; }
+  h2 { font-size: clamp(2.2rem, 3.78vw, 3.4rem); line-height: 1.055; letter-spacing: -.047em; text-wrap: balance; margin-top: 1rem; }
+  h2 a { text-decoration: none; }
+  h2 a::after { content: ""; position: absolute; inset: 0; }
+  h2 a:focus-visible { outline: none; }
+  h2 a:focus-visible::after { outline: 3px solid var(--volt); outline-offset: -5px; border-radius: var(--radius); }
+  .controls { position: absolute; left: var(--pad); right: var(--pad); bottom: 1.52rem; justify-content: space-between; pointer-events: none; }
+  .controls button { pointer-events: auto; height: 44px; display: grid; place-items: center; }
+  button:focus-visible { outline-color: var(--volt); }
+  .arrows { gap: .6rem; }
+  .arrows button { border-radius: 50%; border: 1px solid #ffffff99; width: 44px; background: #141d2855; }
+  .arrows button:hover { color: var(--ink); background: var(--volt); border-color: var(--volt); }
+  .steps { margin-left: -4px; }
+  .steps button { width: 36px; }
+  .steps button::after { content: ""; width: 28px; height: 4px; background: #ffffff70; border-radius: 4px; }
+  .steps button[aria-pressed=true]::after { background: var(--volt); }
+  .steps button:hover::after { background: white; }
+  @media (max-width: 56rem) {
+    .featured { min-height: clamp(404px, 65vw, 500px); }
+    h2 { font-size: clamp(2rem, 5.6vw, 3rem); }
+  }
+  @media (max-width: 36rem) {
+    .featured { --pad: 1.25rem; min-height: clamp(400px, 109vw, 470px); }
+    article { padding-block: 9.75rem 5.3rem; }
+    article :global(img) { object-position: 64% center; }
+    .gradient { background: linear-gradient(0deg, #040d19f7, #040d199f 44%, transparent 83%); }
+    .meta { gap: .55rem; font-size: .77rem; }
+    .category { font-size: .65rem; }
+    .reading { display: none; }
+    h2 { font-size: clamp(1.78rem, 8.1vw, 2.5rem); margin-top: .8rem; }
+    .controls { bottom: 1rem; }
+    .caption { right: .8rem; top: .8rem; font-size: .63rem; }
+  }
+</style>

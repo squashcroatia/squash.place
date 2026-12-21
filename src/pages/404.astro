@@ -1,0 +1,14 @@
+---
+import Site from "../layouts/Site.astro";
+import "../styles/services.css";
+Astro.response.status=404;
+---
+<Site title="Stranica nije pronađena — Squash.place" description="Vrati se na naslovnicu i pronađi traženu vijest.">
+  <section class="service-page service-head">
+    <h1>Stranica nije pronađena</h1>
+    <p>Provjeri adresu ili potraži članak među svim vijestima.</p>
+    <a class="button" href="/vijesti/">Sve vijesti</a>
+    <a class="read-link" href="/">Naslovnica</a>
+  </section>
+</Site>
+<style>.button { margin: 1.5rem 1rem 0 0; }</style>

@@ -3,10 +3,45 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "dev": "astro dev --config astro.worker.config.mjs",
+    "build": "astro build --config astro.worker.config.mjs",
+    "build:production": "node scripts/build-production.mjs",
+    "test:admin": "node scripts/check-admin.mjs",
+    "test:production": "node scripts/check-production.mjs",
+    "typecheck:admin": "tsc --noEmit --jsx react --target ES2022 --module esnext --moduleResolution bundler --allowJs --resolveJsonModule --skipLibCheck --strict src/league-admin/main.tsx",
+    "build:offline": "astro build",
+    "preview:worker": "wrangler dev --config worker-dist/server/wrangler.json",
+    "test:published": "node scripts/verify-published.mjs",
+    "sync": "node scripts/sync.mjs",
+    "editor": "node editor/server.mjs",
+    "preview": "astro preview",
+    "test": "playwright test",
+    "test:content": "node --test scripts/content.test.mjs scripts/sanity.test.mjs scripts/league.test.mjs"
   },
-  "engines": { "node": ">=22.12.0" },
-  "dependencies": { "astro": "6.0.0" }
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "13.7.0",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@supabase/supabase-js": "2.118.0",
+    "astro": "6.3.0",
+    "exceljs": "4.4.0",
+    "leaflet": "^1.9.4",
+    "parse5": "^8.1.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "^0.34.5",
+    "wrangler": "4.83.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/leaflet": "^1.9.23",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "miniflare": "5.20261201.0-beta",
+    "typescript": "5.9.3",
+    "workerd": "1.20261201.1"
+  }
 }

@@ -1,0 +1,19 @@
+---
+const {photo} = Astro.props;
+---
+<figcaption>
+  {photo.sanitySrc ? <>
+      {photo.caption}
+      {photo.source && <> · <a href={photo.source}>Izvor</a></>}
+      {photo.licenseUrl && <> · <a href={photo.licenseUrl}>Licenca</a></>}
+    </> : photo.illustration
+    ? "Ilustracija generirana umjetnom inteligencijom."
+    : <>
+        {photo.caption}
+        {photo.source ? <a href={photo.source}>{photo.author}</a> : <span>{photo.author}</span>}
+        {photo.license && <> · {photo.licenseUrl ? <a href={photo.licenseUrl}>{photo.license}</a> : photo.license}</>}
+      </>}
+</figcaption>
+<style>
+  figcaption { margin-top: .55rem; font-size: .82rem; line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; }
+</style>

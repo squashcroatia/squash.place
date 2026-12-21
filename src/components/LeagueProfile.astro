@@ -1,0 +1,99 @@
+---
+import {playerStats,profile,period,season,percent,hub} from "../league.js";
+import LeagueGames from "./LeagueGames.astro";
+import LeagueTable from "./LeagueTable.astro";
+const {player,data}=Astro.props;
+const {history,opponents,meetings,pending,byLeague}=playerStats(data,player.id);
+const selected=opponents.find(p=>p.id===Number(Astro.url.searchParams.get("protivnik")));
+const opponentStats=meetings.get(selected?.id);
+const breakdown=[
+  [season, player],
+  ...byLeague.map(([league,row])=>[league+". liga",row])
+];
+const ratios=[
+  ["Mečevi",player.wins,player.played-player.wins],
+  ["Setovi",player.setsWon,player.setsLost],
+  ["Poeni",player.pointsWon,player.pointsLost]
+];
+---
+<section class="player">
+  <h2>{player.name}</h2>
+  <p class="meta">{player.place}. mjesto u sezoni · {player.points.toLocaleString("hr-HR")} bodova</p>
+  <div class="ratios">
+    {ratios.map(([label,won,lost])=><div>
+      <div class="line"><strong>{label}</strong><b>{percent(won,won+lost)}</b></div>
+      <div class="track" aria-hidden="true"><div style={{width:won+lost?won/(won+lost)*100+"%":"0%"}}></div></div>
+      <div class="line"><span>Dobiveno <b>{won}</b></span><span>Izgubljeno <b>{lost}</b></span></div>
+    </div>)}
+  </div>
+  <h3>Statistika po sezoni i ligi</h3>
+  <LeagueTable label="Statistika po sezoni i ligi" columns={["Sezona / liga","Odigrano","Pobjede","Porazi","Udio pobjeda","Setovi +/−","Poeni +/−"]}>
+    <tbody>{breakdown.map(([label,p])=><tr>
+      <td class="identity"><b>{label}</b></td><td>{p.played}</td><td>{p.wins}</td><td>{p.played-p.wins}</td>
+      <td>{percent(p.wins,p.played)}</td><td>{p.setsWon}:{p.setsLost}</td><td>{p.pointsWon}:{p.pointsLost}</td>
+    </tr>)}</tbody>
+  </LeagueTable>
+
+  <section id="omjer">
+    <h3>Međusobni susreti</h3>
+    <form id="usporedba" action={hub+"#omjer"} method="get"></form>
+    <div class="picker">
+      <input form="usporedba" type="hidden" name="igrac" value={player.id}/>
+      <label for="protivnik">Protivnik</label>
+      <select form="usporedba" name="protivnik" id="protivnik" required>
+        <option value="">Odaberi protivnika</option>
+        {opponents.map(p=><option value={p.id} selected={p.id===selected?.id}>{p.name}</option>)}
+      </select>
+      <button form="usporedba" class="button" type="submit">Prikaži omjer</button>
+    </div>
+    {selected&&<>
+      <p class="pair"><b>{player.name}</b> – <a href={profile(selected.id)}>{selected.name}</a></p>
+      {opponentStats?<div class="meetings">
+        <dl>
+          <div><dt>Mečevi</dt><dd>{opponentStats.played}</dd></div>
+          <div><dt>Pobjede : porazi</dt><dd>{opponentStats.wins}:{opponentStats.played-opponentStats.wins}</dd></div>
+          <div><dt>Setovi</dt><dd>{opponentStats.setsWon}:{opponentStats.setsLost}</dd></div>
+          <div><dt>Poeni</dt><dd>{opponentStats.pointsWon}:{opponentStats.pointsLost}</dd></div>
+        </dl>
+        <LeagueGames games={opponentStats.games}/>
+      </div>:<p>Još nema međusobnih susreta u ovoj sezoni.</p>}
+    </>}
+  </section>
+
+  <section class="pending">
+    <h3>Preostali protivnici ovog mjeseca</h3>
+    {pending.length?pending.map(g=><div>
+      <h4>{g.league}. liga · {period(g.month)}</h4>
+      {g.remaining.length?<ul>{g.remaining.map(p=><li><a href={profile(p.id)}>{p.name} <span aria-hidden="true">→</span></a></li>)}</ul>:<p>Odigrani su mečevi sa svim protivnicima.</p>}
+    </div>):<p>Igrač ovog mjeseca nije prijavljen ni u jednu objavljenu ligu.</p>}
+  </section>
+  <h3>Odigrani mečevi</h3>
+  {!history.length&&<p>U ovoj sezoni još nema odigranih mečeva.</p>}
+  {data.months.map(month=>{
+    const games=history.filter(g=>g.month===month);
+    return games.length>0&&<section class="month"><h4>{period(month)}</h4><LeagueGames games={games}/></section>
+  })}
+</section>
+<style>
+h2{font-size:clamp(1.55rem,4vw,2.2rem)}
+.meta,h4{color:var(--muted);font-size:.95rem;margin:.5rem 0 1rem}
+h3{margin:2.1rem 0 1rem;font-size:1.28rem}
+.month h4{margin:1.5rem 0 .4rem;text-transform:capitalize}
+.ratios,dl,ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem}
+.ratios>div,dl,li{border-radius:12px;background:var(--soft);padding:1.1rem}
+.line{display:flex;justify-content:space-between;align-items:center;gap:.45rem}
+.line span,dt{font-size:.82rem;color:var(--muted)}
+.line span b{color:var(--ink)}
+.track{margin:.75rem 0;height:.5rem;border-radius:20px;overflow:hidden;background:#d7dde2}
+.track div{height:100%;background:#167550}
+.picker{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;font-size:.93rem}
+select{max-width:100%;font:inherit;color:inherit;background:white;min-height:44px;border-radius:10px;border:1px solid #939ba4;padding:.5rem .85rem}
+label{font-weight:650}
+.pair{margin:1rem 0}
+dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));padding:1rem}
+dd{font-size:1.35rem;font-weight:720;margin:.35rem 0 0}
+ul{list-style:none;padding:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+li{padding:0}
+li a{display:flex;justify-content:space-between;gap:.6rem;font-weight:620;font-size:.92rem;padding:1rem;text-decoration:none}
+li a:hover{text-decoration:underline}
+</style>

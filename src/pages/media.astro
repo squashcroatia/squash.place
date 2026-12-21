@@ -1,13 +1,28 @@
 ---
 import Site from "../layouts/Site.astro";
-import {media} from "../articles.js";
-import {imageUrl} from "../lib/content.js";
-const groups=[...new Set(media.map(m=>m.group||"Ostalo"))];
-const order=["Profesionalni squash","Vijesti i intervjui","Trening i edukacija"];
-groups.sort((a,b)=>(order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)));
+import offline from "../content/media.json";
+const media = Astro.locals.portal?.media ?? offline;
+import "../styles/services.css";
 ---
-<Site title="Mediji — Squash.place" description="Prijenosi, videozapisi, squash vijesti i izvori za trening.">
- <header class="plain-heading"><h1>Mediji</h1></header>
- {!groups.length&&<p>Trenutačno nema objavljenih medijskih izvora.</p>}
- {groups.map(group=><section class="media-section"><h2>{group}</h2><div class="media-list">{media.filter(m=>(m.group||"Ostalo")===group).map(m=><a class="media-item" href={m.url} target="_blank" rel="noopener noreferrer">{imageUrl(m.image,96,96)&&<img src={imageUrl(m.image,96,96)} alt="" loading="lazy" width="48" height="48"/>}<div><h3>{m.title}</h3><p>{m.description}</p></div><span aria-hidden="true">↗</span></a>)}</div></section>)}
+<Site title="Mediji — Squash.place" description="Službeni izvori, prijenosi mečeva, intervjui i treninzi squasha na jednom mjestu.">
+  <div class="service-page">
+    <header class="service-head">
+      <h1>Mediji</h1>
+      <p>Prati natjecanja, gledaj prijenose mečeva i istraži treninge.</p>
+    </header>
+    {[...new Set(media.map(item =>item.group))].map(group => <section>
+      <div class="section-title"><h2>{group}</h2></div>
+      {media.filter(item=>item.group===group).map(item=><a href={item.url}>
+        <h3>{item.title} ↗</h3>
+        <p>{item.description}</p>
+      </a>)}
+    </section>)}
+    <a class="read-link" href="/fotografije/">Fotografije i ilustracije →</a>
+  </div>
 </Site>
+<style>
+  section {margin:2.5rem auto 1.25rem}
+  section a {display:block;text-decoration:none;padding:1.35rem 0;border-bottom:1px solid var(--line);}
+  a:hover h3 {text-decoration:underline;}
+  p {color:var(--muted);line-height:1.55;margin-top:.3rem}
+</style>

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "men": [
     {
       "rank": 1,
@@ -78,7 +78,7 @@
       "name": "Aly Abou Eleinen",
       "country": "EGY",
       "change": 0,
-      "points": 611.0,
+      "points": 611,
       "photo": "https://portal.psasquashtour.com/players/c38509add7/pro_headshot?v=0c29d651529d"
     },
     {
@@ -86,7 +86,7 @@
       "name": "Mohamed ElShorbagy",
       "country": "ENG",
       "change": 0,
-      "points": 606.0,
+      "points": 606,
       "photo": "https://portal.psasquashtour.com/players/7b38bf3c51/pro_headshot?v=e8ac204f9d01"
     },
     {
@@ -216,7 +216,7 @@
       "name": "Olivia Weaver",
       "country": "USA",
       "change": 0,
-      "points": 875.0,
+      "points": 875,
       "photo": "https://portal.psasquashtour.com/players/15ee9e10c1/pro_headshot?v=3d935b4cc02e"
     },
     {
@@ -322,6 +322,17 @@
       "change": -1,
       "points": 411.82,
       "photo": "https://portal.psasquashtour.com/players/048add43bd/broadcast_headshot?v=0be4ae0ee101"
+    }
+  ],
+  "croatianPlayers": [
+    {
+      "rank": 111,
+      "name": "Franka Vidović",
+      "country": "CRO",
+      "change": 0,
+      "points": 57.91,
+      "photo": "https://portal.psasquashtour.com/players/74b8023313/broadcast_headshot?v=12bb2f1b2e65",
+      "gender": "female"
     }
   ]
 }
