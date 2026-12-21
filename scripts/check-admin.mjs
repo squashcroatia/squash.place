@@ -56,7 +56,10 @@ const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.s
 try {
   const response=await page.goto(origin+(production?"/admin/":"/lige/zavrtnica/admin/"));
   assert.equal(response.status(),200);
-  checkAdminResponse(new Headers(response.headers()), await response.text());
+  // Playwright joins repeated headers (e.g. Server-Timing) with newlines.
+  // Read only the fields under test without re-parsing unrelated values.
+  const headers=response.headers();
+  checkAdminResponse({get: name => headers[name.toLowerCase()] ?? null}, await response.text());
   await login();
   await page.getByText("Ovaj račun nema administratorska prava.").waitFor();
   assert.deepEqual(reads,[]);
