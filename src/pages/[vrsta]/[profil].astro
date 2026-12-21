@@ -2,7 +2,9 @@
 import Site from "../../layouts/Site.astro";
 import Icon from "../../components/Icon.astro";
 import NewsCard from "../../components/NewsCard.astro";
-import {profiles, types,articleProfiles} from "../../profiles.js";
+import {courtCities} from "../../court-cities.js";
+import {profileCity,contextFor} from "../../related.js";
+import {profiles, types} from "../../profiles.js";
 import {articles} from "../../articles.js";
 import {fragment} from "../../search.js";
 import {tournamentPeriod} from "../../tournament-dates.js";
@@ -13,7 +15,12 @@ export function getStaticPaths() {
 const found = Astro.props.profile ?? profiles.find(item=>item.type===Astro.params.vrsta && item.slug===Astro.params.profil);
 if (!found) { Astro.response.status=404; return Astro.rewrite("/404/"); }
 const p = found.court && Astro.locals.portal?.courts ? {...found,court:Astro.locals.portal.courts.find(c=>c.name===found.court.name)} : found;
-const related = (Astro.locals.portal?.articles ?? articles).filter(a=>articleProfiles(a).some(other=>other.href===p.href));
+const areas=courtCities(Astro.locals.portal?.courts);
+const city=profileCity(p,areas);
+const related=(Astro.locals.portal?.articles ?? articles).filter(a=>{
+  const {event,namedClub}=contextFor(a,areas);
+  return event?.href===p.href || namedClub?.href===p.href || (p.type==="klubovi" && p.court && event?.court?.name===p.court.name);
+}).slice(0,3);
 const connected = p.court ? profiles.filter(other=>other.court?.name===p.court.name && other.href!==p.href):[];
 const description = p.description;
 ---
@@ -38,6 +45,7 @@ const description = p.description;
       <a class="read-link" href={`/hrvatska/squash-tereni/#${fragment(p.court.name)}`}>Kontakt i rezervacija <Icon name="arrow" size={17}/></a>
     </div>}
     <div class="actions">
+      {city && <a class="read-link" href={city.href}>Squash {city.where} <Icon name="arrow" size={16}/></a>}
       <a class="button" href="/kalendar/">Kalendar natjecanja</a>
       {connected.map(other=><a class="read-link" href={other.href}>{other.name} <Icon name="arrow" size={16}/></a>)}
     </div>
