@@ -60,10 +60,13 @@ test("Svaki novi zahtjev čita samo objavljeno izdanje",async()=>{
     assert.equal(url.searchParams.get("perspective"),"published");
     assert.equal(url.searchParams.get("$detail"),'"vijest"');
     assert.doesNotMatch(url.searchParams.get("query"),/editorialNote/);
-    return Response.json({result:{news:results}});
+    assert.match(url.searchParams.get("query"),/"courts":/);
+    return Response.json({result:{news:results,courts:[{_id:"arena",title:"Arena",city:"Zagreb",address:"Test 1"}]}});
   };
   const page=()=>forPage("/vijesti/vijest/",get);
-  assert.equal((await page()).lead.title,"Rezultat");
+  const first=await page();
+  assert.equal(first.lead.title,"Rezultat");
+  assert.equal(first.courts[0].city,"Zagreb");
   results=[{...example,title:"Novi rezultat"},{...example,_id:"drafts.abc",slug:"skica"}];
   assert.equal((await page()).articles.length,1);
   assert.equal((await page()).lead.title,"Novi rezultat");
