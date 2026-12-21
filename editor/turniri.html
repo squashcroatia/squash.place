@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Turniri · Squash.place</title>
+  <link rel="icon" href="/znak.svg">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/turniri.css">
+  <script type="module" src="/turniri.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame bar">
+      <a class="brand" href="/"><img src="/znak.svg" alt="" width="30" height="30"><span>squash<b>.place</b></span></a>
+      <nav aria-label="Uredništvo"><a href="/">Članci</a><a href="/turniri" aria-current="page">Turniri</a></nav>
+      <a class="external" href="http://127.0.0.1:4321/kalendar/" target="_blank" rel="noopener">Otvori kalendar ↗</a>
+    </div>
+  </header>
+  <div class="frame notice"><p>Uređujete lokalno testno izdanje. Automatski uvoz čuva vaše turnire.</p></div>
+  <main class="frame event-grid">
+    <aside class="panel">
+      <div class="heading"><h2>Moji turniri</h2><button id="new" type="button">＋ Novi turnir</button></div>
+      <div id="mine" class="items"></div>
+      <h2>ESF kalendar</h2>
+      <p>Termini se preuzimaju od organizatora. Nije ih moguće mijenjati ovdje.</p>
+      <div id="imported"></div>
+    </aside>
+    <div class="panel">
+      <h1 id="page-title">Novi turnir</h1>
+      <form>
+        <fieldset disabled>
+          <label>Naziv turnira<input name="name" required minlength="2" maxlength="150"></label>
+          <div class="pair">
+            <label>Grad<input name="city" required minlength="2" maxlength="150"></label>
+            <label>Vrsta natjecanja<input name="type" placeholder="Npr. juniorski turnir" required minlength="2" maxlength="150"></label>
+          </div>
+          <div class="pair">
+            <label>Datum početka<input type="date" name="from" required></label>
+            <label>Datum završetka<input type="date" name="to" aria-describedby="hint"></label>
+          </div>
+          <p id="hint">Za jednodnevni turnir dovoljno je upisati datum početka. Kod višednevnih turnira uključena su oba odabrana dana.</p>
+          <p id="duration" aria-live="polite"></p>
+          <div class="pair">
+            <label>Status<select name="status"><option value="tentative">Okvirni termin</option><option value="confirmed">Potvrđeno</option><option value="cancelled">Otkazano</option></select></label>
+            <label>Poveznica organizatora (neobavezno)<input type="url" pattern="https://.+" name="href" placeholder="https://"></label>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">Spremi u testni kalendar</button>
+            <button type="button" id="remove" hidden>Ukloni turnir</button>
+          </div>
+        </fieldset>
+        <p id="status" role="status">Učitavanje rasporeda…</p>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

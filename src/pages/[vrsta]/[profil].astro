@@ -1,0 +1,82 @@
+---
+import Site from "../../layouts/Site.astro";
+import Icon from "../../components/Icon.astro";
+import NewsCard from "../../components/NewsCard.astro";
+import {profiles, types,articleProfiles} from "../../profiles.js";
+import {articles} from "../../articles.js";
+import {fragment} from "../../search.js";
+import {tournamentPeriod,formatDay} from "../../tournament-dates.js";
+import {officialPsa, rankingDate} from "../../rankings.js";
+import "../../styles/services.css";
+export function getStaticPaths() {
+  return profiles.map(profile=>({params:{vrsta:profile.type,profil:profile.slug},props:{profile}}));
+}
+const found = Astro.props.profile ?? profiles.find(item=>item.type===Astro.params.vrsta && item.slug===Astro.params.profil);
+if (!found) { Astro.response.status=404; return Astro.rewrite("/404/"); }
+const p = found.court && Astro.locals.portal?.courts ? {...found,court:Astro.locals.portal.courts.find(c=>c.name===found.court.name)} : found;
+const related = (Astro.locals.portal?.articles ?? articles).filter(a=>articleProfiles(a).some(other=>other.href===p.href));
+const connected = p.court ? profiles.filter(other=>other.court?.name===p.court.name && other.href!==p.href):[];
+const description = p.description || `${p.name} · ${p.country} · ${p.label}, ${p.rank}. mjesto. Podaci preuzeti ${formatDay(rankingDate)}`;
+---
+<Site title={`${p.name} — Squash.place`} description={description} profile={p}>
+  <div class="service-page">
+    <a class="back" href={`/profili/#${p.type}`}><Icon name="back" size={16}/> {types[p.type]}</a>
+    <header class="service-head">
+      <div>
+        <h1>{p.name}</h1>
+        {p.description && <p>{p.description}</p>}
+        {p.type==="igraci" && <p>{p.country==="CRO" ? "Hrvatska" : p.country}{p.label && ` · ${p.label}`}</p>}
+      </div>
+      {p.photo && <img src={p.photo} alt={p.name} referrerpolicy="no-referrer" width="148" height="148"/>}
+    </header>
+    {p.rank && <>
+      <dl>
+        <div><dt>PSA mjesto</dt><dd>{p.rank}.</dd></div>
+        <div><dt>Prosjek bodova</dt><dd>{p.points.toLocaleString("hr-HR")}</dd></div>
+        <div><dt>Promjena</dt><dd>{p.change===0 ? "—" : (p.change>0?"+":"")+p.change}</dd></div>
+      </dl>
+      <p class="service-note">Izvor podataka i portreta · <a href={officialPsa}>PSA Squash Tour</a> · Preuzeto {formatDay(rankingDate)}</p>
+      {p.table && <a class="read-link" href={`/ranking/${p.table}/#${p.slug}`}>Pogledaj ljestvicu <Icon name="arrow" size={17}/></a>}
+    </>}
+    {p.source && <a class="read-link" href={p.source}>Rezultati na Squash Info ↗</a>}
+    {p.events.map(event => <div class="event">
+      <h2>{event.name}</h2>
+      <p>{event.city}{event.from && " · " + tournamentPeriod(event.from,event.to).full}
+        {event.cancelled && " · Otkazano"}</p>
+      {event.href && <a href={event.standings || event.href} class="read-link">Službeni podaci ↗</a>}
+    </div>)}
+    {p.court && <div class="event">
+      <h2>{p.court.name}</h2>
+      <p>{p.court.address}, {p.court.postal} {p.court.city}</p>
+      <a class="read-link" href={`/hrvatska/squash-tereni/#${fragment(p.court.name)}`}>Kontakt i rezervacija <Icon name="arrow" size={17}/></a>
+    </div>}
+    <div class="actions">
+      {p.type !== "igraci" && <a class="button" href="/kalendar/">Kalendar natjecanja</a>}
+      {connected.map(other=><a class="read-link" href={other.href}>{other.name} <Icon name="arrow" size={16}/></a>)}
+    </div>
+    {related.length > 0 && <section>
+      <div class="section-title"><h2>Povezane vijesti</h2></div>
+      <div class="related">{related.map(article=><NewsCard article={article} compact />)}</div>
+    </section>}
+  </div>
+</Site>
+<script>
+  const portrait = document.querySelector<HTMLImageElement>(".service-head img");
+  if (portrait) {
+    portrait.addEventListener("error",()=>{portrait.hidden=true;});
+    if (portrait.complete && !portrait.naturalWidth) portrait.hidden = true;
+  }
+</script>
+<style>
+  header, .actions {display:flex;gap:1.3rem;flex-wrap:wrap;align-items:center;}
+  header div {flex:1;min-width:min(100%,14rem)}
+  header img {border-radius:50%;object-fit:cover;object-position:center 20%;background:var(--soft);}
+  .actions {margin-top:1.4rem;}
+  dl,.event {margin:1.65rem 0 0;padding:1.35rem; background:var(--soft); border-radius:14px;}
+  dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:1.35rem}
+  dt,p {color:var(--muted);line-height:1.55}
+  dd {margin:.25rem 0 0;font-size:1.75rem;font-weight:790;}
+  .event h2 {margin-bottom:.55rem;font-size:1.33rem;}
+  section {margin-top:2.75rem;}
+  .related {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.6rem}
+</style>

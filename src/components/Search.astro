@@ -1,0 +1,101 @@
+---
+import Icon from "./Icon.astro";
+---
+<button type="button" class="open-search" hidden aria-label="Pretraži web" aria-haspopup="dialog">
+  <Icon name="search" size={23} />
+</button>
+<dialog aria-labelledby="search-title">
+  <div class="search-panel">
+    <h2 id="search-title">Pretraži web</h2>
+    <form method="dialog"><button aria-label="Zatvori pretragu"><Icon name="close"/></button></form>
+    <label>
+      <Icon name="search"/>
+      <input type="search" aria-label="Pojam za pretragu" placeholder="Vijesti, igrači, tereni…" />
+    </label>
+    <p role="status"></p>
+    <ul class="results"></ul>
+  </div>
+</dialog>
+<script>
+  import { normalize } from "../search.js";
+  const openButton = document.querySelector<HTMLButtonElement>(".open-search")!;
+  const dialog = document.querySelector<HTMLDialogElement>(".open-search + dialog")!;
+  const input = dialog.querySelector("input")!;
+  const status = dialog.querySelector("p")!;
+  const results = dialog.querySelector("ul")!;
+  type Result = {title: string, href: string, meta?: string, keywords?: string};
+  let index: Result[] | undefined;
+  function filter() {
+    if (!index) return;
+    const terms = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+    const matches = terms.length ? index.filter(r => {
+      const text = normalize([r.title, r.keywords, r.meta].join(" "));
+      return terms.every(t => text.includes(t));
+    }).sort((a,b) => {
+      const score = (result: Result) => terms.filter(word => normalize(result.title).includes(word)).length;
+      return score(b) - score(a);
+    }) : index.slice(0,4);
+    status.textContent = !terms.length ? "Brzi pristup" : matches.length ? "Broj rezultata: " + matches.length : "Nema rezultata. Pokušaj s drugim pojmom.";
+    results.replaceChildren(...matches.map(r => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = r.href;
+      link.textContent = r.title;
+      if (r.meta) {
+        const meta = document.createElement("small");
+        meta.textContent = r.meta;
+        link.append(meta);
+      }
+      item.append(link);
+      return item;
+    }));
+    results.scrollTop = 0;
+  }
+  openButton.hidden = false;
+  openButton.addEventListener("click", async () => {
+    dialog.showModal();
+    input.focus();
+    input.select();
+    if (index) return;
+    status.textContent = "Učitavanje…";
+    try {
+      const response = await fetch("/pretraga.json");
+      if (!response.ok) throw new Error();
+      index = await response.json();
+      filter();
+    } catch {
+      status.textContent = "Pretraga nije dostupna. Zatvori i ponovno otvori pretragu.";
+    }
+  });
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  results.addEventListener("click", e => {
+    if (e.target instanceof Element && e.target.closest("a")) dialog.close();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dialog.close();
+    }
+  });
+  input.addEventListener("input", filter);
+</script>
+<style>
+  button { display: grid; place-items: center; width: 44px; height: 44px; }
+  .open-search:hover { color: var(--volt); }
+  dialog {
+    border: 0; border-radius: var(--radius); color: var(--ink); padding: 0;
+    width: min(94%, 38rem); margin: min(14vh, 8rem) auto 0; max-height: 78dvh; 
+  }
+  dialog::backdrop { background: #070b13b8; }
+  .search-panel { padding: clamp(16px, 4vw, 32px); }
+  h2 { font-size: 1.45rem; }
+  form { position: absolute; right: 12px; top: 10px; }
+  label { display: flex; gap: .65rem; align-items: center; padding-inline: .9rem; background: var(--soft); border-radius: 9px; margin-block: 1.3rem; }
+  input { padding: .85rem 0; background: transparent; border: 0; min-width: 0; width: 100%; }
+  dialog .search-panel :global(:focus-visible) { outline: 2px solid #2362e3; outline-offset: -2px; }
+  .results { list-style: none; padding: 0; max-height: 42dvh; overflow-y: auto; }
+  p, .results :global(small) { color: var(--muted); font-weight: 500; font-size: .85rem; }
+  .results :global(a) { text-decoration: none; display: grid; gap: .3rem; font-weight: 670; padding: .95rem .3rem; }
+  .results :global(a:hover) { background: var(--soft); }
+  .results :global(li + li) { border-top: 1px solid var(--line); }
+</style>

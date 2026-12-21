@@ -1,0 +1,131 @@
+---
+import Site from "../../layouts/Site.astro";
+import LeagueTable from "../../components/LeagueTable.astro";
+import LeagueProfile from "../../components/LeagueProfile.astro";
+import LeagueRules from "../../components/LeagueRules.astro";
+import LeagueGames from "../../components/LeagueGames.astro";
+import {getLeague,hub,profile,period,season,movement,percent,difference} from "../../league.js";
+const data=await getLeague();
+const query=Astro.url.searchParams;
+const tabs={poredak:"Mjesečni poredak",sezona:"Sezona",rezultati:"Rezultati",statistika:"Statistika",pravila:"Pravila lige"};
+const player=data?.table.find(p=>p.id===Number(query.get("igrac")));
+const view=player?"profil":Object.keys(tabs).find(k=>k===query.get("prikaz"))||"poredak";
+const months=data?.months??[];
+const month=months.find(m=>m===query.get("mjesec"))??months[0];
+const groups=data?.groups.filter(g=>g.month===month)??[];
+const monthView=view==="poredak";
+const seasonPlaces=new Map(data?.table.map(p=>[p.id,p.place]));
+const statsView=view==="statistika";
+const columns=["#","Igrač",...(statsView?[]:["Bodovi"]),"Odigrano","Mečevi","Setovi","Poeni"];
+const news=Astro.locals.portal?.articles??[];
+const norm=s=>s.toLocaleLowerCase("hr").trim().split(/\s+/).sort().join(" ");
+const stories=player?news.filter(a=>a.tags?.some(t=>norm(t)===norm(player.name))):[];
+const title=player?player.name+" · Liga Zavrtnica":"Liga Zavrtnica";
+const tab=(v,m=month)=>hub+"?prikaz="+v+(v==="poredak"&&m?"&mjesec="+m:"");
+const tables=statsView?[{
+  title:"Najaktivniji igrači",
+  rows:[...data?.table??[]].sort((a,b)=>b.played-a.played||a.name.localeCompare(b.name,"hr"))
+    .map((p,i)=>({...p,place:i+1})),
+  games:[]
+}]:monthView?groups.map(g=>({
+  title:g.league+". liga",
+  rows:g.rows.map(p=>({...p,change:movement(g,groups,p)})),
+  games:data.recent.filter(game=>game.month_id===g.id)
+})):[{title:"Sezonski poredak",rows:data?.table,games:[]}];
+---
+<Site title={title+" — Squash.place"} description="Mjesečni i sezonski poredak, rezultati i profili igrača Lige Zavrtnica u Zagrebu.">
+<div class="league">
+  <div class="top"><a class="read-link" href="/lige/">← Sve lige</a></div>
+  <header>
+    <h1>Liga Zavrtnica</h1><p>Zagreb · Sezona {season}</p>
+  </header>
+    <nav aria-label="Liga Zavrtnica">{Object.entries(tabs).map(([v,label])=><a href={tab(v)} aria-current={view===v?"page":undefined}>{label}</a>)}</nav>
+  {view==="pravila"?<LeagueRules/>:!data?<p class="notice">Poredak trenutačno nije dostupan. <a href={tab(view)}>Pokušaj ponovno</a></p>:<>
+    {monthView&&<div class="choose">
+      <div>{months.map(m=><a href={tab(view,m)} aria-current={m===month?"true":undefined}>{period(m)}</a>)}</div>
+    </div>}
+    {["poredak","sezona","statistika"].includes(view)&&<>
+      {tables.map(t=><section class="division">
+      <div class="section-title"><h2>{t.title}</h2></div>
+      <LeagueTable label={t.title} columns={columns}>
+        <tbody>{t.rows.map(p=><tr class={p.change}>
+          <td><span class="place">{p.place}.{p.change&&<span class="marker"><span aria-hidden="true">{p.change==="up"?"↑":"↓"}</span><span class="sr-only">{p.change==="up"?"Napredovanje":"Ispadanje"}</span></span>}</span></td><td class="identity"><a href={profile(p.id)}>{p.name}</a>{monthView&&seasonPlaces.has(p.id)&&<span class="rank" title="Sezonski poredak"> ({seasonPlaces.get(p.id)})</span>}</td>
+          {!statsView&&<td><b>{p.points.toLocaleString("hr-HR")}</b></td>}
+          <td>{statsView?<b>{p.played}</b>:p.played}</td>
+          {[[p.wins,p.played-p.wins],[p.setsWon,p.setsLost],[p.pointsWon,p.pointsLost]].map(([won,lost])=>
+            <td>{won}:{lost}<span class="rate">{statsView ? percent(won,won+lost) : difference(won,lost)}</span></td>
+          )}
+        </tr>)}</tbody>
+      </LeagueTable>
+      {monthView&&<details class="scores">
+        <summary><span class="show">Prikaži rezultate</span><span class="hide">Sakrij rezultate</span> ({t.games.length})<span class="sr-only"> · {t.title}</span></summary>
+        {t.games.length?<LeagueGames games={t.games}/>:<p class="note">Još nema odigranih mečeva.</p>}
+      </details>}
+      </section>)}
+      {view==="sezona"&&<p class="note">Sezonski bodovi računaju se množenjem mjesečnih bodova koeficijentom lige. Prva liga ima koeficijent 2, druga 1,4, a treća 1.</p>}
+    </>}
+    {view==="rezultati"&&months.map((m,i)=><details open={i===0}><summary>{period(m)} · {data.recent.filter(g=>g.month===m).length} mečeva</summary><LeagueGames games={data.recent.filter(g=>g.month===m)}/></details>)}
+    {player&&<>
+      <a class="read-link" href={tab("sezona")}>← Sezonski poredak</a>
+      <LeagueProfile player={player} data={data}/>
+      {stories.length>0&&<><h3>U vijestima</h3>{stories.map(a=><div><a class="read-link" href={"/vijesti/"+a.slug+"/"}>{a.title} →</a></div>)}</>}
+    </>}
+  </>}
+  <div class="admin"><a href={hub+"admin/"} class="read-link">Prijava administratora</a></div>
+</div>
+</Site>
+<style>
+.league{max-width:1000px;margin:1.2rem auto 4rem}
+.top,header,.choose,.choose div,nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.top,header,.choose{justify-content:space-between}
+header{padding:1rem 1.3rem;background:var(--ink);color:white;border-radius:var(--radius);gap:.35rem 1rem;margin:.5rem 0 1rem}
+header p{font-size:.86rem;color:var(--volt);font-weight:650}
+h1{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.04em}
+nav{margin-bottom:1.6rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+nav a,.choose a{display:flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:650;padding:.5rem .85rem;border-radius:2rem;text-decoration:none}
+nav a:hover,.choose a:hover,.choose a{background:var(--soft)}
+nav a[aria-current]{background:var(--volt)}
+.choose{margin-bottom:1.8rem}
+.choose a{font-size:.82rem;text-transform:capitalize}
+.choose a[aria-current],.choose a:hover{background:var(--ink);color:white}
+.rate{display:block;color:var(--muted);font-size:.9em;margin-top:.12rem}
+.division{margin:1.35rem 0}
+.admin{display:flex;justify-content:flex-end;margin-top:1rem;border-top:1px solid var(--line);color:var(--muted)}
+.admin a{font-size:.82rem}
+.up{--mark:#087348;--tint:#edfaf2}
+.down{--mark:#b22b39;--tint:#fff2f3}
+.marker{color:var(--mark)}
+tr.up,tr.down{background:var(--tint)}
+tr.up td:first-child,tr.down td:first-child{box-shadow:inset 4px 0 var(--mark)}
+.place{display:inline-flex;align-items:center;justify-content:center;min-width:2.5rem;gap:.25rem}
+.marker{font-weight:850;font-size:1rem}
+.scores summary{display:flex;justify-content:center;align-items:center;gap:.4rem;background:var(--soft);border-radius:0 0 12px 12px;font-size:.9rem;text-transform:none;list-style:none}
+.scores summary::-webkit-details-marker{display:none}
+.scores summary::after{content:"";width:.44rem;height:.44rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-.2rem 0 0 .4rem}
+.scores[open] summary::after{transform:rotate(225deg);margin-top:.2rem}
+.scores summary:hover{background:#e8edf0}
+.scores[open] .show,.scores:not([open]) .hide{display:none}
+.note{font-size:.86rem;color:var(--muted);line-height:1.55;margin:.8rem 0}
+h3{margin:2rem 0 1rem}
+h2{font-size:clamp(1.45rem,3vw,2rem);margin-bottom:1rem}
+.section-title h2{margin-bottom:0}
+summary{font-size:1.2rem;font-weight:720;padding:1rem 0;text-transform:capitalize}
+.notice{background:var(--soft);border-radius:var(--radius);padding:1.4rem;line-height:1.65;margin:1rem 0}
+.rank{font-size:.88em;color:var(--muted);white-space:nowrap}
+@media(max-width:44rem){
+  .league{margin:.15rem auto 1rem}
+  header{margin:0 0 .45rem;padding:.65rem .85rem}
+  nav,.choose div{gap:.15rem}
+  nav{margin-bottom:.55rem;padding-bottom:.4rem}
+  nav a,.choose a{font-size:.82rem;padding:.4rem .55rem;min-height:38px}
+  .top a{font-size:.79rem;min-height:36px}
+  .choose{margin-bottom:.55rem}
+  .division{margin:.8rem 0}
+  .division .section-title{margin-bottom:.45rem}
+  .division h2{font-size:1.2rem}
+  .scores summary{padding:.65rem 0;min-height:40px;font-size:.84rem}
+  .place{min-width:1.35rem;gap:0}
+  tr:not(.up,.down) .place{min-width:0}
+  .marker{font-size:.8rem}
+}
+</style>

@@ -1,0 +1,44 @@
+---
+import Site from "../layouts/Site.astro";
+import ArticlePhoto from "../components/ArticlePhoto.astro";
+import PhotoCredit from "../components/PhotoCredit.astro";
+import { photos } from "../articles.js";
+import { photoCatalog } from "../sanity.js";
+import "../styles/services.css";
+const portal=Astro.locals.portal;
+const catalog=portal ? photoCatalog(portal) : Object.values(photos);
+---
+<Site title="Fotografije i ilustracije — Squash.place" description="Autori, izvori i licence arhivskih fotografija te pregled ilustracija na portalu Squash.place.">
+  <div class="service-page">
+    <header class="service-head">
+      <h1>Fotografije i ilustracije</h1>
+      <p>Slike uz vijesti mogu prikazivati druge susrete ili općenite prizore iz squasha. Ispod svake slike u članku navodimo njezino podrijetlo.</p>
+    </header>
+    <div class="section-title"><h2>Fotografije uz članke</h2></div>
+    <div class="gallery">
+      {catalog.filter(photo => !photo.illustration && !photo.ai).map(photo => (
+        <figure>
+          <ArticlePhoto photo={photo} variant="card"/>
+          <PhotoCredit photo={photo}/>
+        </figure>
+      ))}
+    </div>
+    <div class="section-title"><h2>AI ilustracije</h2></div>
+    <p>Ove ilustracije izrađene su pomoću umjetne inteligencije. Likovi sportaša su izmišljeni.</p>
+    <div class="gallery">
+      {catalog.filter(photo => photo.illustration || photo.ai).map(photo => (
+        <figure>
+          <ArticlePhoto photo={photo} variant="card"/>
+          <figcaption>{photo.alt}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</Site>
+<style>
+  .section-title { margin-top: 2.5rem; }
+  .gallery { margin-top: 1.35rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; }
+  figure :global(img) { border-radius: 12px; width: 100%; height: auto; }
+  p, figcaption { color: var(--muted); line-height: 1.6; }
+  figcaption { margin-top: .5rem; font-size: .86rem; }
+</style>

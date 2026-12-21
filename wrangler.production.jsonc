@@ -1,0 +1,16 @@
+{
+  "name": "squash-place-production",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "liga.squash.place", "custom_domain": true },
+    { "pattern": "squash.place/*", "zone_name": "squash.place" }
+  ],
+  "assets": {
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash"
+  }
+}

@@ -1,145 +1,154 @@
 ---
 import Brand from "./Brand.astro";
+import {home, hub, leaguePath} from "../domains.js";
+import Icon from "./Icon.astro";
+import Search from "./Search.astro";
+import { categories } from "../articles.js";
+import { leagues } from "../calendar.js";
 import { esfRankings, rankingPages } from "../rankings.js";
-import { internationalCalendars } from "../calendar.js";
 
+const { category } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, "/");
 const sections = [
- {label:"Hrvatska",href:"/hrvatska/"},{label:"Svijet",href:"/svijet/"},
- {label:"Za početnike",href:"/za-pocetnike/"},{label:"Tereni",href:"/hrvatska/squash-tereni/"},
- {label:"Natjecanja",links:[
-  {label:"Kalendar natjecanja u Hrvatskoj",href:"/kalendar/"},...internationalCalendars,
-  ...rankingPages.map(({label,slug})=>({label,href:`/ranking/${slug}/`})),
-  {label:"Juniorska ESF ljestvica",href:esfRankings.juniors},
-  {label:"Masters ESF ljestvica",href:esfRankings.masters}
- ]},
- {label:"Mediji",href:"/media/"},{label:"Pretraga",href:"/pretraga/",search:true}
+  { label: "Naslovnica", href: home },
+  ...categories.map(({name, slug}) => ({label: name, href: `/${slug}/`})),
 ];
-const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
+const rankings = [
+  ...rankingPages.map(({ label, slug }) => ({ label, href: `/ranking/${slug}/` })),
+  { label: "Juniorska ESF ljestvica", href: esfRankings.juniors },
+  { label: "Masters ESF ljestvica", href: esfRankings.masters },
+];
+const directory = "/hrvatska/squash-tereni/";
 ---
-<header class="masthead">
+<header class="masthead" id="vrh">
   <div class="frame bar">
     <Brand />
-    <button class="nav-toggle" type="button" aria-controls="rubrike" aria-expanded="false">
-      <span class="toggle-icon" aria-hidden="true"></span> Izbornik
-    </button>
-    <nav id="rubrike" aria-label="Rubrike">
-      {sections.map((section) => section.links ? (
-        <details name="rubrike" class="nav-menu">
-          <summary class:list={[{ "current-section": section.links.some(({ href }) => href === currentPath) }]}>
-            {section.label}
-          </summary>
-          <ul>
-            {section.links.map(({ label, href }) => (
-              <li><a href={href} aria-current={href === currentPath ? "page" : undefined}>
-                {label}{href.startsWith("https://") && <span aria-hidden="true">↗</span>}
-              </a></li>
-            ))}
-          </ul>
-        </details>
-      ) : <a href={section.href} aria-current={section.href===currentPath?"page":undefined} class:list={[{"nav-search":section.search}]} aria-label={section.search?"Pretraži portal":undefined}>{section.search?<><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="search-text">Pretraga</span></>:section.label}</a>)}
+    <div class="actions">
+      <Search />
+      <a class="button" href={directory} aria-current={path === directory ? "page" : undefined} aria-label="Pronađi teren">
+        <Icon name="pin" size={18} /><span>Pronađi teren</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-controls="rubrike" aria-expanded="false" aria-label="Izbornik"><span></span></button>
+    </div>
+    <nav id="rubrike" aria-label="Glavni izbornik">
+      {sections.map(({label,href}) => (
+        <a href={href} aria-current={path === (href===home?"/":href) ? "page" : category === label ? "true" : undefined}>{label}</a>
+      ))}
+      <details name="rubrike">
+        <summary class:list={[{ active: path.startsWith("/ranking/") }]}>Ljestvice <Icon name="down" size={15}/></summary>
+        <ul>
+          {rankings.map(({ label, href }) => (
+            <li><a href={href} aria-current={path === href ? "page" : undefined}>
+              {label}{href.startsWith("https://") && <span aria-hidden="true">↗</span>}
+            </a></li>
+          ))}
+        </ul>
+      </details>
+      <a href="/kalendar/" aria-current={path === "/kalendar/" ? "page" : undefined}>Kalendar</a>
+      <details name="rubrike" class="league-menu">
+        <summary class:list={[{ active: path.startsWith("/lige/") }]}>Lige <Icon name="down" size={15}/></summary>
+        <ul>
+          <li><a href="/lige/" aria-current={path === "/lige/" ? "page" : undefined}>Sve lige</a></li>
+          {leagues.map(({name,href,standings})=><li><a href={standings ?? href} aria-current={path===(href===hub?leaguePath:href)?"page":undefined}>
+            {name.replace("Liga Skvosh Klub ", "").replace("SQUASHer liga","Osijek · SQUASHer")}{standings&&<span aria-hidden="true">↗</span>}
+          </a></li>)}
+        </ul>
+      </details>
+      <a href="/za-pocetnike/" aria-current={path === "/za-pocetnike/" ? "page" : undefined}>Za početnike</a>
+      <a href="/media/" aria-current={path === "/media/" ? "page" : undefined}>Mediji</a>
+      <a href={directory} class="mobile-directory" aria-current={path === directory ? "page" : undefined}>Squash tereni</a>
     </nav>
   </div>
 </header>
 
 <script>
   const header = document.querySelector<HTMLElement>(".masthead")!;
-  const nav = header.querySelector<HTMLElement>("#rubrike")!;
   const button = header.querySelector<HTMLButtonElement>(".nav-toggle")!;
-  const menus = Array.from(nav.querySelectorAll<HTMLDetailsElement>("details"));
-  const mobile = window.matchMedia("(max-width: 60rem)");
-
-  function closeMenus(except?: HTMLDetailsElement | null) {
-    for (const menu of menus) {
-      if (menu !== except && menu.open) menu.open = false;
-    }
-  }
-
+  const menus = Array.from(header.querySelectorAll<HTMLDetailsElement>("nav details"));
+  const mobile = window.matchMedia("(max-width: 70rem)");
+  const expanded = () => button.getAttribute("aria-expanded") === "true";
   function closeNavigation() {
-    closeMenus();
+    menus.forEach(menu=>menu.open=false);
     button.setAttribute("aria-expanded", "false");
   }
-
   header.dataset.interactive = "";
   button.addEventListener("click", () => {
-    if (button.getAttribute("aria-expanded") === "true") closeNavigation();
+    if (expanded()) closeNavigation();
     else button.setAttribute("aria-expanded", "true");
   });
-
-  nav.addEventListener("click", (event) => {
-    if (!(event.target instanceof Element)) return;
-    if (event.target.closest("a")) closeNavigation();
-    else if (event.target.closest("summary")) closeMenus(event.target.closest("details"));
-  });
-
-  nav.addEventListener("pointerover", (event) => {
-    if (mobile.matches || event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
-    const item = event.target.closest("summary, #rubrike > a");
-    if (item) closeMenus(item.closest("details"));
-  });
-
-  document.addEventListener("focusin", (event) => {
-    if (!(event.target instanceof Element)) return;
-    if (!nav.contains(event.target) && event.target !== button) closeNavigation();
-    else if (!mobile.matches) closeMenus(event.target.closest("details"));
-  });
-  document.addEventListener("click", (event) => {
-    if (event.target instanceof Node && !nav.contains(event.target) && !button.contains(event.target)) closeNavigation();
-  });
+  const closeOutside = ({target}: Event) => {
+    if (!(target instanceof Element)) return;
+    if (!target.closest("#rubrike, .nav-toggle")) closeNavigation();
+    else for(const menu of menus) if (!menu.contains(target)) menu.open = false;
+  };
+  document.addEventListener("click", closeOutside);
+  document.addEventListener("focusin", closeOutside);
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    const open = menus.find((menu) => menu.open);
-    if (open) {
-      open.open = false;
-      open.querySelector("summary")?.focus();
-    } else if (mobile.matches && button.getAttribute("aria-expanded") === "true") {
+    const menu=menus.find(item=>item.open);
+    if (menu) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    } else if (expanded()) {
       closeNavigation();
       button.focus();
     } else return;
     event.preventDefault();
   });
   mobile.addEventListener("change", closeNavigation);
-  window.addEventListener("pageshow", (event) => { if (event.persisted) closeNavigation(); });
+  window.addEventListener("pageshow", closeNavigation);
 </script>
 
 <style>
-  .masthead { position: relative; z-index: 2; background: #141916; color: white; border-bottom: 3px solid var(--volt); }
-  .bar, nav { display: flex; align-items: center; }
-  .bar { min-height: 76px; justify-content: space-between; gap: 1.25rem; }
-  nav { gap: clamp(.15rem, 1vw, 1rem); }
-  nav a, summary, .nav-toggle { font: inherit; font-size: .94rem; font-weight: 680; text-decoration: none; }
-  nav > a, summary, .nav-toggle, li a { display: flex; align-items: center; min-height: 44px; border-radius: .5rem; }
-  nav > a, summary { padding: .5rem .65rem; }
-  .nav-search {gap:.6rem} .search-text{display:none}
-  summary { gap: .55rem; cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: ""; width: .43rem; height: .43rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
-  details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
-  details { position: relative; }
-  details[open] > summary, .nav-toggle[aria-expanded="true"] { color: var(--volt); background: #30392f; }
-  .current-section, nav [aria-current="page"] { color: var(--volt); }
-  ul { position: absolute; top: calc(100% + .35rem); right: 0; width: max-content; min-width: 14rem; max-width: 19rem; margin: 0; padding: .35rem; list-style: none; border: 1px solid #495346; border-radius: .75rem; background: #1d251f; box-shadow: 0 12px 30px #15211933; }
-  li a { justify-content: space-between; gap: .85rem; padding: .6rem .8rem; }
-  li a span { color: #b7c2ae; }
-  .nav-toggle { display: none; gap: .6rem; padding: .5rem .8rem; border: 1px solid #65705f; color: inherit; background: transparent; cursor: pointer; }
-  .toggle-icon { position: relative; width: 1rem; height: .7rem; }
-  .toggle-icon::before, .toggle-icon::after { content: ""; position: absolute; left: 0; width: 100%; height: 2px; background: currentColor; }
-  .toggle-icon::before { top: 1px; }
-  .toggle-icon::after { bottom: 1px; }
-  .nav-toggle[aria-expanded="true"] .toggle-icon::before { top: 50%; transform: translateY(-50%) rotate(45deg); }
-  .nav-toggle[aria-expanded="true"] .toggle-icon::after { bottom: 50%; transform: translateY(50%) rotate(-45deg); }
-  @media (hover: hover) {
-    nav a:hover, summary:hover, .nav-toggle:hover { color: var(--volt); background: #30392f; }
+  .masthead { position: relative; z-index: 4; background: var(--ink); color: white; }
+  .bar, nav, nav a, summary, .actions { display: flex; align-items: center; }
+  .bar { min-height: 78px; justify-content: space-between; gap: 1.25rem; }
+  nav { gap: clamp(.65rem, 9vw - 6.5rem, 1.65rem); }
+  @media (70rem < width < 75rem) {
+    .bar { gap:.7rem; }
+    .actions { gap:.55rem; }
   }
-  :is(a, summary, button):focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
-  @media (max-width: 60rem) {
-    .bar { min-height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .5rem; padding-block: .6rem; }
-    .bar :global(.wordmark) { justify-self: start; font-size: clamp(1.34rem, 5.4vw, 1.7rem); }
-    [data-interactive] .nav-toggle { display: inline-flex; }
-    [data-interactive] .nav-toggle[aria-expanded="false"] + nav { display: none; }
-    nav { grid-column: 1 / -1; display: grid; gap: .15rem; margin-top: .55rem; padding-top: .45rem; border-top: 1px solid #394239; }
-     .search-text{display:inline} .nav-search{justify-content:flex-start!important}
-    nav > a, summary { min-height: 48px; justify-content: space-between; padding-inline: .75rem; }
-    ul { position: static; width: auto; min-width: 0; max-width: none; margin: .15rem 0 .5rem .75rem; padding: .15rem .25rem .15rem .45rem; border: 0; border-left: 2px solid #697b53; border-radius: 0; background: transparent; box-shadow: none; }
-    li a { font-weight: 550; }
+  .league-menu ul { max-width:100%; }
+  @media (width > 70rem) { .league-menu ul { max-width:none; left:auto; right:-1rem; } }
+  nav a, summary { min-height: 44px; font-size: .94rem; font-weight: 580; letter-spacing: -.015em; text-decoration: none; }
+  nav > a, summary { position: relative; min-height: 78px; }
+  nav [aria-current], summary.active, details[open] summary, nav a:hover, summary:hover { color: var(--volt); }
+  nav > [aria-current]::after, summary.active::after {
+    content: ""; height: 3px; position: absolute; inset: auto 0 0; background: var(--volt);
+  }
+  summary { gap: .35rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary :global(svg) { transform: rotate(180deg); }
+  details { position: relative; }
+  ul { position: absolute; top: calc(100% - 6px); left: -1rem; width: max-content; padding: .5rem; border-radius: 12px; background: var(--ink); box-shadow: 0 12px 30px #15211933; list-style: none; }
+  li a { padding-inline: .75rem; justify-content: space-between; gap: 1.2rem; }
+  .actions { order: 1; gap: 1rem; }
+  .button { font-size: .88rem; font-weight: 730; }
+  .nav-toggle, nav .mobile-directory { display: none; }
+  .masthead :global(:focus-visible) { outline-color: var(--volt); outline-offset: -2px; }
+  .masthead .button:focus-visible { outline-color: white; outline-offset: 3px; }
+  @media (max-width: 70rem) {
+    .bar { min-height: 66px; flex-wrap: wrap; gap: 0 .4rem; padding-block: .6rem; }
+    .actions { gap: .55rem; order: 0; }
+    [data-interactive] .nav-toggle { display: grid; width: 44px; height: 44px; place-content: center; margin-inline-end: -8px; }
+    .nav-toggle span { width: 21px; height: 2px; background: white; box-shadow: 0 -7px white, 0 7px white; }
+    .nav-toggle[aria-expanded=true] span { transform: rotate(45deg); box-shadow: none; }
+    .nav-toggle[aria-expanded=true] span::after { content: ""; display: block; height: 100%; background: white; transform: rotate(90deg); }
+    [data-interactive] .actions:has([aria-expanded=false]) + nav { display: none; }
+    nav { flex-basis: 100%; display: grid; gap: 0; padding-block: .5rem; }
+    nav > a, summary { min-height: 48px; border-top: 1px solid #ffffff24; justify-content: space-between; }
+    nav > [aria-current]::after, summary.active::after { display: none; }
+    ul { position: static; width: auto; padding: 0 0 .5rem .3rem; box-shadow: none; }
+    nav .mobile-directory { display: flex; }
+  }
+  @media (max-width: 35rem) {
+    .actions { gap: .15rem; }
+    .button { width: 44px; padding: 0; }
+    .button span { display: none; }
+    .button :global(svg) { width: 20px; height: 20px; }
+  }
+  @media (max-width: 22rem) {
+    .actions { gap: 0; }
+    .actions .button { display: none; }
   }
 </style>

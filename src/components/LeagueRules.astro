@@ -1,0 +1,63 @@
+---
+import {coefficients} from "../league.js";
+---
+<article class="rules">
+  <div class="section-title"><h2>Pravila lige</h2></div>
+  <p>Liga Zavrtnica igra se <strong>subotom od 17 do 21 sat</strong>. Poredak se zaključuje na kraju svakog mjeseca i određuje sastav liga za sljedeći mjesec.</p>
+
+  <h3>Organizacija natjecanja</h3>
+  <p>Predviđene su četiri lige s po deset igrača. Četvrta liga može imati više igrača dok se ne steknu uvjeti za osnivanje nove lige.</p>
+  <p>Prva dva igrača napreduju u višu ligu. U nižu ligu prelaze posljednja dva igrača i svi ostali koji tijekom mjeseca nisu osvojili ni bod. Iz prve lige nema napredovanja, a iz najniže nema ispadanja.</p>
+  <p>Tijekom tjedna igrači mogu samostalno dogovoriti i odigrati najviše dva ligaška meča. Sudi član lige. Nakon posljednjeg službenog ligaškog vikenda u mjesecu nema dodatnih mečeva za taj mjesec.</p>
+
+  <h3>Mečevi i suđenje</h3>
+  <ul>
+    <li>Zagrijavanje traje četiri minute, po dvije sa svake strane terena.</li>
+    <li>Igra se na dva osvojena seta. Bilježi se točan rezultat svakog seta.</li>
+    <li>Svaki meč ima suca. U pravilu sudi igrač koji je izgubio prethodni meč na istom terenu. Ako se oba igrača slože, može suditi druga osoba.</li>
+    <li>Igrači mlađi od 19 godina na svim ligaškim mečevima moraju nositi zaštitne naočale za squash.</li>
+  </ul>
+
+  <h3>Bodovanje i mjesečni poredak</h3>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Ishod meča</th><th scope="col">Bodovi</th></tr></thead>
+    <tbody>
+      <tr><td>Pobjeda 2:0 ili 2:1</td><td>4</td></tr>
+      <tr><td>Poraz 1:2</td><td>2</td></tr>
+      <tr><td>Poraz 0:2</td><td>1</td></tr>
+    </tbody>
+  </table></div>
+  <p>Mjesečni poredak određuje zbroj bodova iz svih mečeva odigranih u tom mjesecu. Ako dva ili više igrača imaju jednak broj bodova, prednost redom donose sljedeći kriteriji.</p>
+  <ol>
+    <li>Bolja razlika pobjeda i poraza</li>
+    <li>Bolja razlika osvojenih i izgubljenih setova</li>
+    <li>Bolja razlika osvojenih i izgubljenih poena</li>
+  </ol>
+
+  <h3>Sezonski poredak</h3>
+  <p>Za svaki mjesec osvojeni bodovi množe se koeficijentom lige u kojoj je igrač tada nastupao. Zbroj tako dobivenih bodova iz svih mjeseci određuje plasman u sezoni. Igrači s jednakim brojem sezonskih bodova dijele mjesto.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Liga</th><th scope="col">Koeficijent</th></tr></thead>
+    <tbody>{coefficients.map((c,i)=><tr><td>{i+1}. liga</td><td>{c.toLocaleString("hr-HR",{minimumFractionDigits:1})}</td></tr>)}</tbody>
+  </table></div>
+  <p class="example">Igraču koji u drugoj ligi osvoji 18 bodova u sezonski se poredak upisuje <strong>18 × 1,4 = 25,2 boda</strong>.</p>
+  <p>Broj u zagradi pokraj imena u mjesečnim tablicama pokazuje trenutačni plasman u sezoni. Ljestvica najaktivnijih igrača vodi se zasebno prema broju odigranih mečeva.</p>
+
+  <h3>Sezona i nagrade</h3>
+  <p>Natjecateljska sezona traje do kraja lipnja. U srpnju i kolovozu igra se zasebna ljetna rekreativna liga.</p>
+  <p>Mjesečni pobjednici svake lige dobivaju simbolične nagrade. Na kraju sezone nagrade dobivaju tri najbolje plasirana igrača sezonskog poretka i tri igrača s najviše odigranih mečeva.</p>
+  <p>Treneri, sadašnji i bivši reprezentativci te djelatnici saveza i kluba mogu nastupati u ligi, ali ne konkuriraju za mjesečne ni sezonske nagrade.</p>
+</article>
+<style>
+  .rules{max-width:46rem;line-height:1.65}
+  h3{margin:2rem 0 .85rem;font-size:1.3rem}
+  p+p{margin-top:.85rem}
+  .scroll{overflow-x:auto}
+  ul,ol{padding-left:1.4rem;margin-top:.7rem}
+  li+li{margin-top:.45rem}
+  table{width:100%;margin:1rem 0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:.62rem .85rem;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--soft);font-size:.87rem}
+  th:last-child,td:last-child{text-align:right;font-weight:700}
+  .example{background:var(--soft);border-left:4px solid var(--volt);padding:.9rem 1rem}
+</style>

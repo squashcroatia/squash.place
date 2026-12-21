@@ -1,43 +1,105 @@
 ---
 import Site from "../../layouts/Site.astro";
+import Icon from "../../components/Icon.astro";
 import ArticlePhoto from "../../components/ArticlePhoto.astro";
+import ArticleBody from "../../components/ArticleBody.astro";
+import PhotoCredit from "../../components/PhotoCredit.astro";
 import NewsCard from "../../components/NewsCard.astro";
-import CourtDirectory from "../../components/CourtDirectory.astro";
-import { articles, categories } from "../../articles.js";
-import {imageUrl,portableHtml,medal,safeUrl} from "../../lib/content.js";
+import { articles } from "../../articles.js";
+import { articleProfiles } from "../../profiles.js";
+import { normalize } from "../../search.js";
 export function getStaticPaths() {
   return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
 }
-const { article }=Astro.props;
-const canonical=new URL(`/vijesti/${article.slug}/`,"https://squash.place").href;
-const category=categories.find(c=>c.name===article.category);
-const related=articles.filter(a=>a.slug!==article.slug).map(a=>({a,score:(a.category===article.category?3:0)+(a.tags||[]).filter(t=>(article.tags||[]).includes(t)).length})).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.a);
-const photoUrl=imageUrl(article.photo,1200,630)||safeUrl(article.photo?.src,true)||"/photos/squash-placeholder.svg";
-const shareText=encodeURIComponent(article.title+" "+canonical);
-const jsonLd={"@context":"https://schema.org","@type":article.category==="Za početnike"?"Article":"NewsArticle",headline:article.title,description:article.summary,url:canonical,image:new URL(photoUrl,"https://squash.place").href,datePublished:article.publishedAt||article.date,...(article.author?{author:{"@type":"Person",name:article.author}}:{}),publisher:{"@type":"Organization",name:"Squash.place"},mainEntityOfPage:canonical};
+const live = Astro.locals.portal?.articles ?? articles;
+const article = Astro.props.article ?? live.find(item => item.slug === Astro.params.slug);
+if (!article) { Astro.response.status=404; return Astro.rewrite("/404/"); }
+const {photo} = article;
+const topics = articleProfiles(article);
+const linked = new Set(topics.map(topic => normalize(topic.name)));
+for (const name of article.tags ?? []) {
+  const key = normalize(name);
+  if (!key || key === "istaknuto" || linked.has(key)) continue;
+  topics.push({name, href:"/pretraga/?oznaka=" + encodeURIComponent(name)});
+  linked.add(key);
+}
+const related = live.filter(item => item.section === article.section && item.slug !== article.slug).slice(0, 3);
 ---
-<Site title={`${article.seoTitle||article.title} — Squash.place`} description={article.seoDescription||article.summary} image={photoUrl} ogType="article" jsonLd={jsonLd}>
- <article class="story">
-  <nav class="crumbs" aria-label="Putanja"><a href="/">Naslovnica</a> / {category&&<><a href={`/${category.slug}/`}>{category.name}</a> / </>}<span>Članak</span></nav>
-  <header>
-   <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time>{article.author&&<span>{article.author}</span>}</div>
-   <h1>{article.title}</h1><p class="intro">{article.summary}</p>
-  </header>
-  {article.photo&&<ArticlePhoto photo={article.photo} priority />}
-  <div class="story-body">
-   {article.body ? <div set:html={portableHtml(article.body)} /> : article.paragraphs.map(p=><p>{p}</p>)}
-   {article.results?.length>0&&<section aria-labelledby="results"><h2 id="results">Rezultati hrvatskih predstavnika</h2><div class="result-scroll" tabindex="0" role="region" aria-label="Tablica rezultata"><table class="results-table"><thead><tr><th scope="col">Igrač</th><th scope="col">Kategorija</th><th scope="col">Plasman</th></tr></thead><tbody>{article.results.map(r=><tr><td>{r.player}</td><td>{r.division}</td><td>{medal(r.placement)} {r.placement}</td></tr>)}</tbody></table></div></section>}
-   {article.gallery?.length>0&&<section aria-labelledby="gallery"><h2 id="gallery">Fotografije</h2><div class="story-gallery">{article.gallery.map(photo=><ArticlePhoto photo={photo}/>)}</div></section>}
-   {article.photoGalleryUrl&&<p><a class="button" href={article.photoGalleryUrl} target="_blank" rel="noopener noreferrer">Otvori fotogaleriju ↗</a></p>}
-   
-   {article.sources?.length>0&&<section class="sources" aria-labelledby="sources"><h2 id="sources">Izvori</h2><ul>{article.sources.map(s=>safeUrl(s.url,true)&&<li><a href={safeUrl(s.url,true)} target="_blank" rel="noopener noreferrer">{s.name}</a></li>)}</ul></section>}
-   <div class="share-links" aria-label="Podijeli članak"><a href={`https://wa.me/?text=${shareText}`} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}`} target="_blank" rel="noopener noreferrer">Facebook</a><button type="button" id="copy-link" data-url={canonical}>Kopiraj poveznicu</button><span id="copy-status" aria-live="polite"></span></div>
-  </div>
- </article>
- {article.slug==="gdje-igrati-squash"&&<CourtDirectory />}
- {related.length>0&&<section class="news"><div class="section-title"><h2>Povezani članci</h2></div><div class="cards">{related.map(a=><NewsCard article={a}/>)}</div></section>}
+<Site title={article.seoTitle || `${article.title} — Squash.place`} description={article.seoDescription || article.summary} article={article}>
+  <article class="story">
+    <header>
+      <nav aria-label="Putanja">
+        <a href="/vijesti/">Sve vijesti</a><Icon name="right" size={14}/>{article.section==="vijesti"?<span>{article.category}</span>:<a href={`/${article.section}/`}>{article.category}</a>}
+      </nav>
+      <h1>{article.title}</h1>
+      <p class="intro">{article.summary}</p>
+      {article.author && article.author !== "Squash.place" && <p class="byline">{article.author}</p>}
+      <div class="meta"><time datetime={article.date}>{article.dateLabel}</time><span><Icon name="clock" size={16}/>{article.minutes} min čitanja</span></div>
+    </header>
+    <figure>
+      <ArticlePhoto photo={photo} priority />
+      <PhotoCredit photo={photo}/>
+    </figure>
+    <div class="story-body">
+      <ArticleBody article={article} />
+      {article.results?.length > 0 && <table>
+        <caption>Hrvatski rezultati</caption>
+        <thead><tr><th scope="col">Igrač / igračica</th><th scope="col">Kategorija</th><th scope="col">Plasman</th></tr></thead>
+        <tbody>{article.results.map(row=><tr>
+          <th scope="row">{row.player}</th><td>{row.division}</td>
+          <td>{row.placement}</td>
+        </tr>)}</tbody>
+      </table>}
+      {article.galleryPhotos?.map(photo=><figure><ArticlePhoto photo={photo}/><PhotoCredit photo={photo}/></figure>)}
+      {article.gallery && <a class="read-link" href={article.gallery}>Galerija fotografija ↗</a>}
+      {topics.length > 0 && <nav aria-label="Oznake i povezani profili" class="topics">{topics.map(topic => <a href={topic.href}>{topic.name} →</a>)}</nav>}
+      {article.sources.length > 0 && <section class="sources" aria-labelledby="sources">
+        <h2 id="sources">Izvori</h2>
+        <ul>{article.sources.map((source) => <li><a href={source.url}>{source.name}</a></li>)}</ul>
+      </section>}
+    </div>
+  </article>
+  {related.length > 0 && <section class="related" aria-labelledby="related">
+    <div class="section-title">
+      <h2 id="related">{article.section === "hrvatska" ? "Još iz Hrvatske" : article.section === "svijet" ? "Još iz svijeta" : "Pročitaj i ovo"}</h2>
+      <a class="read-link" href={`/${article.section}/`}>Svi članci <Icon name="arrow" size={17}/></a>
+    </div>
+    <div class="more">{related.map(item => <NewsCard article={item}/>)}</div>
+  </section>}
 </Site>
-<script>
-const button=document.querySelector<HTMLButtonElement>("#copy-link");
-button?.addEventListener("click",async()=>{const status=document.querySelector<HTMLElement>("#copy-status");try{await navigator.clipboard.writeText(button.dataset.url||location.href);if(status)status.textContent="Poveznica kopirana.";}catch{if(status)status.textContent=button.dataset.url||location.href;}});
-</script>
+<style>
+  table {width:100%;border-collapse:collapse;font-size:.95rem;text-align:left;margin-block:1.75rem;}
+  caption {font-size:1.3rem;font-weight:760;text-align:left;margin-bottom:.6rem}
+  th,td {padding:.6rem .45rem;border-bottom:1px solid var(--line);}
+  thead th {background:var(--soft);}
+  tbody th {font-weight:550;}
+  @media(max-width:30rem){table{font-size:.84rem;}th,td{padding:.52rem .25rem;}td:nth-child(2){max-width:5.6rem;}}
+  .topics {margin-top:1.75rem;flex-wrap:wrap;}
+  .topics a {background:var(--soft);padding:.55rem .85rem;border-radius:10px;}
+  .story { margin: clamp(20px, 3vw, 36px) auto 3rem; max-width: 900px; }
+  header { max-width: 830px; margin-inline: auto; }
+  nav, .meta, .meta span { display: flex; align-items: center; gap: .55rem; font-size: .88rem; }
+  nav a { display: flex; align-items: center; min-height: 44px; font-weight: 660; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  h1 { margin-top: 1rem; font-size: clamp(2.12rem, 4.65vw, 3.9rem); line-height: 1.065; letter-spacing: -.046em; text-wrap: balance; }
+  .intro { font-size: clamp(1.13rem, 2vw, 1.4rem); line-height: 1.5; letter-spacing: -.016em; margin-block: 1.15rem; color: #414955; }
+  .meta { gap: 1.2rem; font-weight: 530; }
+  .meta, nav a:first-child, nav :global(svg), figcaption { color: var(--muted); }
+  figure { margin-block: 1.8rem; }
+  figure :global(img) { border-radius: var(--radius); width: 100%; aspect-ratio: 1.76; height: auto; object-fit: cover; object-position: center 27%; }
+  figcaption { margin-top: .55rem; font-size: .81rem; line-height: 1.6; }
+  .story-body { margin: 2.1rem auto 0; max-width: 66ch; font-size: clamp(1.0625rem, 2vw, 1.17rem); line-height: 1.75; overflow-wrap: anywhere; }
+  .story-body p + p { margin-top: 1.25em; }
+  .sources { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1.45rem; }
+  .sources h2 { font-size: 1.25rem; }
+  ul { padding-left: 1.2rem; margin-top: .65rem; font-size: .94rem; }
+  li + li { margin-top: .45rem; }
+  .related { border-top: 1px solid var(--line); padding-top: 2rem; margin-bottom: 4.5rem; }
+  .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.65rem; }
+  @media (max-width: 47rem) {
+    .more { grid-template-columns: 1fr; }
+    h1 { margin-top: .5rem; }
+    figure, .intro { margin-block: 1rem; }
+    .story-body { margin-top: 1.3rem; }
+  }
+</style>

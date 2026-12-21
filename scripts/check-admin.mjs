@@ -1,0 +1,110 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { leagueOrigin as database } from "../src/league-config.js";
+
+const origin=new URL(process.argv[2] || "http://localhost:8787").origin;
+const production=origin==="https://liga.squash.place";
+assert.ok(production || /^https:\/\/(?:[a-z0-9]+-)?squash-place\.squashcroatia\.workers\.dev$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin));
+const browser=await chromium.launch({channel:"chrome"});
+const page=await browser.newPage({serviceWorkers:"block", viewport:{width:375,height:812}});
+page.setDefaultTimeout(7500);
+const failures=[],writes=[],reads=[];
+const tables={
+  players:[{id:1,name:"Ana Test"},{id:2,name:"Ivan Test"}],
+  entries:[{month_id:1,player_id:1},{month_id:1,player_id:2}],
+  months:[{id:1,month:"2026-12-01",league:1,season:"2026/2027",published:true,season_approved:false}],
+  matches:[],player_contacts:[]
+};
+let admin=false;
+page.on("pageerror",error=>failures.push(error.message));
+page.on("console",msg=>{if(msg.type()==="error")failures.push(msg.text().slice(0,200))});
+// Only fetch the test page and its static resources. No real API requests, including authentication.
+await page.route("**/*",route=>{
+  const req=route.request(),url=new URL(req.url()),path=url.pathname,method=req.method();
+  if(url.origin===origin && method==="GET")return route.continue();
+  const ok=json=>route.fulfill({json,headers:{"access-control-allow-origin":origin}});
+  if(url.origin===database){
+    if(path==="/auth/v1/token")return ok({access_token:"test.session.only",token_type:"bearer",expires_in:3600,refresh_token:"fixture",user:{id:"test-user"}});
+    if(path==="/auth/v1/logout")return ok({});
+    if(path==="/rest/v1/rpc/is_admin")return ok(admin);
+    const table=path.split("/").pop();
+    if(Object.hasOwn(tables,table)&&method==="GET"){reads.push(table);return ok(tables[table])}
+    if(table==="months"&&admin&&method==="POST"){
+      const month={id:2,...req.postDataJSON()};
+      tables.months.unshift(month);
+      return ok({id:month.id});
+    }
+    if(table==="matches"&&admin){
+      writes.push(method);
+      if(method==="POST")tables.matches=[{id:10,...req.postDataJSON()}];
+      if(method==="PATCH")Object.assign(tables.matches[0],req.postDataJSON());
+      if(method==="DELETE")tables.matches=[];
+      return ok({id:10});
+    }
+  }
+  failures.push(method+" "+path);
+  return route.abort();
+});
+const button=name=>page.getByRole("button",{name,exact:true});
+const login=async()=>{
+  await page.getByLabel("E-pošta").fill("test@example.invalid");
+  await page.getByLabel("Lozinka").fill("simulated-login-only");
+  await button("Prijavi se").click();
+};
+const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Preširok prikaz na mobitelu");
+try {
+  const response=await page.goto(origin+(production?"/admin/":"/lige/zavrtnica/admin/"));
+  assert.equal(response.status(),200);
+  assert.match(response.headers()["cache-control"],/no-store/);
+  assert.match(response.headers()["content-security-policy"],/frame-ancestors 'none'/);
+  await login();
+  await page.getByText("Ovaj račun nema administratorska prava.").waitFor();
+  assert.deepEqual(reads,[]);
+  await button("Odjavi se").click();
+  admin=true;
+  await login();
+  if(!production)await button("Otvori administraciju aktivne lige").click();
+  await page.getByText("Nova mjesečna liga",{exact:true}).waitFor();
+  await fits();
+  await button("Svi igrači").click();
+  await page.getByText("Ana Test",{exact:true}).first().waitFor();
+  await button("Pregledi").click();
+  await button("Unos rezultata").click();
+  await page.locator(".score-picker select").first().selectOption("1");
+  await page.locator(".score-picker select").last().selectOption("2");
+  const score=page.locator(".score-form input[type=number]");
+  const save=button("Spremi rezultat");
+  await score.nth(0).fill("11");await score.nth(1).fill("6");
+  await save.click();
+  await page.getByText("Unesi završen meč na dva dobivena seta.").waitFor();
+  assert.deepEqual(writes,[]);
+  await score.nth(2).fill("11");await score.nth(3).fill("8");
+  await save.click();
+  await button("Uredi rezultat").waitFor();
+  assert.deepEqual(tables.matches[0].sets,[[11,6],[11,8]]);
+  await fits();
+  await button("Uredi rezultat").click();
+  await score.nth(3).fill("9");await save.click();
+  await page.getByText("11:6, 11:9",{exact:true}).waitFor();
+  const [file]=await Promise.all([page.waitForEvent("download"),button("Izvezi rezultate (.xlsx)").click()]);
+  assert.match(file.suggestedFilename(),/\.xlsx$/);
+  assert.equal(await file.failure(),null);
+  await file.delete();
+  page.once("dialog",d=>d.accept());
+  await button("Izbriši meč").click();
+  await button("Izbriši meč").waitFor({state:"detached"});
+  assert.deepEqual(writes,["POST","PATCH","DELETE"]);
+  await button("Lige i sastavi").click();
+  await page.locator("input[name=month]").fill("2027-01");
+  await button("Kreiraj skicu lige").click();
+  await button("Objavi ligu").waitFor();
+  assert.equal(tables.months[0].published,false);
+  assert.equal(tables.months[0].month,"2027-01-01");
+  await button("Odjavi se").click();
+  await button("Prijavi se").waitFor();
+  assert.deepEqual(failures,[]);
+  console.log("OK · prijava, ovlasti, sastavi, igrači, pregledi, provjera setova, unos, izmjena, brisanje, odjava · simulirana baza");
+} catch(e) {
+  console.error(failures,(await page.locator("body").innerText()).slice(0,480));
+  throw e;
+} finally { await browser.close() }

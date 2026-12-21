@@ -1,10 +1,12 @@
 {
   "name": "squash-place",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_flags": ["nodejs_compat"],
   "compatibility_date": "2026-12-14",
   "workers_dev": true,
   "preview_urls": true,
   "assets": {
-    "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash"
   }
 }

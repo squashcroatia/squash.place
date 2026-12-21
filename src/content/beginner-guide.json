@@ -1,0 +1,546 @@
+{
+  "title": "Squash za početnike",
+  "summary": "U squashu dvoje igrača dijeli isti teren. Naizmjence udaraju lopticu prema prednjem zidu, a svaki je nastoji odigrati tako da je suparnik ne uspije vratiti prije drugog odskoka od poda.",
+  "seoTitle": "Squash za početnike – od prvog dolaska u dvoranu do prvog seta",
+  "seoDescription": "Vodič za prvi termin squasha objašnjava izbor opreme i loptice, crte na terenu, servis, sigurno kretanje i bodovanje. Na kraju je jednostavna vježba za dvoje.",
+  "body": [
+    {
+      "_type": "block",
+      "_key": "poc0",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc0s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Loptica se odbije od prednjeg zida, odskoči na parketu i udari u stražnje staklo. Je li poen završen? Još nije. Igrač može pričekati da se loptica odvoji od stakla i tek je tada udariti. Koliko god zidova usput dotaknula, od poda je odskočila samo jednom."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc1",
+      "markDefs": [],
+      "style": "h2",
+      "children": [
+        {
+          "_key": "poc1s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Prvi dolazak u dvoranu"
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc2",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc2s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Pri rezervaciji terena vrijedi provjeriti mogu li se u dvorani unajmiti reketi za squash i dobiti loptica za početnike. Tko još nema s kim igrati, može se raspitati o uvodnom satu s trenerom ili treningu u početničkoj grupi."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc3",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc3s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Za igru su potrebne čiste dvoranske tenisice s potplatom koji ne ostavlja tragove na parketu i udobna sportska odjeća. Kako se igrači često nađu blizu jedan drugome, svima se preporučuju zaštitne naočale za squash."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc4",
+      "markDefs": [],
+      "style": "h2",
+      "children": [
+        {
+          "_key": "poc4s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Zašto je važan izbor loptice?"
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc5",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_type": "span",
+          "_key": "v5m0",
+          "marks": [],
+          "text": "Za prve izmjene dobar je izbor "
+        },
+        {
+          "_type": "span",
+          "_key": "v5m1",
+          "marks": [
+            "strong"
+          ],
+          "text": "loptica s plavom točkom"
+        },
+        {
+          "_type": "span",
+          "_key": "v5m2",
+          "marks": [],
+          "text": ". Visoko odskače i dulje ostaje u zraku pa igrač stigne do nje, namjesti se i pripremi reket. Natjecateljska loptica s dvije žute točke odskače znatno niže, osobito dok je hladna."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc6",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_type": "span",
+          "_key": "v6m1",
+          "marks": [
+            "strong"
+          ],
+          "text": "Loptica s crvenom točkom"
+        },
+        {
+          "_type": "span",
+          "_key": "v6m2",
+          "marks": [],
+          "text": " dobar je sljedeći izbor za rekreativce koji već mogu povezati dulje izmjene."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc7",
+      "markDefs": [],
+      "style": "h2",
+      "children": [
+        {
+          "_key": "poc7s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Što znače crvene crte?"
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc8",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc8s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Na prednjem zidu, nasuprot staklenim vratima, tri su vodoravne crte. Za početak ih je najlakše razlikovati odozdo prema gore."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc9",
+      "markDefs": [],
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        {
+          "_key": "poc9s0",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "Donja crta"
+        },
+        {
+          "_key": "poc9s1",
+          "_type": "span",
+          "marks": [],
+          "text": " označava gornji rub niske ploče koju igrači zovu tin. Pogodak u ploču ili njezin rub donosi poen suparniku."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc10",
+      "markDefs": [],
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        {
+          "_key": "poc10s0",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "Srednja crta"
+        },
+        {
+          "_key": "poc10s1",
+          "_type": "span",
+          "marks": [],
+          "text": " važna je samo pri servisu. Servis mora pogoditi prednji zid iznad nje."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc11",
+      "markDefs": [],
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        {
+          "_key": "poc11s0",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "Gornja crta"
+        },
+        {
+          "_key": "poc11s1",
+          "_type": "span",
+          "marks": [],
+          "text": " označava granicu igrališta i nastavlja se duž bočnih zidova. Loptica koja pogodi tu crtu ili zid iznad nje završila je u autu."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc12",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc12s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Na parketu se uz svaki bočni zid nalazi po jedan mali kvadrat iz kojeg se servira. Dvije duge crte u obliku slova T dijele stražnji dio terena na lijevu i desnu četvrtinu. Pri servisu igrač cilja četvrtinu dijagonalno nasuprot sebi."
+        }
+      ]
+    },
+    {
+      "_key": "poc13",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "poc13s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Kako izgleda prvi servis?"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_type": "block",
+      "_key": "servisSkica",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "servis0s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Plavom bojom označen je kvadrat iz kojeg igrač servira. Loptica mora prvo pogoditi prednji zid iznad servisne i ispod gornje granične crte, a zatim pasti u dijagonalno suprotnu stražnju četvrtinu terena, označenu narančastom bojom. Suparnik je može vratiti i prije nego što odskoči od poda."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "servis1",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "servis1s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Prije početka meča igrači obično zavrte reket kako bi odredili tko prvi servira. Igrač koji dobije servis bira stranu. U trenutku udarca barem jednim stopalom mora dodirivati pod unutar servisnog kvadrata. Tim stopalom ne smije dodirivati crtu."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "servis2",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "servis2s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Igrač izbaci lopticu iz ruke i udari je iz zraka. Tek nakon što pogodi prednji zid, loptica smije dodirnuti i bočni zid. Ako je suparnik vrati iz zraka, odigrao je "
+        },
+        {
+          "_key": "servis2s1",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "volej"
+        },
+        {
+          "_key": "servis2s2",
+          "_type": "span",
+          "marks": [],
+          "text": "."
+        }
+      ]
+    },
+    {
+      "_key": "poc16",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "poc16s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Pogodi li loptica pri servisu srednju crtu na zidu ili pri prvom odskoku padne na crtu koja omeđuje četvrtinu, suparnik odmah dobiva poen i preuzima servis."
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_type": "block",
+      "_key": "poc17",
+      "markDefs": [],
+      "style": "h2",
+      "children": [
+        {
+          "_key": "poc17s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Smije li loptica najprije pogoditi bočni zid?"
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc18",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc18s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Smije, ali tek nakon servisa. Tijekom izmjene loptica može do prednjeg zida stići izravno, preko bočnog zida ili preko stražnjeg stakla. Nakon svakog udarca mora pogoditi prednji zid iznad donje ploče i ispod gornje crte prije nego što dotakne pod. Ako loptica prvo padne na pod pa tek onda pogodi prednji zid, poen dobiva suparnik."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc19",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc19s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Nakon servisa crte na parketu više ne ograničavaju igru. Loptica može pasti i sasvim blizu prednjeg zida. Igrač koji je ostao u stražnjem kutu tada mora pretrčati gotovo cijeli teren. Zato se igrači nakon udarca nastoje vratiti blizu sjecišta crta na parketu, na mjesto koje zovu T."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc20",
+      "markDefs": [],
+      "style": "h2",
+      "children": [
+        {
+          "_key": "poc20s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Kada je sigurnije prekinuti igru?"
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc21",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc21s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Nakon udarca igrač se sklanja kako bi suparnik vidio lopticu, mogao doći do nje i imao dovoljno mjesta za zamah. Ako suparnik ostane preblizu ili se nađe na putu loptice prema prednjem zidu, sigurnije je prekinuti igru prije zamaha."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc22",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_type": "span",
+          "_key": "v22m0",
+          "marks": [],
+          "text": "Rekreativci se prije igre mogu dogovoriti da u takvim situacijama ponove poen. U natjecateljskom meču igrač traži "
+        },
+        {
+          "_type": "span",
+          "_key": "v22m1",
+          "marks": [
+            "strong"
+          ],
+          "text": "let"
+        },
+        {
+          "_type": "span",
+          "_key": "v22m2",
+          "marks": [],
+          "text": ". Kad ga sudac odobri, rezultat ostaje isti i servis se ponavlja iz istog kvadrata. Ako je suparnik spriječio pravilan zamah, sudac može dosuditi poen ometanom igraču. Ta se odluka zove "
+        },
+        {
+          "_type": "span",
+          "_key": "v22m3",
+          "marks": [
+            "strong"
+          ],
+          "text": "stroke"
+        },
+        {
+          "_type": "span",
+          "_key": "v22m4",
+          "marks": [],
+          "text": "."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc23",
+      "markDefs": [],
+      "style": "h2",
+      "children": [
+        {
+          "_key": "poc23s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Kako se broje poeni?"
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc24",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc24s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Svaka dobivena izmjena donosi jedan poen i pravo na sljedeći servis. Tko osvoji poen na svoj servis, mijenja stranu. Ako je servirao zdesna, sada servira slijeva. Stranu može birati na početku svakog seta i svaki put kad preuzme servis od suparnika."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc25",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_type": "span",
+          "_key": "v25m0",
+          "marks": [],
+          "text": "Set osvaja igrač koji prvi dođe do "
+        },
+        {
+          "_type": "span",
+          "_key": "v25m1",
+          "marks": [
+            "strong"
+          ],
+          "text": "11 poena"
+        },
+        {
+          "_type": "span",
+          "_key": "v25m2",
+          "marks": [],
+          "text": " uz najmanje dva poena prednosti. Pri rezultatu 10:10 igra se nastavlja dok jedan igrač ne povede s dva poena razlike, primjerice 12:10 ili 13:11. Meč se najčešće igra na tri dobivena seta."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc26",
+      "markDefs": [],
+      "style": "h2",
+      "children": [
+        {
+          "_key": "poc26s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Prva vježba za dvoje"
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc27",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc27s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Nakon nekoliko minuta zagrijavanja igrači mogu pokušati zajedno povezati pet udaraca. Jedan igrač lagano pošalje lopticu visoko na prednji zid i oslobodi prostor. Drugi je pusti da jednom odskoči pa je vrati približno na isto mjesto."
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "poc28",
+      "markDefs": [],
+      "style": "normal",
+      "children": [
+        {
+          "_key": "poc28s0",
+          "_type": "span",
+          "marks": [],
+          "text": "Ako loptica dvaput odskoči prije nego što drugi igrač stigne do nje, obično pomaže malo viši udarac u prednji zid. Tako oboje imaju više vremena za pripremu. Nakon nekoliko uspješnih izmjena mogu odigrati i prvi set."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "name": "Cjelovita pravila squasha (engleski)",
+      "url": "https://worldsquashofficiating.com/rules-of-squash/"
+    },
+    {
+      "name": "England Squash – oprema za igru (engleski)",
+      "url": "https://www.englandsquash.com/get-involved/play/equipment"
+    }
+  ]
+}

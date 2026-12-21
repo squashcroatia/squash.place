@@ -1,0 +1,684 @@
+[
+  {
+    "group": "svijet",
+    "name": "Svjetsko ekipno prvenstvo 2026",
+    "city": "Cheongju, Južna Koreja",
+    "from": "2026-12-14",
+    "to": "2026-12-19",
+    "type": "World Squash",
+    "href": "https://www.2026wstc.com/page/schedule/overview.php?lang=EN"
+  },
+  {
+    "group": "juniori",
+    "name": "Scottish Junior Open 2026",
+    "city": "Edinburgh, Škotska",
+    "from": "2026-12-28",
+    "to": "2026-12-30",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/scottish-junior-open-2026/"
+  },
+  {
+    "group": "juniori",
+    "name": "British Junior Open 2027",
+    "city": "Birmingham, Engleska",
+    "from": "2027-01-02",
+    "to": "2027-01-06",
+    "type": "England Squash",
+    "href": "https://britishjunioropen.com/save-the-dates-british-junior-open-2027/"
+  },
+  {
+    "group": "svijet",
+    "name": "Rich Pakistan Open 2027",
+    "city": "Karachi, Pakistan",
+    "from": "2027-01-10",
+    "to": "2027-01-15",
+    "type": "PSA Gold",
+    "href": "https://www.psasquashtour.com/tournament/karachi-open-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "Czech Junior Open 2027",
+    "city": "Prag, Češka",
+    "from": "2027-01-14",
+    "to": "2027-01-17",
+    "type": "ESF Gold",
+    "href": "https://europeansquash.com/event/czech-junior-open-2027/"
+  },
+  {
+    "group": "masters",
+    "name": "Portuguese Masters 2027",
+    "city": "Porto, Portugal",
+    "from": "2027-01-15",
+    "to": "2027-01-17",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/portuguese-masters-2027-gp/"
+  },
+  {
+    "group": "svijet",
+    "name": "Tournament of Champions 2027",
+    "city": "New York, SAD",
+    "from": "2027-01-21",
+    "to": "2027-01-28",
+    "type": "PSA Platinum",
+    "href": "https://www.psasquashtour.com/tournament/sprott-tournament-of-champions-2027-presented-by-crowd-street/"
+  },
+  {
+    "group": "juniori",
+    "name": "Slovenian Junior Open 2027",
+    "city": "Ljubljana, Slovenija",
+    "from": "2027-01-29",
+    "to": "2027-01-31",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/slovenian-junior-open-2027/"
+  },
+  {
+    "group": "masters",
+    "name": "Swedish Masters 2027",
+    "city": "Malmö, Švedska",
+    "from": "2027-02-05",
+    "to": "2027-02-07",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/swedish-masters-2027-mo/"
+  },
+  {
+    "group": "svijet",
+    "name": "Texas Open 2027",
+    "city": "Houston, SAD",
+    "from": "2027-02-10",
+    "to": "2027-02-14",
+    "type": "PSA Gold",
+    "href": "https://www.psasquashtour.com/tournament/champion-fiberglass-texas-open-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "Swiss Junior Open 2027",
+    "city": "Langnau am Albis, Švicarska",
+    "from": "2027-02-11",
+    "to": "2027-02-14",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/swiss-junior-open-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "German Junior Open 2027",
+    "city": "Hamburg, Njemačka",
+    "from": "2027-02-18",
+    "to": "2027-02-21",
+    "type": "ESF Gold",
+    "href": "https://europeansquash.com/event/german-junior-open-2027/"
+  },
+  {
+    "group": "svijet",
+    "name": "Australian Open 2027",
+    "city": "Brisbane, Australija",
+    "from": "2027-02-23",
+    "to": "2027-02-28",
+    "type": "PSA Gold",
+    "href": "https://www.psasquashtour.com/tournament/australian-open-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "Austrian Junior Open 2027",
+    "city": "Beč, Austrija",
+    "from": "2027-02-26",
+    "to": "2027-02-28",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/austrian-junior-open-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "Norwegian Junior Open 2027",
+    "city": "Lysaker, Norveška",
+    "from": "2027-03-05",
+    "to": "2027-03-07",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/norwegian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Romanian Masters 2027",
+    "city": "Bukurešt, Rumunjska",
+    "from": "2027-03-05",
+    "to": "2027-03-07",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/romanian-masters-2027-mo/"
+  },
+  {
+    "group": "svijet",
+    "name": "Windy City Open 2027",
+    "city": "Chicago, SAD",
+    "from": "2027-03-11",
+    "to": "2027-03-17",
+    "type": "PSA Platinum",
+    "href": "https://www.psasquashtour.com/tournament/windy-city-open-2027-presented-by-the-walter-family/"
+  },
+  {
+    "group": "masters",
+    "name": "Polish Masters 2027",
+    "city": "Gdanjsk, Poljska",
+    "from": "2027-03-19",
+    "to": "2027-03-21",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/polish-masters-2027-mo/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Pojedinačno prvenstvo Europe U19",
+    "city": "Germering, Njemačka",
+    "from": "2027-03-20",
+    "to": "2027-03-23",
+    "type": "ESF Platinum",
+    "href": "https://europeansquash.com/event/esf-european-individual-u19-squash-championships-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "Ukrainian Junior Open 2027",
+    "city": "Kijev, Ukrajina",
+    "from": "2027-03-20",
+    "to": "2027-03-21",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/ukrainian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Ekipno prvenstvo Europe U19",
+    "city": "Germering, Njemačka",
+    "from": "2027-03-25",
+    "to": "2027-03-28",
+    "type": "ESF · Europsko prvenstvo",
+    "href": "https://europeansquash.com/event/esf-european-mixed-team-u19-squash-championships-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "Malta Junior Open 2027",
+    "city": "Marsa, Malta",
+    "from": "2027-03-26",
+    "to": "2027-03-28",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/malta-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "svijet",
+    "name": "Svjetsko pojedinačno prvenstvo 2027",
+    "city": "London, Engleska",
+    "from": "2027-03-27",
+    "to": "2027-04-04",
+    "type": "PSA World Championships",
+    "href": "https://www.psasquashtour.com/tournament/psa-world-championships-2026-2027/"
+  },
+  {
+    "group": "svijet",
+    "name": "Grasshopper Cup 2027",
+    "city": "Zürich, Švicarska",
+    "from": "2027-04-06",
+    "to": "2027-04-11",
+    "type": "PSA Gold",
+    "href": "https://www.psasquashtour.com/tournament/grasshopper-cup-2027/"
+  },
+  {
+    "group": "masters",
+    "name": "Slovenian Masters 2027",
+    "city": "Ljubljana, Slovenija",
+    "from": "2027-04-09",
+    "to": "2027-04-11",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/slovenian-masters-2027-gp/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Bulgarian Junior Open 2027",
+    "city": "Sofija, Bugarska",
+    "from": "2027-04-16",
+    "to": "2027-04-18",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/bulgarian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Latvian Masters 2027",
+    "city": "Riga, Latvija",
+    "from": "2027-04-16",
+    "to": "2027-04-18",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/latvian-masters-2027-mo/",
+    "tentative": true
+  },
+  {
+    "group": "svijet",
+    "name": "El Gouna International Squash Open 2027",
+    "city": "El Gouna, Egipat",
+    "from": "2027-04-17",
+    "to": "2027-04-23",
+    "type": "PSA Platinum",
+    "href": "https://www.psasquashtour.com/tournament/el-gouna-international-squash-open-2027/"
+  },
+  {
+    "group": "svijet",
+    "name": "Ekipno prvenstvo Europe – Divizija 3",
+    "city": "Gibraltar",
+    "from": "2027-04-21",
+    "to": "2027-04-24",
+    "type": "ESF · Europsko prvenstvo",
+    "href": "https://europeansquash.com/event/esf-european-team-division-3-squash-championships-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "Latvian Junior Open 2027",
+    "city": "Riga, Latvija",
+    "from": "2027-04-23",
+    "to": "2027-04-25",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/latvian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "svijet",
+    "name": "Ekipno prvenstvo Europe – Divizije 1 i 2",
+    "city": "Varšava, Poljska",
+    "from": "2027-04-28",
+    "to": "2027-05-01",
+    "type": "ESF · Europsko prvenstvo",
+    "href": "https://europeansquash.com/event/esf-european-team-division-1-2-squash-championships-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "Luxembourg Junior Open 2027",
+    "city": "Luksemburg",
+    "from": "2027-04-30",
+    "to": "2027-05-02",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/luxembourg-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Ekipno prvenstvo Europe U15 i U17",
+    "city": "Varšava, Poljska",
+    "from": "2027-05-06",
+    "to": "2027-05-09",
+    "type": "ESF · Europsko prvenstvo",
+    "href": "https://europeansquash.com/event/esf-european-mixed-team-u15-u17-squash-championships-2027/"
+  },
+  {
+    "group": "masters",
+    "name": "Italian Masters 2027",
+    "city": "Riccione, Italija",
+    "from": "2027-05-07",
+    "to": "2027-05-09",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/italian-masters-2027-mo/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Israel Junior Open 2027",
+    "city": "Tel Aviv, Izrael",
+    "from": "2027-05-14",
+    "to": "2027-05-16",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/israel-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "svijet",
+    "name": "British Open 2027",
+    "city": "Birmingham, Engleska",
+    "from": "2027-05-26",
+    "to": "2027-06-06",
+    "type": "PSA Diamond",
+    "href": "https://www.psasquashtour.com/tournament/british-open-2027/"
+  },
+  {
+    "group": "masters",
+    "name": "Luxembourg Masters 2027",
+    "city": "Luksemburg",
+    "from": "2027-05-28",
+    "to": "2027-05-30",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/luxembourg-masters-2027-gp/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Italian Junior Open 2027",
+    "city": "Riccione, Italija",
+    "from": "2027-06-10",
+    "to": "2027-06-13",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/italian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Danish Masters 2027",
+    "city": "Kopenhagen, Danska",
+    "from": "2027-06-11",
+    "to": "2027-06-13",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/danish-masters-2027-gp/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Portuguese Junior Open 2027",
+    "city": "Porto, Portugal",
+    "from": "2027-06-18",
+    "to": "2027-06-20",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/portuguese-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "svijet",
+    "name": "Europske igre i pojedinačno prvenstvo Europe",
+    "city": "Istanbul, Turska",
+    "from": "2027-06-22",
+    "to": "2027-06-26",
+    "type": "ESF · Europsko prvenstvo",
+    "href": "https://europeansquash.com/event/european-games-esf-individual-closed-squash-championships-2027/"
+  },
+  {
+    "group": "masters",
+    "name": "French Masters 2027",
+    "city": "Marseille, Francuska",
+    "from": "2027-06-25",
+    "to": "2027-06-27",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/french-masters-2027-gp/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Dutch Junior Open 2027",
+    "city": "Amsterdam, Nizozemska",
+    "from": "2027-07-01",
+    "to": "2027-07-04",
+    "type": "ESF Gold",
+    "href": "https://europeansquash.com/event/dutch-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "European Junior Open 2027",
+    "city": "Hamburg, Njemačka",
+    "from": "2027-07-08",
+    "to": "2027-07-11",
+    "type": "ESF Platinum",
+    "href": "https://europeansquash.com/event/european-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "European Masters Team Squash Cup Open",
+    "city": "Germering, Njemačka",
+    "from": "2027-07-08",
+    "to": "2027-07-11",
+    "type": "ESF Masters",
+    "href": "https://europeansquash.com/event/esf-masters-team-cup-open/"
+  },
+  {
+    "group": "juniori",
+    "name": "Egyptian Junior Open 2027",
+    "city": "Kairo, Egipat",
+    "from": "2027-08-04",
+    "to": "2027-08-08",
+    "type": "ESF Gold",
+    "href": "https://europeansquash.com/event/egyptian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Finnish Junior Open 2027",
+    "city": "Helsinki, Finska",
+    "from": "2027-08-06",
+    "to": "2027-08-08",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/finnish-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Turkiye Junior Open 2027",
+    "city": "Istanbul, Turska",
+    "from": "2027-08-13",
+    "to": "2027-08-15",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/turkiye-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Pojedinačno prvenstvo Europe za Masters",
+    "city": "Amsterdam, Nizozemska",
+    "from": "2027-08-25",
+    "to": "2027-08-28",
+    "type": "ESF · Europsko prvenstvo",
+    "href": "https://europeansquash.com/event/esf-european-masters-individual-squash-championships-2027/"
+  },
+  {
+    "group": "juniori",
+    "name": "Spanish Junior Open 2027",
+    "city": "Santa Cristina d'Aro, Španjolska",
+    "from": "2027-08-26",
+    "to": "2027-08-29",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/spanish-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Welsh Junior Open 2027",
+    "city": "Cardiff, Wales",
+    "from": "2027-09-03",
+    "to": "2027-09-05",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/welsh-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Gibraltar Masters 2027",
+    "city": "Gibraltar",
+    "from": "2027-09-17",
+    "to": "2027-09-19",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/gibraltar-masters-2027-mo/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Slovak Junior Open 2027",
+    "city": "Bratislava, Slovačka",
+    "from": "2027-09-17",
+    "to": "2027-09-19",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/slovak-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Danish Junior Open 2027",
+    "city": "Kopenhagen (Herlev), Danska",
+    "from": "2027-09-23",
+    "to": "2027-09-26",
+    "type": "ESF Gold",
+    "href": "https://europeansquash.com/event/danish-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Belgian Masters 2027",
+    "city": "Liège, Belgija",
+    "from": "2027-09-24",
+    "to": "2027-09-26",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/belgian-masters-2027-mo/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "German Masters 2027",
+    "city": "Hamburg, Njemačka",
+    "from": "2027-10-01",
+    "to": "2027-10-03",
+    "type": "ESF Gold",
+    "href": "https://europeansquash.com/event/german-masters-2027-ss/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Nordic Junior Open 2027",
+    "city": "Malmö, Švedska",
+    "from": "2027-10-01",
+    "to": "2027-10-03",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/nordic-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Hungarian Junior Open 2027",
+    "city": "Budimpešta, Mađarska",
+    "from": "2027-10-08",
+    "to": "2027-10-10",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/hungarian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Irish Masters 2027",
+    "city": "Dublin, Irska",
+    "from": "2027-10-14",
+    "to": "2027-10-17",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/irish-masters-2027-gp/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Romanian Junior Open 2027",
+    "city": "Bukurešt, Rumunjska",
+    "from": "2027-10-15",
+    "to": "2027-10-17",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/romanian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "French Junior Open 2027",
+    "city": "Lille, Francuska",
+    "from": "2027-10-21",
+    "to": "2027-10-24",
+    "type": "ESF Gold",
+    "href": "https://europeansquash.com/event/french-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Lithuanian Junior Open 2027",
+    "city": "Kaunas, Litva",
+    "from": "2027-10-22",
+    "to": "2027-10-24",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/lithuanian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Belgian Junior Open 2027",
+    "city": "Herentals, Belgija",
+    "from": "2027-10-29",
+    "to": "2027-10-31",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/belgian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Polish Junior Open 2027",
+    "city": "Krakov, Poljska",
+    "from": "2027-11-04",
+    "to": "2027-11-07",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/polish-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Malta Masters 2027",
+    "city": "Marsa, Malta",
+    "from": "2027-11-05",
+    "to": "2027-11-07",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/malta-masters-2027-gp/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Irish Junior Open 2027",
+    "city": "Irska (grad će biti objavljen)",
+    "from": "2027-11-12",
+    "to": "2027-11-14",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/irish-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Austrian Masters 2027",
+    "city": "Beč, Austrija",
+    "from": "2027-11-19",
+    "to": "2027-11-21",
+    "type": "ESF Gold",
+    "href": "https://europeansquash.com/event/austrian-masters-2027-ss/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Estonian Junior Open 2027",
+    "city": "Tallinn, Estonija",
+    "from": "2027-12-03",
+    "to": "2027-12-05",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/estonian-junior-open-2027/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Estonian Masters 2027",
+    "city": "Tallinn, Estonija",
+    "from": "2027-12-03",
+    "to": "2027-12-05",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/estonian-masters-2027-mo/",
+    "tentative": true
+  },
+  {
+    "group": "masters",
+    "name": "Slovak Masters 2027",
+    "city": "Bratislava, Slovačka",
+    "from": "2027-12-10",
+    "to": "2027-12-12",
+    "type": "ESF Bronze",
+    "href": "https://europeansquash.com/event/slovak-masters-2027-mo/",
+    "tentative": true
+  },
+  {
+    "group": "juniori",
+    "name": "Scottish Junior Open 2027",
+    "city": "Edinburgh, Škotska",
+    "from": "2027-12-28",
+    "to": "2027-12-30",
+    "type": "ESF Silver",
+    "href": "https://europeansquash.com/event/scottish-junior-open-2027/",
+    "tentative": true
+  }
+]

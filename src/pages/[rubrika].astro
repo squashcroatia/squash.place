@@ -1,0 +1,73 @@
+---
+import Site from "../layouts/Site.astro";
+import NewsCard from "../components/NewsCard.astro";
+import { articles as archive, categories } from "../articles.js";
+import "../styles/services.css";
+
+export function getStaticPaths() {
+  return ["vijesti", ...categories.map(({slug}) => slug), "juniori"].map(rubrika => ({params: {rubrika}}));
+}
+const pages = [{ name: "Sve vijesti", slug: "vijesti" }, ...categories, {name:"Juniori",slug:"juniori"}];
+const { rubrika } = Astro.params;
+const current = pages.find(({slug}) => slug === rubrika);
+if (!current) { Astro.response.status=404; return Astro.rewrite("/404/"); }
+const articles = Astro.locals.portal?.articles ?? archive;
+const items = articles.filter(article => {
+  if (rubrika === "vijesti") return true;
+  if (rubrika === "hrvatska" && article.section === "juniori") return true;
+  return article.section === rubrika;
+});
+const title = current.name;
+const description = {
+  juniori:"Rezultati hrvatskih juniora na domaćim i međunarodnim turnirima.",
+  hrvatska: "Domaći turniri, ligaški rezultati i nastupi hrvatskih igrača i igračica na međunarodnim natjecanjima.",
+  svijet: "Vijesti sa svjetskih squash terena, rezultati PSA turnira i međunarodna prvenstva.",
+  vijesti: "Pregled svih vijesti iz hrvatskog i svjetskog squasha, od najnovijih rezultata do arhive turnira.",
+}[rubrika];
+---
+<Site title={`${title} — Squash.place`} description={description}>
+  <div class="archive service-page">
+    <header class="service-head">
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </header>
+    <div class="results" id="popis" tabindex="-1">
+      {items.map(article => <NewsCard article={article} archive/>)}
+    </div>
+    <nav id="pagination" aria-label="Stranice arhive" hidden></nav>
+  </div>
+</Site>
+<script>
+  const items = Array.from(document.querySelectorAll<HTMLElement>("#popis > article"));
+  const nav = document.getElementById("pagination")!;
+  const total = Math.ceil(items.length / 9);
+  function displayPage() {
+    const number = Number(new URLSearchParams(location.search).get("stranica"));
+    const page = number >= 1 && number <= total && Number.isInteger(number) ? number : 1;
+    items.forEach((card,i) => card.hidden = Math.floor(i/9)+1 !== page);
+    nav.replaceChildren();
+    for (let i=1; i<=total; i++) {
+      const link = document.createElement("a");
+      link.href = i === 1 ? location.pathname : "?stranica="+i;
+      link.textContent=String(i);
+      link.setAttribute("aria-label","Stranica "+i);
+      if (page === i) link.setAttribute("aria-current","page");
+      nav.append(link);
+    }
+    nav.hidden = total < 2;
+  }
+  displayPage();
+</script>
+<style>
+  .archive { max-width: none; }
+  .service-head { margin-bottom: clamp(1.5rem, 3vw, 2.4rem); }
+  #pagination {display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;margin-top:2rem}
+  #pagination :global(a) {display:grid;place-items:center;min-width:44px;min-height:44px;background:var(--soft);border-radius:50%;text-decoration:none;font-weight:690}
+  #pagination :global([aria-current]) {background:var(--ink);color:white}
+  .results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2.85rem clamp(1.35rem, 2vw, 2rem); }
+  @media (max-width: 62rem) { .results { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 37rem) {
+    .results { grid-template-columns: 1fr; gap: 2rem; }
+    #pagination { gap: .35rem; }
+  }
+</style>

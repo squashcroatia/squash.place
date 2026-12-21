@@ -1,14 +1,59 @@
 ---
 import ArticlePhoto from "./ArticlePhoto.astro";
-import {plainText} from "../lib/content.js";
-const { article } = Astro.props;
-const href = `/vijesti/${article.slug}/`;
+import Icon from "./Icon.astro";
+const { article, compact = false, archive = false } = Astro.props;
+const Heading = archive ? "h2" : "h3";
 ---
-<article class:list={["card","news-card",{"text-card":!article.photo}]} data-category={article.category} data-search={[article.title,article.summary,article.date,...(article.tags||[]),plainText(article.body)||article.paragraphs?.join(" "),...(article.results||[]).flatMap(r=>[r.player,r.division,r.placement])].join(" ")}>
-  {article.photo && <ArticlePhoto photo={article.photo} card />}
-  <div class="card-copy">
-    <div class="meta"><span>{article.category}</span><time datetime={article.date}>{article.dateLabel}</time></div>
-    <h3><a href={href}>{article.title}</a></h3>
-    <p>{article.summary}</p>
-  </div>
+<article class:list={["item", { compact }]}>
+  <a href={`/vijesti/${article.slug}/`}>
+    <div class="picture">
+      <ArticlePhoto photo={article.photo} variant={compact ? "compact" : "card"}/>
+    </div>
+    <div class="copy">
+      <div class="meta">
+        {(compact || archive) && <span class="category">{article.category}</span>}
+        <time datetime={article.date}>{article.dateLabel}</time>
+        {!compact && <span class="duration"><Icon name="clock" size={14} />{article.minutes} min čitanja</span>}
+      </div>
+      <Heading>{article.title}</Heading>
+      {!compact && <p>{article.summary}</p>}
+    </div>
+  </a>
 </article>
+
+<style>
+  .item { min-width: 0; }
+  a { display: block; text-decoration: none; border-radius: 12px; }
+  .picture { aspect-ratio: 1.75; overflow: hidden; border-radius: 13px; background: var(--soft); }
+  .picture :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .32s ease; }
+  .copy { padding-block-start: 1.05rem; }
+  .meta, .duration { display: flex; align-items: center; flex-wrap: wrap; column-gap: .85rem; row-gap: .2rem; }
+  .meta { color: var(--muted); font-size: .79rem; font-weight: 500; }
+  .duration { gap: .3rem; }
+  .category { font-size: .7rem; font-weight: 810; color: var(--ink); letter-spacing: .045em; text-transform: uppercase; }
+  .category::after { display: inline-block; content: ""; width: 4px; height: 4px; margin: 0 0 .19em .7rem; background: #98cf1d; border-radius: 50%; }
+  :is(h2,h3) { margin-top: .52rem; font-size: clamp(1.25rem, 1.7vw, 1.51rem); line-height: 1.21; letter-spacing: -.032em; }
+  p { color: var(--muted); font-size: .96rem; line-height: 1.58; margin-top: .6rem; }
+  .compact { display: grid; align-items: center; }
+  .compact a { display: grid; grid-template-columns: clamp(90px, 8.15vw, 116px) 1fr; gap: clamp(.85rem, 1.16vw, 1.15rem); align-items: center; }
+  .compact .picture { aspect-ratio: 1.3; border-radius: 10px; }
+  .compact .copy { padding-block-start: 0; }
+  .compact h3 { font-size: clamp(1rem, 1.29vw, 1.15rem); margin-top: .42rem; line-height: 1.25; letter-spacing: -.027em; font-weight: 740; }
+  .compact .meta { font-size: .75rem; column-gap: .6rem; }
+  @media (hover: hover) {
+    a:hover .picture :global(img) { transform: scale(1.045); }
+    a:hover :is(h2,h3) { text-decoration: underline; text-decoration-thickness: .075em; text-underline-offset: .15em; }
+  }
+  @media (max-width: 56rem) {
+    .compact a { grid-template-columns: clamp(84px, 25vw, 126px) 1fr; }
+    .compact h3 { font-size: 1.07rem; }
+  }
+  @media (max-width: 30rem) {
+    .compact h3 { font-size: 1rem; }
+    .compact .meta { font-size: .715rem; column-gap: .43rem; }
+    .category { font-size: .66rem; }
+    .category::after { margin-left: .43rem; }
+    .compact .picture { aspect-ratio: 1.12; }
+    .copy { padding-block-start: .82rem; }
+  }
+</style>

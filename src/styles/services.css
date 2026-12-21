@@ -1,0 +1,24 @@
+.service-page {
+  max-width: 1040px;
+  margin: clamp(1.75rem, 4vw, 3.5rem) auto clamp(3rem, 6vw, 5rem);
+}
+.service-head h1 {
+  margin: 0;
+  font-size: clamp(2.15rem, 4.5vw, 3.375rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.07;
+  text-wrap: balance;
+}
+.service-head p {
+  margin: .8rem 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.1rem);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.service-note {
+  margin: .85rem 0 0;
+  font-size: .865rem;
+  line-height: 1.55;
+  color: var(--muted);
+}

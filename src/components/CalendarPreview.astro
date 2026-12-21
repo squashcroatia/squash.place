@@ -1,0 +1,40 @@
+---
+import { upcoming } from "../calendar.js";
+import { tournamentPeriod } from "../tournament-dates.js";
+import Icon from "./Icon.astro";
+---
+<section class="schedule" aria-labelledby="turniri">
+  <div class="section-title"><h2 id="turniri">Turniri u Hrvatskoj</h2><Icon name="calendar" size={23}/></div>
+  {upcoming.slice(0, 3).map(event => {
+    const {full, days, month} = tournamentPeriod(event.from, event.to);
+    return (
+      <a class="event" href={event.profile ?? "/kalendar/#turniri"}>
+        <span class="date">
+          {days ? <><strong>{days}</strong>{month}</> : full}
+        </span>
+        <div><h3>{event.name}</h3><span>{event.city}</span></div>
+      </a>
+    );
+  })}
+  {upcoming.length === 0 && <p>Trenutačno nema najavljenih turnira.</p>}
+  <a class="read-link" href="/kalendar/">Cijeli kalendar <Icon name="arrow" size={17}/></a>
+</section>
+<style>
+  .schedule { border-radius: var(--radius); padding: clamp(17px, 1.8vw, 26px); background: var(--soft); }
+  .section-title { margin-bottom: .5rem; }
+  .section-title h2 { font-size: 1.42rem; }
+  .section-title h2::before { display: none; }
+  .event { display: flex; align-items: center; gap: .85rem; text-decoration: none; border-bottom: 1px solid var(--line); padding-block: 1.1rem; }
+  .event:hover h3 { text-decoration: underline; }
+  .date { display: grid; flex: 0 0 6.4rem; border-radius: 9px; text-align: center; padding: .5rem .3rem; background: white; font-size: .73rem; font-weight: 620; line-height: 1.4; }
+  .date strong { font-size: 1.2rem; font-weight: 780; }
+  h3 { font-size: 1rem; margin-bottom: .25rem; letter-spacing: -.02em; }
+  div span, p { color: var(--muted); font-size: .84rem; }
+  p { padding-block-start: .9rem; }
+  .read-link { margin: .6rem 0 -.5rem; }
+  @media (max-width: 24rem) {
+    .event { display: grid; gap: .65rem; }
+    .date { display: block; justify-self: start; font-size: .83rem; padding: .4rem .55rem; }
+    .date strong { font: inherit; margin-right: .25rem; }
+  }
+</style>

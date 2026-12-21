@@ -1,0 +1,27 @@
+---
+import { profile,score,day } from "../league.js";
+const {games,compact=false}=Astro.props;
+---
+<ul class="games">
+{games.map(g=><li>
+  <div class="detail">{day(g.played_on||g.starts_at||g.result_entered_at)} · {g.league}. liga
+    {!g.sets.length && <span> · {new Date(g.starts_at).toLocaleTimeString("hr-HR",{timeZone:"Europe/Zagreb",hour:"2-digit",minute:"2-digit"})}{g.court?" · Teren "+g.court:""}</span>}
+  </div>
+  <div class="game">
+    <a href={profile(g.a)}>{g.left}</a>
+    <strong>{g.sets.length?score(g).join(":"):"–"}</strong>
+    <a href={profile(g.b)}>{g.right}</a>
+  </div>
+  {!compact&&g.sets.length>0&&<div class="detail">{g.sets.map(set=>set.join(":")).join("  ·  ")}</div>}
+</li>)}
+</ul>
+<style>
+.games{list-style:none;padding:0}
+li{padding:.85rem 0;text-align:center;border-bottom:1px solid var(--line)}
+.game{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.8rem;margin:.28rem 0}
+a{text-align:right;font-size:.95rem;font-weight:650;text-decoration:none;overflow-wrap:anywhere}
+a:last-child{text-align:left}
+a:hover{text-decoration:underline}
+strong{font-variant-numeric:tabular-nums;padding:.32rem .62rem;background:var(--ink);color:var(--volt);border-radius:7px}
+.detail{color:var(--muted);font-size:.8rem}
+</style>

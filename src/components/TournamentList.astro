@@ -1,0 +1,40 @@
+---
+import { tournamentPeriod } from "../tournament-dates.js";
+const { events } = Astro.props;
+---
+<ol>
+  {events.map(event => {
+    const {full, days, month} = tournamentPeriod(event.from, event.to);
+    const href = event.href ?? event.profile;
+    return (
+      <li data-from={event.from} data-to={event.to}>
+        <div class="date">{days ? <><strong>{days}</strong> {month}</> : full}</div>
+        <div class="info">
+          <h3>{href ? <a href={href}>{event.name}{event.href && <span aria-hidden="true"> ↗</span>}</a> : event.name}</h3>
+          <p>{event.city} · {event.type}</p>
+        </div>
+        {event.cancelled && <span class="cancelled">Otkazano</span>}
+      </li>
+    );
+  })}
+</ol>
+<style>
+  ol { list-style: none; padding: 0; }
+  li { display: flex; align-items: center; gap: 1.3rem; padding: 1rem 1.25rem; position: relative; }
+  li + li { border-top: 1px solid var(--line); }
+  .date { flex: 0 0 8.3rem; text-align: center; background: var(--ink); color: white; border-radius: .7rem; font-size: .85rem; font-weight: 570; padding: .65rem .5rem; line-height: 1.4; }
+  .date strong { display: block; color: var(--volt); font-size: 1.32rem; font-weight: 820; letter-spacing: -.025em; }
+  .info { flex: 1; }
+  h3 { font-size: clamp(1.05rem,2vw,1.22rem); line-height: 1.3; }
+  a { text-decoration: none; }
+  a::after { content: ""; position: absolute; inset: 0; }
+  a:hover { text-decoration: underline; }
+  a span { font-size: .9rem; color: var(--muted); }
+  p { color: var(--muted); margin-top: .3rem; line-height: 1.5; font-size: .92rem; }
+  .cancelled { font-size: .82rem; padding: .4rem .65rem; border-radius: .45rem; font-weight: 650; background: #ffe8e9; color: #962025; }
+  @media (max-width: 42rem) {
+    li { flex-direction: column; align-items: flex-start; gap: .55rem; padding: 1.1rem; }
+    .date { background: none; color: var(--ink); flex: auto; padding: 0; font-weight: 730; font-size: .9rem; }
+    .date strong { display: inline; color: inherit; font: inherit; }
+  }
+</style>

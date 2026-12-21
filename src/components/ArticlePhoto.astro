@@ -1,15 +1,65 @@
 ---
-import { imageUrl, safeUrl } from "../lib/content.js";
-const { photo, priority = false, card = false } = Astro.props;
-const src=imageUrl(photo,card?640:1400,card?360:0) || safeUrl(photo?.src,true) || "/photos/squash-placeholder.svg";
-const alt=photo?.alt || "";
-const credit=photo?.credit || photo?.caption;
-const source=safeUrl(photo?.source);
-const license=safeUrl(photo?.licenseUrl);
+import { Image, getImage } from "astro:assets";
+import { photos } from "../articles.js";
+import { imageFor } from "../photos.js";
+const { photo, variant = "story", priority = false } = Astro.props;
+const variants = {
+  lead: { widths: [480, 800, 1152, 1536], sizes: "(max-width: 56rem) 100vw, (max-width: 1380px) 60vw, 808px" },
+  compact: { widths: [144, 256, 384], sizes: "112px" },
+  card: { widths: [360, 540, 800], sizes: "(max-width: 37rem) 100vw, (max-width: 56rem) 46vw, 400px" },
+  story: { widths: [480, 800, 1152, 1536], sizes: "(max-width: 940px) 92vw, 900px" },
+};
+const src = imageFor(photo);
+const {widths, sizes} = variants[variant];
+const replacement = photo.previewOnly && photo.fallback ? photos[photo.fallback] : null;
+const candidates = photo.sanitySrc ? [...new Set([...widths,photo.width].filter(w=>w<=photo.width && w<=widths.at(-1)!))].sort((a,b)=>a-b) : [];
+const fallback = replacement?.illustration
+  ? (await getImage({src: imageFor(replacement), width: variant === "compact" ? 256 : 800, quality:78})).src
+  : replacement?.src;
+const fallbackCredit = replacement?.illustration ? "Ilustracija generirana umjetnom inteligencijom."
+  : replacement ? `${replacement.caption} ${replacement.author} · ${replacement.license}` : undefined;
+const common = {
+  alt: variant === "story" ? photo.alt : "",
+  loading: priority ? "eager" : "lazy",
+  fetchpriority: priority ? "high" : "auto",
+  decoding: "async",
+} as const;
 ---
-<figure class:list={["article-photo",{"placeholder-photo":!photo,"card-photo":card}]}>
-  <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : "auto"} decoding="async" width={card?640:1400} height={card?360:875} />
-  {!card && (credit || photo?.author || !photo) && <figcaption>{credit || (!photo?"Ilustracija · squash.place":"")} {source && <a href={source} target="_blank" rel="noopener noreferrer">{photo.author}</a>} {license && <a href={license} target="_blank" rel="noopener noreferrer">{photo.license}</a>}</figcaption>}
-  {card && credit && /arhivska/i.test(credit) && <figcaption class="archive-label">Arhivska fotografija</figcaption>}
-  {card && !credit && photo?.caption && /arhivska/i.test(photo.caption) && <figcaption class="archive-label">Arhivska fotografija</figcaption>}
-</figure>
+{photo.illustration
+  ? <Image src={src} widths={widths} width={widths.at(-1)} sizes={sizes} quality={78} {...common} />
+  : <img src={src} width={photo.width} height={photo.height}
+      style={photo.focusX !== undefined ? `object-position:${photo.focusX}% ${photo.focusY ?? 50}%` : undefined}
+      srcset={candidates.length ? candidates.map(w=>`${photo.sanitySrc}&w=${w} ${w}w`).join(", ") : photo.preview480 ? `${photo.preview480} 480w, ${src} ${photo.width}w` : undefined}
+      sizes={candidates.length || photo.preview480 ? sizes : undefined} {...common}
+      referrerpolicy={photo.previewOnly ? "no-referrer" : undefined}
+      data-fallback={fallback} data-description={replacement?.alt} data-credit={fallbackCredit}
+      data-credit-url={replacement?.source} data-license-url={replacement?.licenseUrl} />
+}
+<script>
+  for (const image of document.querySelectorAll<HTMLImageElement>("img[data-fallback]")) {
+    function fallback() {
+      if (!image.dataset.fallback) return;
+      image.src = image.dataset.fallback;
+      delete image.dataset.fallback;
+      image.style.removeProperty("object-position");
+      if (image.alt) image.alt = image.dataset.description || "";
+      const figure = image.closest("figure");
+      const caption = figure?.querySelector("figcaption") ?? image.closest("article")?.querySelector(".caption");
+      if (!caption) return;
+      if (!figure) {
+        caption.textContent = image.dataset.creditUrl ? "Arhivska fotografija" : "AI ilustracija";
+        return;
+      }
+      caption.textContent = image.dataset.credit ?? "";
+      for (const [label, url] of [["Izvor",image.dataset.creditUrl], ["Licenca",image.dataset.licenseUrl]]) {
+        if (!url) continue;
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = label;
+        caption.append(" · ",link);
+      }
+    }
+    image.addEventListener("error", fallback, {once:true});
+    if (image.complete && !image.naturalWidth) fallback();
+  }
+</script>

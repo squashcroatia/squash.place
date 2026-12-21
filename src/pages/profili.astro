@@ -1,0 +1,35 @@
+---
+import Site from "../layouts/Site.astro";
+import {profiles, types} from "../profiles.js";
+import Icon from "../components/Icon.astro";
+import "../styles/services.css";
+---
+<Site title="Igrači, klubovi i natjecanja — Squash.place" description="Hrvatski igrači i klubovi, natjecanja i prvih 20 na muškoj i ženskoj ljestvici PSA.">
+  <div class="service-page">
+    <header class="service-head">
+      <h1>Profili</h1>
+      <p>Rezultati, povezane vijesti i informacije za dolazak na teren.</p>
+    </header>
+    <nav aria-label="Vrste profila">{Object.entries(types).map(([id,name]) => <a class="button" href={`#${id}`}>{name}</a>)}</nav>
+    {Object.entries(types).map(([id,name])=>(
+      <section>
+        <div class="section-title"><h2 id={id}>{name}</h2></div>
+        <div class="entries">
+          {profiles.filter(p=>p.type===id).map(p=>(
+            <a href={p.href}>
+              <span>{p.name}<small>{p.country ?? p.court?.city ?? "Hrvatska"}{p.rank && ` · ${p.rank}. mjesto · ${p.label}`}</small></span><Icon name="right" size={16}/>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Site>
+<style>
+  nav {display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1.55rem;}
+  section {margin-top:2.65rem;}
+  .entries {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: .75rem;}
+  .entries a {display:flex;align-items:center;justify-content:space-between;gap:.7rem; border:1px solid var(--line);border-radius:11px;padding:1rem;text-decoration:none;font-weight:720;letter-spacing:-.02em;}
+  .entries a:hover {background:var(--soft);border-color:#9ca4ae;}
+  small {display:block;margin-top:.35rem;color:var(--muted);font-size:.77rem;letter-spacing:0;font-weight:530;}
+</style>

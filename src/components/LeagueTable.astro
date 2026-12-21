@@ -1,0 +1,46 @@
+---
+const {label,columns}=Astro.props;
+const short={
+  "Bodovi":"B","Odigrano":"M","Pobjede":"P","Porazi":"Por.",
+  "Setovi +/−":"Set.","Poeni +/−":"Poeni","Sezona / liga":"Sez./liga",
+  "Udio pobjeda":"P%"
+};
+---
+<div class="table-wrap" role="region" aria-label={label} tabindex="0">
+  <table aria-label={label}>
+    <thead><tr>{columns.map(name=>
+      <th scope="col" class:list={[{identity:name==="Igrač"||name==="Sezona / liga"}]} title={name} aria-label={name}>
+        {short[name]?<><span class="full">{name}</span><span class="short">{short[name]}</span></>:name}
+      </th>
+    )}</tr></thead>
+    <slot />
+  </table>
+</div>
+<style>
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-color:#97a0aa var(--soft);scrollbar-width:thin}
+table{width:100%;border-spacing:0;border-collapse:separate;font-size:.92rem;font-variant-numeric:tabular-nums}
+table :global(:is(td,th)){padding:.9rem .65rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+table :global(th){font-size:.82rem;background:var(--soft)}
+table :global(td){background:var(--tint,white)}
+table :global(tr:hover td){background:var(--tint,var(--soft))}
+table :global(.identity){text-align:left;position:sticky;left:0;z-index:1;box-shadow:1px 0 var(--line);white-space:normal;min-width:10rem;max-width:14rem;overflow-wrap:anywhere}
+table :global(td a){text-decoration:none;font-weight:650}
+table :global(td a:hover){text-decoration:underline}
+.short{display:none}
+@media(max-width:44rem){
+ .short{display:inline}
+ .full{display:none}
+ .table-wrap{margin-inline:-.65rem;max-width:none}
+ table :global(:is(td,th)){padding:.3rem .18rem;font-size:.77rem;line-height:1.2}
+ table :global(th){font-size:.73rem}
+ table :global(.identity){min-width:clamp(6.2rem,30vw,9.5rem);max-width:10rem;padding-inline:.26rem}
+ table :global(:is(td,th):first-child){padding-left:.35rem}
+ table :global(:is(td,th):last-child){padding-right:.35rem}
+}
+@media(max-width:22rem){
+ .table-wrap{margin-inline:-.9rem}
+ table :global(:is(td,th)){padding-inline:.12rem}
+ table :global(.identity){min-width:5.5rem;padding-inline:.15rem}
+ table :global(th){font-size:.71rem}
+}
+</style>
