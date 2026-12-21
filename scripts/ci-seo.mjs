@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import {parse} from "parse5";
+const site=process.argv[2];
+const prod=site==="https://squash.place";
+assert.ok(prod || site==="https://squash-place.squashcroatia.workers.dev");
+async function get(path){
+  const res=await fetch(site+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
+  assert.equal(res.status,200,path);
+  return [await res.text(),res.headers.get("x-robots-tag")||""];
+}
+const [robots]=await get("/robots.txt");
+if(prod){
+  assert.match(robots,/Sitemap: https:\/\/squash\.place\/sitemap\.xml/);
+  assert.doesNotMatch(robots,/^Disallow:\s*\/\s*$/m);
+}else assert.match(robots,/^Disallow:\s*\/\s*$/m);
+const [xml]=await get("/sitemap.xml");
+assert.ok(xml.includes("xmlns:news="));
+const paths=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>{
+  const u=new URL(m[1]);assert.equal(u.origin,site);return u.pathname;
+});
+assert.equal(paths.length,new Set(paths).size);
+assert.ok(paths.includes("/") && paths.includes("/profili/") && paths.includes("/hrvatska/squash-tereni/"));
+assert.ok(!paths.some(p=>p.includes("/admin/")||p==="/pretraga/"||p.startsWith("/lige/zavrtnica/")));
+const titles=new Set(), descriptions=new Set();
+assert.ok(!paths.some(path=>path.startsWith("/igraci/")));
+const [search]=await get("/pretraga.json");
+assert.ok(!search.includes("/igraci/"));
+for(const slug of ["franka-vidovic","martin-kegel","dora-rezic","igor-levak","paul-coll"]){
+  const res=await fetch(site+"/igraci/"+slug+"/",{redirect:"manual",signal:AbortSignal.timeout(15000)});
+  assert.equal(res.status,410,slug);
+  assert.match(res.headers.get("x-robots-tag"),/noindex/);
+  await res.body?.cancel();
+}
+const iter=paths.values();
+async function worker(){
+  for(const path of iter){
+    const [html,header]=await get(path);
+    const nodes=[];
+    function walk(n){if(n.tagName)nodes.push({tag:n.tagName,...Object.fromEntries(n.attrs.map(a=>[a.name,a.value])),text:n.childNodes?.[0]?.value});for(const c of n.childNodes||[])walk(c)}
+    walk(parse(html));
+    const find=(tag,key,value)=>nodes.find(n=>n.tag===tag&&n[key]===value);
+    const meta=name=>find("meta","name",name)?.content;
+    const url=site+path;
+    assert.equal(nodes.filter(n=>n.tag==="h1").length,1,path);
+    assert.equal(find("link","rel","canonical")?.href,url,path);
+    assert.equal(find("meta","property","og:url")?.content,url,path);
+    assert.ok(find("meta","property","og:image")?.content?.startsWith("https://"),path);
+    const title=nodes.find(n=>n.tag==="title")?.text,description=meta("description");
+    assert.ok(title?.trim()&&!titles.has(title),path+" title");
+    assert.ok(description?.trim()&&!descriptions.has(description),path+" description");
+    titles.add(title);descriptions.add(description);
+    assert.equal(/noindex/i.test(header+" "+meta("robots")),!prod,path);
+    assert.match(meta("robots"),prod?/max-image-preview:large/:/noindex/);
+    const data=JSON.parse(find("script","type","application/ld+json").text);
+    assert.equal(data.url,url,path);
+    assert.ok(data.publisher?.logo,path);
+    if(path!=="/")assert.equal(data.breadcrumb?.itemListElement?.at(-1)?.item,url,path);
+    assert.ok(!html.includes("/igraci/") && !html.includes("/profili/#igraci"),path+" poveznica na uklonjeni profil");
+    if(path.startsWith("/klubovi/"))assert.equal(data.mainEntity?.["@type"],"SportsOrganization",path);
+    if(path==="/hrvatska/squash-tereni/")assert.equal(data.mainEntity.itemListElement[0].item["@type"],"SportsActivityLocation");
+    if(path.startsWith("/ranking/")||["/kalendar/","/profili/"].includes(path))assert.ok(data.mainEntity.numberOfItems>0,path);
+    if(/^\/vijesti\/.+\//.test(path)){
+      assert.equal(data["@type"],"NewsArticle",path);
+      assert.ok(data.headline && data.author && Number.isFinite(Date.parse(data.datePublished)),path);
+    }
+  }
+}
+await Promise.all([worker(),worker(),worker()]);
+console.log("SEO OK",site,paths.length,"URL, bez poveznica na profile igrača");

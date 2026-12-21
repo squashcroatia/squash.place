@@ -1,7 +1,6 @@
 ---
 import { rankingPages, rankingDate } from "../rankings.js";
 import Icon from "./Icon.astro";
-import { fragment } from "../search.js";
 const points = new Intl.NumberFormat("hr-HR", { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat("hr-HR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 ---
@@ -18,7 +17,7 @@ const date = new Intl.DateTimeFormat("hr-HR", { day: "numeric", month: "long", y
         {players.slice(0, 5).map(({rank,name,country,points:score}) => (
           <li>
             <span class="rank">{rank}</span>
-            <a class="player" href={`/igraci/${fragment(name)}/`}>{name}</a>
+            <span class="player">{name}</span>
             <span class="country">{country}</span>
             <span class="points">{points.format(score)}<span class="sr-only"> bodova</span></span>
           </li>
@@ -54,8 +53,6 @@ const date = new Intl.DateTimeFormat("hr-HR", { day: "numeric", month: "long", y
   ol { padding: .5rem 0 0; list-style: none; }
   li { display: grid; align-items: center; grid-template-columns: 1.15rem 1fr 2rem 4rem; gap: .5rem; border-bottom: 1px solid var(--line); padding-block: .93rem; font-variant-numeric: tabular-nums; }
   .player { font-size: .94rem; font-weight: 680; letter-spacing: -.025em; }
-  .player { text-decoration:none; }
-  .player:hover { text-decoration:underline; }
   .rank, .points { font-weight: 670; font-size: .88rem; }
   .points { text-align: right; }
   .country, time { font-size: .74rem; color: var(--muted); font-weight: 520; }

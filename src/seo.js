@@ -1,0 +1,49 @@
+import {fragment} from "./search.js";
+
+export function itemList(items) {
+  return {"@type":"ItemList",numberOfItems:items.length,itemListElement:items.map((item,i)=>({
+    "@type":"ListItem",position:i+1,item
+  }))};
+}
+
+export function profileEntity(profile, url) {
+  const type = {klubovi:"SportsOrganization", natjecanja:"Thing"}[profile.type];
+  return {"@type":type, "@id":url+"#entity", url, name:profile.name};
+}
+
+export function courtList(courts, site) {
+  return itemList(courts.map(c=>({
+    "@type":"SportsActivityLocation", name:c.name,
+    url:new URL("/hrvatska/squash-tereni/#"+fragment(c.name),site).href,
+    address:{"@type":"PostalAddress",addressCountry:"HR",addressLocality:c.city,
+      streetAddress:c.address,postalCode:c.postal || undefined}
+  })));
+}
+
+export function breadcrumbs(url, title, article, profile) {
+  if (url.pathname==="/") return;
+  const items=[["Početna","/"]];
+  if (profile) items.push(["Klubovi i natjecanja","/profili/"]);
+  if (article && article.section!=="za-pocetnike") items.push(["Vijesti","/vijesti/"]);
+  if (url.pathname==="/hrvatska/squash-tereni/") items.push(["Hrvatska","/hrvatska/"]);
+  items.push([profile?.name || article?.title || title.replace(/ — Squash\.place$/,""), url.href]);
+  return {"@type":"BreadcrumbList",itemListElement:items.map(([name,path],i)=>({
+    "@type":"ListItem", position:i+1, name, item:new URL(path,url).href
+  }))};
+}
+
+const escapeXml = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+export function portalMap(paths, articles, site, now=Date.now()) {
+  const recent=new Map(articles.filter(a=>{
+    const time=Date.parse(a.publishedAt);
+    return time<=now && time>now-48*3600000;
+  }).slice(0,1000).map(a=>["/vijesti/"+a.slug+"/",a]));
+  const entries=[...new Set(paths)].sort().map(path=>{
+    const article=recent.get(path);
+    const news=article ? "<news:news><news:publication><news:name>Squash.place</news:name><news:language>hr</news:language></news:publication>"+
+      "<news:publication_date>"+new Date(article.publishedAt).toISOString()+"</news:publication_date>"+
+      "<news:title>"+escapeXml(article.title)+"</news:title></news:news>" : "";
+    return "<url><loc>"+escapeXml(new URL(path,site).href)+"</loc>"+news+"</url>";
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'+entries.join("\n")+"\n</urlset>";
+}

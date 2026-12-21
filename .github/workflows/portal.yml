@@ -34,6 +34,7 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run test:content
+      - run: node --test scripts/seo.test.mjs
       - run: npm run typecheck:admin
       - run: npm run build
       - name: Lokalni test sučelja i simulirane administracije
@@ -80,6 +81,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/verify-published.mjs "$STAGE"
+      - run: node scripts/ci-seo.mjs "$STAGE"
       - run: node scripts/ci-public.mjs "$STAGE"
       - run: node scripts/check-admin.mjs "$STAGE"
       - run: echo "Pregledaj [$GITHUB_SHA]($STAGE) prije odobrenja objave na obje domene." >> "$GITHUB_STEP_SUMMARY"
@@ -142,3 +144,5 @@ jobs:
         run: node scripts/check-admin.mjs "$LEAGUE"
       - if: ${{ !cancelled() }}
         run: node scripts/verify-published.mjs "$SITE"
+      - if: ${{ !cancelled() }}
+        run: node scripts/ci-seo.mjs "$SITE"

@@ -37,6 +37,18 @@ function checkRatios(html,stats=false) {
 }
 try{
   const home=await get(portal+"/");
+  assert.ok(home.includes("max-image-preview:large") && !home.includes("/igraci/"));
+  const map=await get(portal+"/sitemap.xml");
+  assert.ok(map.includes("xmlns:news=") && !map.includes("/admin/"));
+  assert.ok(!map.includes("/igraci/"));
+  assert.ok(!(await get(portal+"/pretraga.json")).includes("/igraci/"));
+  for(const path of ["/igraci/franka-vidovic/","/igraci/martin-kegel"]){
+    const removed=await mf.dispatchFetch(portal+path,{redirect:"manual"});
+    assert.equal(removed.status,410);
+    assert.match(removed.headers.get("x-robots-tag"),/noindex/);
+    await removed.body?.cancel();
+  }
+  assert.ok((await get(portal+"/hrvatska/squash-tereni/")).includes('"@type":"SportsActivityLocation"'));
   assert.ok(home.includes('rel="canonical" href="'+portal+'/"'));
   assert.ok(home.includes('href="'+league+'/"'));
   const rootPage=await get(league+"/");

@@ -1,4 +1,5 @@
 ---
+import {itemList} from "../../seo.js";
 import Site from "../../layouts/Site.astro";
 import { fragment } from "../../search.js";
 import { officialPsa, rankingDate, rankingPages } from "../../rankings.js";
@@ -15,7 +16,7 @@ const dateLabel = new Intl.DateTimeFormat("hr-HR", {
 }).format(new Date(rankingDate));
 const pointsFormat = new Intl.NumberFormat("hr-HR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
-<Site title={`${table.label} — Squash.place`} description={`${table.label} preuzeta ${dateLabel} Pogledaj prvih ${table.players.length} mjesta, promjene u poretku i prosjek bodova.`}>
+<Site items={itemList(table.players.map(({name})=>({"@type":"Person", name})))} title={`${table.label} — Squash.place`} description={`${table.label} preuzeta ${dateLabel} Pogledaj prvih ${table.players.length} mjesta, promjene u poretku i prosjek bodova.`}>
   <section class="service-page ranking">
     <header class="service-head">
       <h1>{table.label}</h1>
@@ -49,7 +50,7 @@ const pointsFormat = new Intl.NumberFormat("hr-HR", { minimumFractionDigits: 2, 
                     <span>{name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}</span>
                     <img src={photo} alt="" width="44" height="44" loading={rank <= 5 ? "eager" : "lazy"} decoding="async" referrerpolicy="no-referrer" />
                   </span>
-                  <a href={`/igraci/${fragment(name)}/`}>{name}<span class="compact country">{country}</span></a>
+                  <span>{name}<span class="compact country">{country}</span></span>
                 </span>
               </th>
               <td class="wide">{country}</td>
@@ -134,8 +135,6 @@ const pointsFormat = new Intl.NumberFormat("hr-HR", { minimumFractionDigits: 2, 
   }
   tbody tr:first-child .ranking-number { background: var(--volt); }
   .rank-player { display: flex; align-items: center; gap: .8rem; letter-spacing: -.015em; }
-  .rank-player a {text-decoration:none;}
-  .rank-player a:hover {text-decoration:underline;}
   .rank-portrait {
     display: grid;
     position: relative;

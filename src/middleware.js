@@ -5,6 +5,9 @@ import { leagueOrigin as database } from "./league-config.js";
 
 export const onRequest = defineMiddleware(async (context,next)=>{
   if (!import.meta.env.PORTAL_LIVE || context.isPrerendered) return next();
+  if (/^\/igraci(?:\/|$)/i.test(context.url.pathname)) {
+    return new Response("Stranica više nije dostupna.", {status:410,headers:{"X-Robots-Tag":"noindex","Cache-Control":"no-store","Content-Type":"text/plain; charset=utf-8"}});
+  }
   const {redirect,rewrite}=resolveDomain(context.url);
   if (redirect) return context.redirect(redirect,302);
   const path = rewrite ?? context.url.pathname;
