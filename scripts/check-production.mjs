@@ -1,4 +1,5 @@
 import {Miniflare} from "miniflare";
+import {checkAdminResponse} from "./admin-response.mjs";
 import workerd from "workerd";
 import assert from "node:assert/strict";
 import fs from 'node:fs';
@@ -22,6 +23,10 @@ async function get(url,location) {
   assert.equal(res.status,location?302:200,url);
   if(location) assert.equal(res.headers.get("location"),location);
   const html=await res.text();
+  if (!location) {
+    if (url === league+"/admin/") checkAdminResponse(res.headers,html);
+    else assert.doesNotMatch(res.headers.get("cache-control") ?? "", /no-transform/i, url);
+  }
   assert.ok(!html.includes("squashcroatia.workers.dev"),url);
   return html;
 }
