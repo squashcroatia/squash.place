@@ -114,9 +114,7 @@ const phoneLink = number => `tel:${number.replace(/[^+\d]/g, "")}`;
         })}
       </div>
     </div>
-    {area && <section class="tips">
-      <h2>Prije rezervacije</h2>
-      <p>{area.tip} {area.price && <a href={area.price}>Cjenik Sparte</a>}</p>
+    {area && <div class="related">
       <nav class="places" aria-label="Klubovi, natjecanja i korisne poveznice">
         {related.map(p=><a href={p.href}>{p.name}</a>)}
         <a href="/za-pocetnike/">Prvi put na terenu</a>
@@ -126,7 +124,7 @@ const phoneLink = number => `tel:${number.replace(/[^+\d]/g, "")}`;
       {news.length>0 && <div class="stories"><h2>Iz klubova i s turnira</h2>
         {news.map(a=><a href={"/vijesti/"+a.slug+"/"}>{a.title}</a>)}
       </div>}
-    </section>}
+    </div>}
   </div>
 </Site>
 <script>
@@ -216,9 +214,8 @@ const phoneLink = number => `tel:${number.replace(/[^+\d]/g, "")}`;
   .places a {display:flex;align-items:center;gap:.45rem;border:1px solid var(--line);border-radius:1.4rem;padding:.56rem .88rem;font-size:.9rem;font-weight:650}
   .places span {background:#ecf8d8;color:var(--ink);border-radius:50%;min-width:1.45rem;text-align:center}
   .places a:is(:hover,:focus-visible) {background:var(--ink);color:white}
-  .tips {border-top:1px solid var(--line);margin-top:2rem;padding-top:1.5rem}
-  .tips p {max-width:70ch;line-height:1.65;margin-top:.65rem}
-  .tips p a,.stories a {text-decoration:underline;text-underline-offset:.2em}
+  .related {border-top:1px solid var(--line);margin-top:2rem;padding-top:1.5rem}
+  .stories a {text-decoration:underline;text-underline-offset:.2em}
   .stories {margin-top:2rem;display:grid;gap:.9rem}
   .compact .courts-controls label,.compact .results-bar {display:none}
   .compact .courts-controls {grid-template-columns: minmax(0,12rem);margin-bottom:1rem}
