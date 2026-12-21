@@ -112,10 +112,13 @@ export function edition(rows) {
     const paragraphs = (d.text||"").split(/\n+/).filter(Boolean);
     const photo = asPhoto(d.mainImage,d.slug) || {src:"/znak.svg",alt:"Squash.place",width:320,height:320,caption:"Squash.place"};
     const carouselTag = d.tags?.find(tag => /^Vrtuljak [123]$/i.test(tag));
+    const tags=articleTags(d).filter(tag=>tag!==carouselTag);
+    const isLink=tag=>/^poveži:/i.test(tag);
     const article = {
       slug:d.slug, title:d.title, summary:d.excerpt ?? paragraphs[0]?.slice(0,240) ?? "",
       category, section, date, publishedAt:d.publishedAt, dateLabel:dateFormat.format(new Date(date)), order:dated,
-      tags:articleTags(d).filter(tag => tag !== carouselTag),
+      tags:tags.filter(tag=>!isLink(tag)),
+      relatedPaths:tags.filter(isLink).map(tag=>tag.slice(tag.indexOf(":")+1).trim()),
       carouselPosition:carouselTag ? Number(carouselTag.at(-1)) : undefined,
       featured:d.tags?.some(s=>s?.toLowerCase()==="istaknuto"), author:d.author,
       paragraphs, body:d.body, photo, minutes:Math.max(1, Math.ceil((d.text||"").trim().split(/\s+/).length/150)),
@@ -159,7 +162,7 @@ export async function forPage(path,request=fetch) {
   const search = path==="/pretraga.json" || path==="/pretraga/";
   const cityPage = !topic && path!=="/squash/" && path.startsWith("/squash/");
   const articles = path==="/squash/" || cityPage || !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
-  const includeCourts = cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
+  const includeCourts = !!story || cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
   const media = path==="/media/" || path==="/media-clanci/";
   const fields = [];
   if (articles) fields.push('"news":'+articlesQuery);

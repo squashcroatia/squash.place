@@ -25,6 +25,3 @@ export const profiles = Object.entries({klubovi:clubs, natjecanja:competitions})
     };
   })
 );
-export function articleProfiles(article) {
-  return profiles.filter(p => p.tags?.some(tag => article.slug.includes(tag)));
-}

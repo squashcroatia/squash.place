@@ -6,7 +6,7 @@ import ArticleBody from "../../components/ArticleBody.astro";
 import PhotoCredit from "../../components/PhotoCredit.astro";
 import NewsCard from "../../components/NewsCard.astro";
 import { articles } from "../../articles.js";
-import { articleProfiles } from "../../profiles.js";
+import { relatedLinks } from "../../related.js";
 import { normalize } from "../../search.js";
 export function getStaticPaths() {
   return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
@@ -15,15 +15,15 @@ const live = Astro.locals.portal?.articles ?? articles;
 const article = Astro.props.article ?? live.find(item => item.slug === Astro.params.slug);
 if (!article) { Astro.response.status=404; return Astro.rewrite("/404/"); }
 const {photo} = article;
-const topics = articleProfiles(article);
-const linked = new Set(topics.map(topic => normalize(topic.name)));
+const related = relatedLinks(article,live,Astro.locals.portal?.courts);
+const topics: {name:string;href:string}[] = [];
+const linked = new Set(related.map(link=>normalize(link.label)));
 for (const name of article.tags ?? []) {
   const key = normalize(name);
   if (!key || key === "istaknuto" || linked.has(key)) continue;
   topics.push({name, href:"/pretraga/?oznaka=" + encodeURIComponent(name)});
   linked.add(key);
 }
-const related = live.filter(item => item.section === article.section && item.slug !== article.slug).slice(0, 3);
 ---
 <Site title={article.seoTitle || `${article.title} — Squash.place`} description={article.seoDescription || article.summary} article={article}>
   <article class="story">
@@ -52,7 +52,7 @@ const related = live.filter(item => item.section === article.section && item.slu
       </table>}
       {article.galleryPhotos?.map(photo=><figure><ArticlePhoto photo={photo}/><PhotoCredit photo={photo}/></figure>)}
       {article.gallery && <a class="read-link" href={article.gallery}>Galerija fotografija ↗</a>}
-      {topics.length > 0 && <nav aria-label="Oznake i povezani profili" class="topics">{topics.map(topic => <a href={topic.href}>{topic.name} →</a>)}</nav>}
+      {topics.length > 0 && <nav aria-label="Oznake" class="topics">{topics.map(topic => <a href={topic.href}>{topic.name} →</a>)}</nav>}
       {article.sources.length > 0 && <section class="sources" aria-labelledby="sources">
         <h2 id="sources">Izvori</h2>
         <ul>{article.sources.map((source) => <li><a href={source.url}>{source.name}</a></li>)}</ul>
@@ -60,11 +60,13 @@ const related = live.filter(item => item.section === article.section && item.slu
     </div>
   </article>
   {related.length > 0 && <section class="related" aria-labelledby="related">
-    <div class="section-title">
-      <h2 id="related">{article.section === "hrvatska" ? "Još iz Hrvatske" : article.section === "svijet" ? "Još iz svijeta" : "Pročitaj i ovo"}</h2>
-      <a class="read-link" href={`/${article.section}/`}>Svi članci <Icon name="arrow" size={17}/></a>
-    </div>
-    <div class="more">{related.map(item => <NewsCard article={item}/>)}</div>
+    <h2 id="related">Povezani sadržaji</h2>
+    <div class="more">{related.map(link => <div data-related={link.href}>
+      {link.article ? <NewsCard article={link.article} compact/> :
+        <a class="destination" href={link.href}>
+          <span>{link.kind}</span><strong>{link.label}</strong><Icon name="arrow" size={19}/>
+        </a>}
+    </div>)}</div>
   </section>}
 </Site>
 <style>
@@ -95,7 +97,14 @@ const related = live.filter(item => item.section === article.section && item.slu
   ul { padding-left: 1.2rem; margin-top: .65rem; font-size: .94rem; }
   li + li { margin-top: .45rem; }
   .related { border-top: 1px solid var(--line); padding-top: 2rem; margin-bottom: 4.5rem; }
-  .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.65rem; }
+  .related h2 {margin-bottom:1.2rem;letter-spacing:-.03em}
+  .more {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}
+  .more>div {min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+  .more>div:has(a:is(:hover,:focus-visible)) {border-color:var(--ink)}
+  .destination {display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;gap:.45rem 1rem;height:100%}
+  .destination span {font-size:.8rem;color:var(--muted);font-weight:650}
+  .destination strong {font-size:1.13rem;line-height:1.3}
+  .destination :global(svg) {grid-column:2;grid-row:1/3;background:var(--volt);border-radius:50%;padding:.55rem;width:2.25rem;height:2.25rem}
   @media (max-width: 47rem) {
     .more { grid-template-columns: 1fr; }
     h1 { margin-top: .5rem; }

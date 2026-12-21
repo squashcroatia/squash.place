@@ -56,3 +56,32 @@ test("Produkcija vodiče čita samo iz objavljenih članaka i ne prikazuje ih u 
   assert.equal(live.articles.length,0);
   assert.deepEqual(guides(live,true).map(g=>g.href),[guideURL("pravila")]);
 });
+
+import {relatedLinks,contextFor} from "../src/related.js";
+const pathsFor=(article,others=[],courts)=>relatedLinks(article,[article,...others],courts).map(l=>l.href);
+test("Isto natjecanje, grad i raniji izvještaj imaju prednost",()=>{
+  const article={slug:"raspored",title:"Croatian Junior Open u Zagrebu"};
+  const previous={slug:"croatian-junior-open-2026"};
+  assert.deepEqual(pathsFor(article,[{slug:"drugi-junior-open"},previous]),[
+    "/natjecanja/croatian-junior-open/","/squash/zagreb/","/vijesti/croatian-junior-open-2026/"
+  ]);
+  assert.ok(!pathsFor(article,[],[]).includes("/squash/zagreb/"));
+  assert.deepEqual(pathsFor({slug:"malta-masters",paragraphs:["Prije toga u Zagrebu"]},[{slug:"junior-open"}]),["/kalendar/#masters"]);
+  assert.deepEqual(pathsFor({slug:"osvrt",title:"Riječ trenera o finalu"}),[]);
+});
+test("Lige i lokalni klubovi povezani su s odgovarajućim gradom",()=>{
+  assert.deepEqual(pathsFor({slug:"kolo",title:"SQUASHer liga u Brijestu"}),[
+    "/natjecanja/squasher-liga/","/squash/osijek/","/klubovi/squasher-osijek/"
+  ]);
+  assert.ok(pathsFor({slug:"prvenstvo",summary:"Turnir u Čakovcu"}).includes("/klubovi/squash-klub-medimurje-cakovec/"));
+  assert.ok(pathsFor({slug:"susret",tags:["Squash klub Brod"]}).includes("/squash/slavonski-brod/"));
+  assert.ok(pathsFor({slug:"novi-termin",tags:["Liga Zavrtnica"]}).includes("/natjecanja/liga-zavrtnica/"));
+  assert.equal(contextFor({slug:"finale",title:"Finale u Đakovu"},courtCities()).city.slug,"djakovo");
+});
+test("Ručni odabir skriva upute iz oznaka i dopušta samo javne ciljeve bez duplikata",()=>{
+  const tags=["Masters",...["https://example.org/","/igraci/test/","/vijesti/naslov/","/squash/pravila/","/squash/rijeka/","/squash/rijeka/","/kalendar/#juniori","/vijesti/test/","/squash/pula/"].map(s=>"Poveži: "+s)];
+  const row=edition([{title:"Naslov",slug:"naslov",_createdAt:"2026-12-01T12:00:00Z",tags}]).lead;
+  assert.deepEqual(row.tags,["Masters"]);
+  assert.deepEqual(pathsFor(row,[{slug:"test",title:"Test"}]),["/squash/rijeka/","/kalendar/#juniori","/vijesti/test/"]);
+  assert.deepEqual(pathsFor({...row,relatedPaths:["isključeno"]}),[]);
+});

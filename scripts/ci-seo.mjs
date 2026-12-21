@@ -40,6 +40,7 @@ for (const path of guidePaths) {
   assert.ok(paths.includes(path) && hub.includes('href="'+path+'"') && search.includes('"'+path+'"'),path);
   assert.ok(!search.includes("/vijesti/vodic-"));
 }
+const calendarIds=new Set(),calendarLinks=new Set();
 const iter=paths.values();
 async function worker(){
   for(const path of iter){
@@ -70,6 +71,15 @@ async function worker(){
       assert.equal(data.breadcrumb.itemListElement.at(-2).item,site+"/squash/",path);
       assert.ok(nodes.some(n=>n.tag==="h2") && data.headline && data.author,path);
     }
+    if(path==="/kalendar/") for(const n of nodes) if(n.id) calendarIds.add(n.id);
+    const links=nodes.filter(n=>n["data-related"]).map(n=>n["data-related"]);
+    assert.ok(links.length<=3 && links.length===new Set(links).size,path);
+    for(const href of links){
+      const target=new URL(href,site);
+      assert.ok(target.origin===site && paths.includes(target.pathname) && target.pathname!==path,path+" → "+href);
+      assert.ok(find("a","href",href),href);
+      if(target.hash) calendarLinks.add(target.hash.slice(1));
+    }
     if(path.startsWith("/klubovi/"))assert.equal(data.mainEntity?.["@type"],"SportsOrganization",path);
     if(path==="/hrvatska/squash-tereni/")assert.equal(data.mainEntity.itemListElement[0].item["@type"],"SportsActivityLocation");
     if(path.startsWith("/ranking/")||["/kalendar/","/profili/"].includes(path))assert.ok(data.mainEntity.numberOfItems>0,path);
@@ -80,6 +90,7 @@ async function worker(){
   }
 }
 await Promise.all([worker(),worker(),worker()]);
+for(const id of calendarLinks) assert.ok(calendarIds.has(id),id);
 console.log("SEO OK",site,paths.length,"URL, bez poveznica na profile igrača");
 
 await import("./guide-audit.mjs");

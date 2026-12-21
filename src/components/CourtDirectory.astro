@@ -1,7 +1,8 @@
 ---
 import {courtList} from "../seo.js";
 import Site from "../layouts/Site.astro";
-import {profiles,articleProfiles} from "../profiles.js";
+import {contextFor} from "../related.js";
+import {profiles} from "../profiles.js";
 import {articles} from "../articles.js";
 import locations from "../content/squash-tereni.json" with {type:"json"};
 import { fragment } from "../search.js";
@@ -11,8 +12,8 @@ import "../styles/services.css";
 const {area,areas} = Astro.props;
 const heading = area ? "Squash "+area.where : "Squash tereni u Hrvatskoj";
 const related = area ? profiles.filter(p=>area.events?.includes(p.slug) || area.courts.some(c=>c.name===p.court?.name)) : [];
-const news = related.length ? (Astro.locals.portal?.articles ?? articles)
-  .filter(a=>articleProfiles(a).some(p=>related.includes(p))).slice(0,3) : [];
+const news = area ? (Astro.locals.portal?.articles ?? articles)
+  .filter(a=>contextFor(a,areas).city?.href===area.href).slice(0,3) : [];
 const courts = [...(area?.courts ?? Astro.locals.portal?.courts ?? locations)].sort((a, b) => a.city.localeCompare(b.city, "hr") || a.name.localeCompare(b.name, "hr"));
 const cities = [...new Set(courts.map(({ city }) => city))];
 const date = new Intl.DateTimeFormat("hr-HR", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" });
