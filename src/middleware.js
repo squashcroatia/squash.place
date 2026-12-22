@@ -13,6 +13,12 @@ export const onRequest = defineMiddleware(async (context,next)=>{
   const {redirect,rewrite}=resolveDomain(context.url);
   if (redirect) return context.redirect(redirect,302);
   const path = rewrite ?? context.url.pathname;
+  if (path === "/kontakt/") {
+    const {env} = await import("cloudflare:workers");
+    const {contactKey, submitContact} = await import("./contact.js");
+    if (context.request.method === "POST") return submitContact(context.request, env);
+    context.locals.contactKey = contactKey(env);
+  }
   const slug = /^\/vijesti\/([^/]+)\/?$/.exec(path)?.[1];
   const topic=topicFor(slug);
   if (topic) return context.redirect(guideURL(topic.slug),301);
@@ -36,7 +42,7 @@ export const onRequest = defineMiddleware(async (context,next)=>{
   }
   try {
     // Only the player detail renders news. Standings and results use Supabase alone.
-    if (path===leaguePath && !context.url.searchParams.get("igrac")) context.locals.portal={};
+    if (path==="/kontakt/" || (path===leaguePath && !context.url.searchParams.get("igrac"))) context.locals.portal={};
     else if (path!==adminPath) context.locals.portal=await forPage(path);
   } catch (error) {
     console.error("Sanity:", error.message);

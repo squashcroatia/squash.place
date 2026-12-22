@@ -1,0 +1,73 @@
+---
+import Site from "../layouts/Site.astro";
+const key = Astro.locals.contactKey;
+---
+<Site title="Kontakt | Squash.place" description="Pošaljite nam pitanja, prijedloge, ideje i konstruktivne kritike o squashu i portalu Squash.place.">
+  <div class="contact">
+    <div>
+      <h1>Kontaktirajte nas</h1>
+      <p>Imate pitanje o squashu ili ideju za članak? Javite nam se!</p>
+      <p>Rado primamo vaša pitanja, prijedloge, ideje i konstruktivne kritike. Pomozite nam da Squash.place bude još korisniji igračima, klubovima i svima koji prate squash u Hrvatskoj.</p>
+      <a href="mailto:contact@squash.place">contact@squash.place</a>
+    </div>
+    {key && <form method="post" action="/kontakt/" id="contact">
+      <label>Ime i prezime<input name="name" autocomplete="name" maxlength="100" required /></label>
+      <label>E-mail adresa<input type="email" name="email" autocomplete="email" maxlength="254" required /></label>
+      <label>Predmet<input name="subject" maxlength="150" required /></label>
+      <label>Poruka<textarea name="message" rows="6" maxlength="5000" required></textarea></label>
+      <div class="cf-turnstile" data-sitekey={key} data-action="contact" data-size="flexible" data-language="hr"></div>
+      <noscript>Za obrazac uključite JavaScript ili nam pišite e-mailom.</noscript>
+      <button class="button" disabled>Pošalji poruku</button>
+      <div role="status"></div>
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    </form>}
+  </div>
+</Site>
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact");
+  if (form) {
+    const button = form.querySelector("button")!;
+    const status = form.querySelector<HTMLElement>("[role=status]")!;
+    button.disabled = false;
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const fields = Object.fromEntries(new FormData(form));
+      if (!fields["cf-turnstile-response"]) {
+        status.textContent = "Dovršite sigurnosnu provjeru ili nam pišite e-mailom.";
+        return;
+      }
+      button.disabled = true;
+      status.textContent = "Šaljemo poruku…";
+      try {
+        const response = await fetch(form.action, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(fields)});
+        if (response.status === 400) status.textContent = "Provjerite sva polja i e-mail adresu.";
+        else if (response.status === 403) status.textContent = "Ponovite sigurnosnu provjeru.";
+        else if (response.ok && (await response.json()).ok) {
+          form.reset();
+          status.textContent = "Hvala! Vaša je poruka poslana.";
+        } else throw new Error();
+      } catch {
+        status.textContent = "Slanje nije potvrđeno. Pokušajte ponovno ili pišite na contact@squash.place.";
+      } finally {
+        button.disabled = false;
+        (window as any).turnstile?.reset(".cf-turnstile");
+      }
+    });
+  }
+</script>
+<style>
+  .contact { display:grid; grid-template-columns: 2fr 3fr; gap:var(--gap); max-width:1100px; margin:clamp(2rem,6vw,5rem) auto; }
+  h1 { font-size:clamp(2rem,3.8vw,3rem); letter-spacing:-.05em; }
+  p { line-height:1.6; margin:1.2rem 0; color:var(--muted); }
+  a { font-weight:700; }
+  form,label { display:grid; gap:1.15rem; min-width:0; }
+  form { background:var(--soft); border-radius:var(--radius); padding:clamp(1rem,3vw,2.4rem); }
+  label { font-size:.94rem; font-weight:650; gap:.45rem; }
+  input,textarea { width:100%; min-width:0; font:inherit; font-size:1rem; font-weight:450; padding:.8rem; border:1px solid #838c96; border-radius:8px; resize:vertical; }
+  button { justify-self:start; border:none; cursor:pointer; }
+  button:disabled { opacity:.65; cursor:wait; }
+  [role=status]:empty { display:none; }
+  @media(max-width:50rem) { .contact { grid-template-columns:minmax(0,1fr); } button { width:100%; } }
+  @media(max-width:22rem) { form { padding-inline:0; background:white; } }
+</style>

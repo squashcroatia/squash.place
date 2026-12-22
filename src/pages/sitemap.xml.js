@@ -9,7 +9,7 @@ export function GET({site,locals}) {
   const articles = locals.portal?.articles ?? archive;
   const paths = [
     "/", "/vijesti/", "/hrvatska/", "/svijet/", "/juniori/", "/lige/", "/kalendar/",
-    "/hrvatska/squash-tereni/", "/media/", "/fotografije/", "/profili/",
+    "/hrvatska/squash-tereni/", "/media/", "/fotografije/", "/profili/", "/kontakt/",
     ...(!locals.portal || locals.portal.guide ? ["/za-pocetnike/"] : []),
     "/squash/", ...guides(locals.portal).map(g=>g.href),
     ...rankingPages.map(p=>"/ranking/"+p.slug+"/"),

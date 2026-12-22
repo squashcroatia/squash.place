@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 
 // Samo postavljanje adrese ne uključuje indeksiranje testnog izdanja.
 export default defineConfig({
-  vite: { define: { "import.meta.env.PORTAL_LIVE": "false" } },
+  vite: { build: { rollupOptions: { external: ["cloudflare:workers"] } }, define: { "import.meta.env.PORTAL_LIVE": "false" } },
   site: process.env.SITE_URL || "https://squash.place",
   integrations: [{
     name: "test-sitemap",

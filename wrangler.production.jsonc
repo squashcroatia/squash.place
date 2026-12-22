@@ -10,6 +10,7 @@
     { "pattern": "squash.place/*", "zone_name": "squash.place" }
   ],
   "observability": {"enabled":true,"logs":{"enabled":true,"invocation_logs":false}},
+  "send_email": [{ "name": "CONTACT_EMAIL", "destination_address": "contact@squash.place" }],
   "assets": {
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash"
