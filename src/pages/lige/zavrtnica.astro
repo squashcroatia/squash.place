@@ -5,8 +5,8 @@ import LeagueProfile from "../../components/LeagueProfile.astro";
 import LeagueRules from "../../components/LeagueRules.astro";
 import LeagueGames from "../../components/LeagueGames.astro";
 import {getLeague,hub,profile,period,season,movement,percent,difference} from "../../league.js";
-const data=await getLeague();
 const query=Astro.url.searchParams;
+const data=query.get("prikaz")==="pravila" && !query.get("igrac") ? null : await getLeague();
 const tabs={poredak:"Mjesečni poredak",sezona:"Sezona",rezultati:"Rezultati",statistika:"Statistika",pravila:"Pravila lige"};
 const player=data?.table.find(p=>p.id===Number(query.get("igrac")));
 const view=player?"profil":Object.keys(tabs).find(k=>k===query.get("prikaz"))||"poredak";
@@ -112,6 +112,9 @@ h2{font-size:clamp(1.45rem,3vw,2rem);margin-bottom:1rem}
 summary{font-size:1.2rem;font-weight:720;padding:1rem 0;text-transform:capitalize}
 .notice{background:var(--soft);border-radius:var(--radius);padding:1.4rem;line-height:1.65;margin:1rem 0}
 .rank{font-size:.88em;color:var(--muted);white-space:nowrap}
+@media(max-width:28rem){
+  header p{flex-basis:100%}
+}
 @media(max-width:44rem){
   .league{margin:.15rem auto 1rem}
   header{margin:0 0 .45rem;padding:.65rem .85rem}

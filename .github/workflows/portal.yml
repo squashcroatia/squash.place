@@ -82,6 +82,10 @@ jobs:
       - run: node scripts/ci-seo.mjs "$STAGE"
       - run: node scripts/ci-public.mjs "$STAGE"
       - run: node scripts/check-admin.mjs "$STAGE"
+      - name: Lighthouse na pet testnih stranica
+        run: |
+          npm ci --prefix .github/performance --ignore-scripts --no-audit --no-fund
+          node .github/performance/audit.mjs
       - run: echo "Pregledaj [$GITHUB_SHA]($STAGE) prije odobrenja objave na obje domene." >> "$GITHUB_STEP_SUMMARY"
   release:
     name: ${{ inputs.rollback && format('Povrat na {0}', inputs.rollback) || 'Objava na squash.place i liga.squash.place' }}

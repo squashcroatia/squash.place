@@ -127,6 +127,12 @@ const directory = "/hrvatska/squash-tereni/";
   .nav-toggle, nav .mobile-directory { display: none; }
   .masthead :global(:focus-visible) { outline-color: var(--volt); outline-offset: -2px; }
   .masthead .button:focus-visible { outline-color: white; outline-offset: 3px; }
+  /* Reserve the collapsed menu before the deferred handlers run. Without
+     scripting the full list of links stays accessible. */
+  @media (max-width: 70rem) and (scripting: enabled) {
+    .actions:has(.nav-toggle[aria-expanded=false]) + nav { display: none; }
+    .masthead .nav-toggle { display: grid; width: 44px; height: 44px; place-content: center; margin-inline-end: -8px; }
+  }
   @media (max-width: 70rem) {
     .bar { min-height: 66px; flex-wrap: wrap; gap: 0 .4rem; padding-block: .6rem; }
     .actions { gap: .55rem; order: 0; }
@@ -134,7 +140,7 @@ const directory = "/hrvatska/squash-tereni/";
     .nav-toggle span { width: 21px; height: 2px; background: white; box-shadow: 0 -7px white, 0 7px white; }
     .nav-toggle[aria-expanded=true] span { transform: rotate(45deg); box-shadow: none; }
     .nav-toggle[aria-expanded=true] span::after { content: ""; display: block; height: 100%; background: white; transform: rotate(90deg); }
-    [data-interactive] .actions:has([aria-expanded=false]) + nav { display: none; }
+    [data-interactive] .actions:has(.nav-toggle[aria-expanded=false]) + nav { display: none; }
     nav { flex-basis: 100%; display: grid; gap: 0; padding-block: .5rem; }
     nav > a, summary { min-height: 48px; border-top: 1px solid #ffffff24; justify-content: space-between; }
     nav > [aria-current]::after, summary.active::after { display: none; }

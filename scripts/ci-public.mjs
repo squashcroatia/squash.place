@@ -29,7 +29,24 @@ try {
     assert.ok(await page.locator("h1").count(),url);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),url);
   }
-  for(const path of ["/","/vijesti/","/kalendar/","/za-pocetnike/"]) await visit(site+path);
+  await visit(site+"/");
+  const menu=page.locator(".nav-toggle");
+  assert.ok(await menu.isVisible());
+  assert.ok(!await page.locator("#rubrike").isVisible());
+  await menu.click();
+  await page.locator("#rubrike").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("#rubrike").waitFor({state:"hidden"});
+  await page.evaluate(()=>document.fonts.ready);
+  const fonts=await page.evaluate(()=>performance.getEntriesByType("resource")
+    .filter(r=>r.name.includes(".woff2")).map(r=>new URL(r.name).pathname));
+  assert.ok(fonts.some(f=>f.includes("inter-central")),fonts.join(", "));
+  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:375,height:812}});
+  await plain.route("**/*",route=>new URL(route.request().url()).origin===site?route.continue():route.abort());
+  await plain.goto(site+"/",{waitUntil:"domcontentloaded"});
+  assert.ok(await plain.locator("#rubrike").isVisible());
+  await plain.close();
+  for(const path of ["/vijesti/","/kalendar/","/za-pocetnike/"]) await visit(site+path);
   await page.locator('label[for="servis-left"]').click();
   assert.ok(await page.locator("#servis-left").isChecked());
   await visit(site+"/squash/");

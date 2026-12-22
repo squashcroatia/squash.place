@@ -80,6 +80,7 @@ import Icon from "./Icon.astro";
   input.addEventListener("input", filter);
 </script>
 <style>
+  @media (scripting: enabled) { .open-search[hidden] {display:grid !important;visibility:hidden} }
   button { display: grid; place-items: center; width: 44px; height: 44px; }
   .open-search:hover { color: var(--volt); }
   dialog {

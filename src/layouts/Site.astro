@@ -1,6 +1,8 @@
 ---
 import "@fontsource-variable/inter";
 import "../styles/site.css";
+import latinFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import centralFont from "../styles/inter-central.woff2?url";
 import {breadcrumbs,profileEntity} from "../seo.js";
 import Brand from "../components/Brand.astro";
 import {hub,leaguePath,production} from "../domains.js";
@@ -40,6 +42,10 @@ const schema = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={centralFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    {(!Astro.url.pathname.startsWith("/lige/") && (article || Astro.url.pathname==="/" || Astro.locals.portal?.lead)) &&
+      <link rel="preconnect" href="https://cdn.sanity.io" />}
     <meta name="robots" content={!production || hidden ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#101419" />
