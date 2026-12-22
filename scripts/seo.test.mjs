@@ -106,3 +106,44 @@ test("Datum izmjene se ne izvodi iz trenutka izgradnje",()=>{
   assert.equal(xml.match(/<lastmod>/g).length,1);
   assert.ok(xml.includes("<lastmod>2026-01-02T00:00:00.000Z</lastmod>"));
 });
+
+import {imageObject,indexPhotos,photoText} from "../src/image-seo.js";
+import {asPhoto} from "../src/sanity.js";
+test("Slike u sitemapu, izrez i uklanjanje duplikata, ilustracija i probnih slika",()=>{
+  const photo=asPhoto({ref:"image-abc-2400x1200-webp",alt:"Teren",crop:{left:0.1,right:0.1},credit:"Fotografija. Paul Harries / PSA World Championships"});
+  const other=asPhoto({ref:"image-xyz-360x540-jpg",alt:"Medalje",credit:"Organizator"});
+  const story={slug:"test",photo,inlinePhotos:[other,photo],galleryPhotos:[{...other,previewOnly:true,src:"private"},{...other,src:"illustration",ai:true}]};
+  const urls=indexPhotos(story);
+  assert.deepEqual(urls,[photo,other]);
+  const obj=imageObject(photo);
+  assert.equal(obj.creator.name,"Paul Harries");
+  assert.equal(obj.width,1600);
+  assert.equal(obj.height,1000);
+  assert.equal(imageObject(other).creator,undefined);
+  const xml=portalMap(["/vijesti/test/"],[story],"https://example.org");
+  assert.equal(xml.match(/<image:loc>/g).length,2);
+  assert.ok(xml.includes("&amp;rect=240,0,1920,1200") && !xml.includes("private") && !xml.includes("illustration"));
+});
+test("Ispravak opisa ne zamjenjuje nove podatke urednika",()=>{
+  const ref="image-fba704ae5d0167ae24ddfbf7c06d1923129e7fde-960x1533-webp";
+  assert.match(photoText(ref,"LA 2028 logo","").alt,/olimpijskih krugova/);
+  assert.deepEqual(photoText(ref,"Novi opis","Novi potpis"),{alt:"Novi opis",caption:"Novi potpis"});
+});
+
+import {referralVisit} from "../src/crawler.js";
+import {destinations,inspect} from "./visibility.mjs";
+test("Dolasci s tražilica i AI servisa bez korisničkih upita i privatnih stranica",()=>{
+  const html=new Response("",{headers:{"content-type":"text/html"}});
+  const via=(referer,path="/kalendar/",ua="Browser")=>referralVisit(new Request("https://example.org/",{headers:{referer,"user-agent":ua}}),path,html);
+  assert.deepEqual(via("https://www.google.hr/search?q=privatno"),{event:"portal_referral",channel:"Google",path:"/kalendar/"});
+  assert.equal(via("https://chatgpt.com/c/abc").channel,"ChatGPT");
+  for(const path of ["/admin/","/lige/zavrtnica/","/pretraga/"]) assert.equal(via("https://bing.com/",path),undefined);
+  assert.equal(via("https://google.com.example.org/"),undefined);
+  assert.equal(via("https://bing.com/","/","Googlebot"),undefined);
+});
+test("Izvještaj prepoznaje stvarne poveznice i izdvaja neuspješne odgovore",async()=>{
+  const href="https://example.org";
+  assert.deepEqual(destinations('<a href="https://squash.place/lige/?q=1">A</a><a href="//squash.place/lige/#x">B</a><a href="https://squash.place.example.org/">C</a>',href),["squash.place/lige/"]);
+  assert.match(await inspect({href},async()=>new Response(null,{status:403})),/403/);
+  assert.match(await inspect({href},async()=>new Response("<html></html>",{headers:{"content-type":"text/html"}})),/ručno/);
+});

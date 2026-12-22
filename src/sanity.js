@@ -1,3 +1,4 @@
+import {photoText} from "./image-seo.js";
 import {topicFor,topics,firstVisit} from "./guides.js";
 import { fragment } from "./search.js";
 import { articleSources, articleTags, orderedResults } from "./news-format.js";
@@ -21,10 +22,11 @@ const imageFields = '{alt,credit,hotspot,crop,"ref":asset._ref,"file":asset->{or
 // Request the full Portable Text, sources and results only for the open article.
 // Parameters are encoded as JSON values, never interpolated into the GROQ expression.
 const storyAddress = 'coalesce(slug.current,"clanak-"+_id)';
-const articlesQuery = '*[_type=="article" && defined(title)] | order(coalesce(publishedAt,_createdAt) desc,_id asc){'+
+const articlesQuery = (images=false) => '*[_type=="article" && defined(title)] | order(coalesce(publishedAt,_createdAt) desc,_id asc){'+
   '_id, _updatedAt, title, "slug":'+storyAddress+', category, tags, excerpt, publishedAt, eventDate, _createdAt, author,'+
   'mainImage'+imageFields+', "text":pt::text(body), "resultPlayers":results[].player,'+
-  storyAddress+' == $detail => {body, results[]{player,division,placement}, sources[]{label,url}, photoGalleryUrl, gallery[]'+imageFields+',seoTitle,seoDescription}}';
+  (images ? '"body":body[_type=="image"]{_type,asset,alt,credit,crop},gallery[]'+imageFields+' }' :
+  storyAddress+' == $detail => {body, results[]{player,division,placement}, sources[]{label,url}, photoGalleryUrl, gallery[]'+imageFields+',seoTitle,seoDescription}}');
 const courtsQuery = '*[_type=="court" && defined(title)]{_id,title,city,address,phone,email,description,website,"slug":slug.current}';
 const mediaQuery = '*[_type=="mediaSource" && defined(title)] | order(group asc,title asc){title,group,description,url}';
 
@@ -66,7 +68,7 @@ export function asPhoto(image, coverSlug) {
   const name = Object.keys(portfolio).find(key=>portfolio[key]===image.ref);
   const info = Object.hasOwn(photoInfo,name) ? photoInfo[name] : null;
   const credit = image.credit || file.creditLine || "";
-  const ai = /AI ilustracija/i.test([file.creditLine,credit].join(" "));
+  const ai = !!info?.illustration || /AI ilustracija|umjetnom inteligencijom/i.test([file.creditLine,credit].join(" "));
   // Keep the Studio selection only for the specified article and catalog image.
   const selectedCover = name && publishedCovers[coverSlug] === name;
   const previewOnly = (Boolean(info?.previewOnly) && !selectedCover) || /samo za testni pregled/i.test(credit);
@@ -80,7 +82,7 @@ export function asPhoto(image, coverSlug) {
   const source = safeUrl(file.source?.url) || info?.source;
   const src = base+"?auto=format&fit=max"+rect;
   return {ref:image.ref,src:src+"&w="+Math.min(1600,width),sanitySrc:src,width,height,
-    alt:image.alt || info?.alt || "", caption:credit.replace(/ · Samo za testni pregled$/i,""),
+    ...photoText(image.ref,image.alt?.trim() || info?.alt || "",credit.replace(/ · Samo za testni pregled$/i,"").trim()),
     source, licenseUrl:info?.licenseUrl, previewOnly, ai,
     focusX:image.hotspot ? dim(image.hotspot.x,100) : info?.focusX,
     focusY:image.hotspot ? dim(image.hotspot.y,100) : info?.focusY};
@@ -93,6 +95,10 @@ export function photoCatalog(portal) {
     if (article?.photo.ref) catalog.set(article.photo.ref,article.photo);
   }
   return [...catalog.values()];
+}
+
+export function inlinePhoto(block) {
+  return asPhoto({...block,ref:block.asset?._ref});
 }
 
 export function edition(rows) {
@@ -124,6 +130,7 @@ export function edition(rows) {
       featured:d.tags?.some(s=>s?.toLowerCase()==="istaknuto"), author:d.author,
       paragraphs, body:d.body, photo, minutes:Math.max(1, Math.ceil((d.text||"").trim().split(/\s+/).length/150)),
       results:orderedResults(d.results), gallery:safeUrl(d.photoGalleryUrl),
+      inlinePhotos:(d.body || []).filter(b=>b._type==="image").map(inlinePhoto).filter(Boolean),
       galleryPhotos:(d.gallery||[]).map(image=>asPhoto(image)).filter(Boolean),
       sources:articleSources(d.sources ?? []).flatMap(s=>safeUrl(s.url) ? [{name:s.label || s.url,url:safeUrl(s.url)}] : []),
       seoTitle:d.seoTitle,seoDescription:d.seoDescription,
@@ -163,10 +170,12 @@ export async function forPage(path,request=fetch) {
   const search = path==="/pretraga.json" || path==="/pretraga/";
   const cityPage = !topic && path!=="/squash/" && path.startsWith("/squash/");
   const articles = path==="/rss.xml" || path==="/squash/" || cityPage || !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
-  const includeCourts = !!story || cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
+  const includeCourts = path==="/za-klubove/" || !!story || cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
   const media = path==="/media/" || path==="/media-clanci/";
   const fields = [];
-  if (articles) fields.push('"news":'+articlesQuery);
+  if (articles) {
+    fields.push('"news":'+articlesQuery(path==="/sitemap.xml"));
+  }
   if (includeCourts) fields.push('"courts":'+courtsQuery);
   if (media) fields.push('"media":'+mediaQuery);
   if (!fields.length) return {};
