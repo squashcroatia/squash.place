@@ -95,8 +95,10 @@ for (const [index, block] of body.entries()) {
   if (!match) return null;
   const [, id, width, height, format] = match;
   const src = `https://cdn.sanity.io/images/lcj9mo6y/production/${id}-${width}x${height}.${format}?w=1320&fit=max&auto=format`;
+  const widths=[...new Set([360,540,720,960,1320].map(w=>Math.min(w,Number(width))))];
   return <figure>
-    <img src={src} width={Number(width)} height={Number(height)} alt={part.alt ?? ""} loading="lazy" decoding="async" />
+    <img src={src} srcset={widths.map(w=>src.replace("w=1320","w="+w)+" "+w+"w").join(", ")}
+      sizes="(max-width: 760px) 92vw, 750px" width={Number(width)} height={Number(height)} alt={part.alt ?? ""} loading="lazy" decoding="async" />
     {part.credit && <figcaption>{part.credit}</figcaption>}
   </figure>;
 })}

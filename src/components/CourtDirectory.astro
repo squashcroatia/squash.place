@@ -222,6 +222,10 @@ const phoneLink = number => `tel:${number.replace(/[^+\d]/g, "")}`;
   .compact .courts-controls {grid-template-columns: minmax(0,12rem);margin-bottom:1rem}
   .local .court-layout .court-grid:has(>article:only-child) {grid-template-columns:1fr}
   .local .court-grid {align-content:start}
+  @media (scripting: enabled) {
+    .courts-controls[hidden] {display:grid !important;visibility:hidden}
+    .courts-directory:not(.compact) .results-bar[hidden] {display:flex !important;visibility:hidden}
+  }
   .courts-directory { max-width: none; }
   .courts-controls {
     display: grid;

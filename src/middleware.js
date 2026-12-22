@@ -1,7 +1,7 @@
 import {topicFor,guideURL} from "./guides.js";
 import { defineMiddleware } from "astro:middleware";
 import { forPage, oldGuides, guideSlug } from "./sanity.js";
-import { resolveDomain, adminPath, production, portalOrigin } from "./domains.js";
+import { resolveDomain, leaguePath, adminPath, production, portalOrigin } from "./domains.js";
 import { leagueOrigin as database } from "./league-config.js";
 
 export const onRequest = defineMiddleware(async (context,next)=>{
@@ -34,7 +34,9 @@ export const onRequest = defineMiddleware(async (context,next)=>{
     headers["Content-Security-Policy"]="default-src 'self'; connect-src 'self' "+database+"; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'";
   }
   try {
-    if (path!==adminPath) context.locals.portal=await forPage(path);
+    // Only the player detail renders news. Standings and results use Supabase alone.
+    if (path===leaguePath && !context.url.searchParams.get("igrac")) context.locals.portal={};
+    else if (path!==adminPath) context.locals.portal=await forPage(path);
   } catch (error) {
     console.error("Sanity:", error.message);
     return new Response("Vijesti su privremeno nedostupne. Pokušaj ponovno za nekoliko trenutaka.", {
