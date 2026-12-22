@@ -50,6 +50,7 @@ for(const slug of ["franka-vidovic","martin-kegel","dora-rezic","igor-levak","pa
   assert.match(res.headers.get("x-robots-tag"),/noindex/);
   await res.body?.cancel();
 }
+assert.ok(paths.includes("/za-klubove/") && search.includes('"/za-klubove/"'));
 const guidePaths=topics.map(t=>guideURL(t.slug));
 assert.ok(paths.includes("/squash/") && search.includes('"/squash/"'));
 const [hub]=await get("/squash/");
@@ -114,6 +115,13 @@ async function worker(){
       assert.equal(data["@type"],"Article",path);
       assert.equal(data.breadcrumb.itemListElement.at(-2).item,site+"/squash/",path);
       assert.ok(nodes.some(n=>n.tag==="h2") && data.headline && data.author,path);
+    }
+    if(path==="/za-klubove/"){
+      for(const {item} of data.mainEntity.itemListElement){
+        const u=new URL(item.url);
+        assert.ok(u.origin===site && paths.includes(u.pathname) && find("a","href",u.pathname),item.url);
+      }
+      assert.ok(data.mainEntity.numberOfItems>4);
     }
     if(path==="/kalendar/") for(const n of nodes) if(n.id) calendarIds.add(n.id);
     const links=nodes.filter(n=>n["data-related"]).map(n=>n["data-related"]);

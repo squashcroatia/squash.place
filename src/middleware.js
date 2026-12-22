@@ -1,4 +1,4 @@
-import {crawlerVisit} from "./crawler.js";
+import {crawlerVisit,referralVisit} from "./crawler.js";
 import {topicFor,guideURL} from "./guides.js";
 import { defineMiddleware } from "astro:middleware";
 import { forPage, oldGuides, guideSlug } from "./sanity.js";
@@ -46,7 +46,7 @@ export const onRequest = defineMiddleware(async (context,next)=>{
   }
   const response = await next(rewrite ? new URL(rewrite+context.url.search,context.url) : undefined);
   for (const [k,v] of Object.entries(headers)) response.headers.set(k,v);
-  const visit=crawlerVisit(context.request,path,response);
+  const visit=crawlerVisit(context.request,path,response) ?? referralVisit(context.request,path,response);
   if(visit) console.log(visit);
   return response;
 });

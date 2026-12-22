@@ -11,6 +11,7 @@ import { profiles, types } from "../profiles.js";
 export function GET({locals}) {
   const {articles,courts,guide} = locals.portal ?? {articles:archive,courts:locations};
   const links = [
+    {title:"Za klubove i organizatore",href:"/za-klubove/",keywords:"najava turnira suradnja rezultati raspis klubovi savezi"},
     { title:"Liga Zavrtnica", href:hub, keywords:"Zagreb igrači rezultati raspored poredak lige" },
     { title: "Squash tereni u Hrvatskoj", href: "/hrvatska/squash-tereni/", keywords: "pronađi teren rezervacija" },
     { title: "Kalendar squash natjecanja", href: "/kalendar/", keywords: "turniri prvenstva" },

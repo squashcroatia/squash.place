@@ -1,0 +1,73 @@
+---
+import Site from "../layouts/Site.astro";
+import {courtCities} from "../court-cities.js";
+import {sources} from "../outreach.js";
+import {itemList} from "../seo.js";
+import "../styles/services.css";
+const cities=courtCities(Astro.locals.portal?.courts);
+const links=[
+  ["Kalendar natjecanja","/kalendar/"],
+  ["Lige u Hrvatskoj","/lige/"],
+  ["Squash tereni u Hrvatskoj","/hrvatska/squash-tereni/"],
+  ["Klubovi i natjecanja","/profili/"],
+  ...cities.map(c=>["Squash "+c.where,c.href])
+];
+const items=itemList(links.map(([name,path])=>({"@type":"WebPage",name,url:new URL(path,Astro.site ?? Astro.url).href})));
+---
+<Site title="Za squash klubove i organizatore turnira — Squash.place" description="Poveznice na squash terene po gradovima, lige i kalendar za klupske stranice te upute za pripremu najava i rezultata turnira." items={items}>
+  <div class="service-page">
+    <header class="service-head">
+      <h1>Za klubove i organizatore</h1>
+      <p>Uz poziv na turnir priložite poveznicu na terene u gradu domaćinu. Gostujući igrači tako mogu pronaći dvoranu i provjeriti kako rezervirati termin za trening.</p>
+    </header>
+    <section>
+      <div class="section-title"><h2>Poveznice za klupske stranice</h2></div>
+      <p>Odaberite stranicu za pregled ili kopirajte njezinu adresu za objavu u najavi, biltenu ili klupskoj grupi.</p>
+      <ul class="resources">
+        {links.map(([label,href])=><li><a href={href}>{label}</a><button type="button" hidden aria-label={"Kopiraj poveznicu za " + label}>Kopiraj</button></li>)}
+      </ul>
+      <div role="status" aria-live="polite"></div>
+    </section>
+    <section>
+      <div class="section-title"><h2>Što pripremiti za najavu i izvještaj</h2></div>
+      <p><strong>Prije turnira</strong> navedite puni naziv natjecanja, datum, adresu dvorane, kategorije, rok za prijavu i poveznicu na službeni raspis. Ako se termin promijeni, ažurirajte raspis i jasno istaknite novi datum.</p>
+      <p><strong>Nakon turnira</strong> priložite službeni konačni poredak po kategorijama i rezultate finala po setovima. Uz fotografiju navedite koga prikazuje, ime autora i dopuštenje za objavu.</p>
+      <p>Najnovije vijesti dostupne su i putem <a href="/rss.xml">RSS kanala</a>. Pri prenošenju vijesti navedite izvor i povežite naslov s izvornim člankom.</p>
+    </section>
+    <section>
+      <div class="section-title"><h2>Gdje provjeriti podatke</h2></div>
+      <ul class="resources">{sources.map(s=><li><a href={s.href}>{s.name} ↗<small>{s.label}</small></a></li>)}</ul>
+    </section>
+  </div>
+</Site>
+<script>
+  for(const button of document.querySelectorAll<HTMLButtonElement>(".resources button")){
+    const link=button.parentElement?.querySelector("a");
+    if(!link || !navigator.clipboard?.writeText) continue;
+    button.hidden=false;
+    button.addEventListener("click",async()=>{
+      const status=document.querySelector<HTMLElement>(".service-page [role=status]");
+      try{
+        await navigator.clipboard.writeText(link.href);
+        button.textContent="Kopirano";
+        if(status) status.textContent="Kopirana poveznica za "+link.textContent;
+        setTimeout(()=>button.textContent="Kopiraj",2200);
+      }catch{
+        if(status) status.textContent="Ručno kopirajte adresu "+link.href;
+        button.textContent="Kopiraj ručno";
+      }
+    });
+  }
+</script>
+<style>
+  section {margin-top:2.4rem}
+  p {line-height:1.6; max-width:76ch}
+  .resources {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:0 2rem;padding:0;list-style:none}
+  li {display:flex;align-items:center;justify-content:space-between;gap:.7rem;border-bottom:1px solid var(--line);padding:.5rem 0}
+  li a {font-weight:680;line-height:1.45;text-decoration:none;padding:.55rem 0}
+  li a:hover {text-decoration:underline}
+  small {display:block;font-weight:450;color:var(--muted)}
+  button {min-height:44px;background:var(--soft);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .8rem;font:inherit;color:inherit;cursor:pointer;font-size:.85rem}
+  button:hover {border-color:var(--ink)}
+  [role=status] {overflow-wrap:anywhere;font-size:.85rem;color:var(--muted)}
+</style>
