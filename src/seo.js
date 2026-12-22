@@ -1,3 +1,4 @@
+import {indexPhotos} from "./image-seo.js";
 import {fragment} from "./search.js";
 
 export function itemList(items) {
@@ -39,6 +40,7 @@ export function breadcrumbs(url, title, article, profile) {
 
 export const escapeXml = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 export function portalMap(paths, articles, site, now=Date.now(), extra=[]) {
+  const pages=new Map([...articles.map(a=>["/vijesti/"+a.slug+"/",a]),...extra.map(([path,,story])=>[path,story])]);
   const dates=new Map([...articles.map(a=>["/vijesti/"+a.slug+"/",a.modified]),...extra]);
   const recent=new Map(articles.filter(a=>{
     const time=Date.parse(a.publishedAt);
@@ -51,7 +53,9 @@ export function portalMap(paths, articles, site, now=Date.now(), extra=[]) {
       "<news:title>"+escapeXml(article.title)+"</news:title></news:news>" : "";
     const date=dates.get(path);
     const lastmod=Date.parse(date)<=now ? "<lastmod>"+new Date(date).toISOString()+"</lastmod>" : "";
-    return "<url><loc>"+escapeXml(new URL(path,site).href)+"</loc>"+lastmod+news+"</url>";
+    const images=indexPhotos(pages.get(path)).slice(0,1000).map(p=>
+      "<image:image><image:loc>"+escapeXml(p.src)+"</image:loc></image:image>").join("");
+    return "<url><loc>"+escapeXml(new URL(path,site).href)+"</loc>"+lastmod+news+images+"</url>";
   });
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'+entries.join("\n")+"\n</urlset>";
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'+entries.join("\n")+"\n</urlset>";
 }
