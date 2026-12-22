@@ -14,6 +14,18 @@ if (prod) {
 }
 const browser = await chromium.launch({channel:"chrome"});
 try {
+  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:375,height:812},serviceWorkers:"block"});
+  await plain.route("**/*",route=>["document","stylesheet"].includes(route.request().resourceType()) && new URL(route.request().url()).origin===site ? route.continue() : route.abort());
+  const feed=await (await fetch(site+"/rss.xml")).text();
+  const first=feed.match(/<guid>.*?(\/vijesti\/[^/]+\/)<\/guid>/)?.[1];
+  assert.ok(first);
+  for(const path of ["/",first,"/za-pocetnike/","/squash/zagreb/","/kalendar/"]){
+    assert.equal((await plain.goto(site+path)).status(),200,path);
+    assert.ok(await plain.locator(path==="/"?"#rubrike":"h1").first().isVisible(),path);
+    assert.ok((await plain.locator("main").innerText()).length>120,path);
+  }
+  await plain.close();
+  console.log("Bez JavaScripta OK",first);
   const page = await browser.newPage({viewport:{width:375,height:812},serviceWorkers:"block"});
   const errors = [];
   page.on("pageerror", e=>errors.push(e.message));
@@ -41,11 +53,6 @@ try {
   const fonts=await page.evaluate(()=>performance.getEntriesByType("resource")
     .filter(r=>r.name.includes(".woff2")).map(r=>new URL(r.name).pathname));
   assert.ok(fonts.some(f=>f.includes("inter-central")),fonts.join(", "));
-  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:375,height:812}});
-  await plain.route("**/*",route=>new URL(route.request().url()).origin===site?route.continue():route.abort());
-  await plain.goto(site+"/",{waitUntil:"domcontentloaded"});
-  assert.ok(await plain.locator("#rubrike").isVisible());
-  await plain.close();
   for(const path of ["/vijesti/","/kalendar/","/za-pocetnike/"]) await visit(site+path);
   await page.locator('label[for="servis-left"]').click();
   assert.ok(await page.locator("#servis-left").isChecked());

@@ -116,7 +116,8 @@ export function edition(rows) {
     const isLink=tag=>/^poveži:/i.test(tag);
     const article = {
       slug:d.slug, title:d.title, summary:d.excerpt ?? paragraphs[0]?.slice(0,240) ?? "",
-      category, section, date, publishedAt:d.publishedAt, dateLabel:dateFormat.format(new Date(date)), order:dated,
+      category, section, date, publishedAt:d.publishedAt,
+      modified:Date.parse(d._updatedAt)>=Date.parse(dated) && Date.parse(d._updatedAt)<=Date.now() ? d._updatedAt : undefined, dateLabel:dateFormat.format(new Date(date)), order:dated,
       tags:tags.filter(tag=>!isLink(tag)),
       relatedPaths:tags.filter(isLink).map(tag=>tag.slice(tag.indexOf(":")+1).trim()),
       carouselPosition:carouselTag ? Number(carouselTag.at(-1)) : undefined,
@@ -128,7 +129,7 @@ export function edition(rows) {
       seoTitle:d.seoTitle,seoDescription:d.seoDescription,
     };
     if (d.slug===guideSlug) guide=firstVisit(article);
-    else if (topicFor(d.slug)) guides.push({...article,modified:d._updatedAt});
+    else if (topicFor(d.slug)) guides.push(article);
     else if (d.slug.startsWith("vodic-") || d.tags?.includes("Squash vodič")) continue;
     else news.push(article);
   }
@@ -161,7 +162,7 @@ export async function forPage(path,request=fetch) {
   const detail = topic ? "vodic-"+topic.slug : path==="/za-pocetnike/" ? guideSlug : story || "";
   const search = path==="/pretraga.json" || path==="/pretraga/";
   const cityPage = !topic && path!=="/squash/" && path.startsWith("/squash/");
-  const articles = path==="/squash/" || cityPage || !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
+  const articles = path==="/rss.xml" || path==="/squash/" || cityPage || !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
   const includeCourts = !!story || cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
   const media = path==="/media/" || path==="/media-clanci/";
   const fields = [];

@@ -11,10 +11,11 @@ const league = await getLeague();
 
 const previewSize = 4;
 ---
-<Site items={itemList(calendarGroups.flatMap(group=>group.events.map(e=>({"@type":"Thing",name:e.name,description:e.city+" · "+e.type}))))} title="Kalendar squash natjecanja — Squash.place" description="Turniri u Hrvatskoj, europski juniorski i Masters ciklus, velika prvenstva i vodeći turniri PSA Toura.">
+<Site items={itemList(calendarGroups.flatMap(group=>group.events.map(e=>({"@type":"Thing",name:e.name,isPartOf:e.profile ? {"@id":new URL(e.profile,Astro.site ?? Astro.url).href+"#entity"} : undefined,description:e.city+" · "+e.type}))))} title="Kalendar squash natjecanja — Squash.place" description="Turniri u Hrvatskoj, europski juniorski i Masters ciklus, velika prvenstva i vodeći turniri PSA Toura.">
   <div class="service-page">
     <header class="service-head">
       <h1>Kalendar squash natjecanja</h1>
+      <p>Kalendar obuhvaća domaće turnire, europska juniorska i Masters natjecanja te najveće turnire PSA Toura. U svakoj su skupini turniri poredani po datumu.</p>
       <nav aria-label="Skupine turnira">
         {calendarGroups.map(group => <a href={`#${group.id}`}>{group.label}</a>)}
         {league&&<a href="#zavrtnica">Liga Zavrtnica</a>}

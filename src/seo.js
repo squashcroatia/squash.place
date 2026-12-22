@@ -6,14 +6,17 @@ export function itemList(items) {
   }))};
 }
 
+const courtId=(court,site)=>new URL("/hrvatska/squash-tereni/#"+fragment(court.name),site).href;
+
 export function profileEntity(profile, url) {
   const type = {klubovi:"SportsOrganization", natjecanja:"Thing"}[profile.type];
-  return {"@type":type, "@id":url+"#entity", url, name:profile.name};
+  return {"@type":type, "@id":url+"#entity", url, name:profile.name, description:profile.description,
+    ...(profile.court && {location:{"@type":"SportsActivityLocation","@id":courtId(profile.court,url),name:profile.court.name}})};
 }
 
 export function courtList(courts, site, path="/hrvatska/squash-tereni/") {
   return itemList(courts.map(c=>({
-    "@type":"SportsActivityLocation", name:c.name,
+    "@type":"SportsActivityLocation", "@id":courtId(c,site), name:c.name,
     telephone:c.phone || undefined, url:new URL(path+"#"+fragment(c.name),site).href,
     address:{"@type":"PostalAddress",addressCountry:"HR",addressLocality:c.city,
       streetAddress:c.address,postalCode:c.postal || undefined}
@@ -34,8 +37,9 @@ export function breadcrumbs(url, title, article, profile) {
   }))};
 }
 
-const escapeXml = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-export function portalMap(paths, articles, site, now=Date.now()) {
+export const escapeXml = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+export function portalMap(paths, articles, site, now=Date.now(), extra=[]) {
+  const dates=new Map([...articles.map(a=>["/vijesti/"+a.slug+"/",a.modified]),...extra]);
   const recent=new Map(articles.filter(a=>{
     const time=Date.parse(a.publishedAt);
     return time<=now && time>now-48*3600000;
@@ -45,7 +49,9 @@ export function portalMap(paths, articles, site, now=Date.now()) {
     const news=article ? "<news:news><news:publication><news:name>Squash.place</news:name><news:language>hr</news:language></news:publication>"+
       "<news:publication_date>"+new Date(article.publishedAt).toISOString()+"</news:publication_date>"+
       "<news:title>"+escapeXml(article.title)+"</news:title></news:news>" : "";
-    return "<url><loc>"+escapeXml(new URL(path,site).href)+"</loc>"+news+"</url>";
+    const date=dates.get(path);
+    const lastmod=Date.parse(date)<=now ? "<lastmod>"+new Date(date).toISOString()+"</lastmod>" : "";
+    return "<url><loc>"+escapeXml(new URL(path,site).href)+"</loc>"+lastmod+news+"</url>";
   });
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'+entries.join("\n")+"\n</urlset>";
 }

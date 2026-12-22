@@ -9,7 +9,7 @@ import "../styles/services.css";
   <div class="service-page">
     <header class="service-head">
       <h1>Klubovi i natjecanja</h1>
-      <p>Rezultati, povezane vijesti i informacije za dolazak na teren.</p>
+      <p>U imeniku su klubovi ({profiles.filter(p=>p.type==="klubovi").length}) i natjecanja ({profiles.filter(p=>p.type==="natjecanja").length}). Uz svaki klub navedeni su adresa terena i poveznica na podatke za rezervaciju.</p>
     </header>
     <nav aria-label="Vrste profila">{Object.entries(types).map(([id,name]) => <a class="button" href={`#${id}`}>{name}</a>)}</nav>
     {Object.entries(types).map(([id,name])=>(

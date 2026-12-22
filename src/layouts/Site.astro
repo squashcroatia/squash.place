@@ -15,7 +15,7 @@ import { getImage } from "astro:assets";
 const {
   title = "Squash.place — Squash vijesti iz Hrvatske i svijeta",
   description = "Prati hrvatski i svjetski squash, provjeri PSA ljestvice i kalendar natjecanja te pronađi teren za igru u Hrvatskoj.",
-  article, profile, items,
+  article, profile, items, related=[],
 } = Astro.props;
 const photo = article?.photo ?? Astro.locals.portal?.lead?.photo ?? (Astro.locals.portal ? {src:"/znak.svg",alt:"Squash.place"} : lead.photo);
 const image = imageFor(photo);
@@ -30,6 +30,9 @@ const published = article?.publishedAt || article?.date;
 const schema = {
   "@context":"https://schema.org",
   "@type":article ? (article.section === "za-pocetnike" ? "Article" : "NewsArticle") : items ? "CollectionPage" : Astro.url.pathname === "/" ? "WebSite" : "WebPage",
+  "@id":url.href+(article?"#article":"#page"),
+  ...(url.pathname!=="/" && {isPartOf:{"@type":"WebSite","@id":base.href+"#page",url:base.href,name:"Squash.place"}}),
+  mentions:related.filter(link=>/^\/(klubovi|natjecanja)\//.test(link.href)).map(link=>({"@id":new URL(link.href,base).href+"#entity"})),
   url:url.href, name:article?.title ?? title, description, inLanguage:"hr", publisher,
   ...(article && {headline:article.title, datePublished:published, dateModified:article.modified, articleSection:article.category, author:article.author && article.author!=="Squash.place" ? {"@type":"Person",name:article.author} : publisher,
      image:photo.previewOnly ? undefined : imageUrl.href, mainEntityOfPage:url.href}),
@@ -47,6 +50,8 @@ const schema = {
     {(!Astro.url.pathname.startsWith("/lige/") && (article || Astro.url.pathname==="/" || Astro.locals.portal?.lead)) &&
       <link rel="preconnect" href="https://cdn.sanity.io" />}
     <meta name="robots" content={!production || hidden ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
+    <link rel="alternate" type="application/rss+xml" title="Squash.place – Vijesti" href={new URL("/rss.xml",base)} />
+    {article?.modified && <meta property="article:modified_time" content={article.modified} />}
     <meta name="description" content={description} />
     <meta name="theme-color" content="#101419" />
     <meta property="og:locale" content="hr_HR" />
@@ -87,6 +92,7 @@ const schema = {
         </div>
         <div class="bottom">
           <span>Squash.place</span>
+          <a href="/rss.xml">RSS vijesti</a>
           <a href="/pretraga/">Pretraga</a>
         </div>
       </div>
