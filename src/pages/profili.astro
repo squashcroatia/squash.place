@@ -11,7 +11,7 @@ import "../styles/services.css";
       <h1>Klubovi i natjecanja</h1>
       <p>U imeniku su klubovi ({profiles.filter(p=>p.type==="klubovi").length}) i natjecanja ({profiles.filter(p=>p.type==="natjecanja").length}). Uz svaki klub navedeni su adresa terena i poveznica na podatke za rezervaciju.</p>
     </header>
-    <nav aria-label="Vrste profila">{Object.entries(types).map(([id,name]) => <a class="button" href={`#${id}`}>{name}</a>)}</nav>
+    <nav aria-label="Vrste profila"><a class="button" href="/za-klubove/">Za klubove i organizatore</a>{Object.entries(types).map(([id,name]) => <a class="button" href={`#${id}`}>{name}</a>)}</nav>
     {Object.entries(types).map(([id,name])=>(
       <section>
         <div class="section-title"><h2 id={id}>{name}</h2></div>

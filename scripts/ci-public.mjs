@@ -19,7 +19,7 @@ try {
   const feed=await (await fetch(site+"/rss.xml")).text();
   const first=feed.match(/<guid>.*?(\/vijesti\/[^/]+\/)<\/guid>/)?.[1];
   assert.ok(first);
-  for(const path of ["/",first,"/za-pocetnike/","/squash/zagreb/","/kalendar/"]){
+  for(const path of ["/",first,"/za-pocetnike/","/za-klubove/","/squash/zagreb/","/kalendar/"]){
     assert.equal((await plain.goto(site+path)).status(),200,path);
     assert.ok(await plain.locator(path==="/"?"#rubrike":"h1").first().isVisible(),path);
     assert.ok((await plain.locator("main").innerText()).length>120,path);

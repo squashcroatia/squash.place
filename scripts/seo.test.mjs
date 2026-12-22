@@ -129,3 +129,21 @@ test("Ispravak opisa ne zamjenjuje nove podatke urednika",()=>{
   assert.match(photoText(ref,"LA 2028 logo","").alt,/olimpijskih krugova/);
   assert.deepEqual(photoText(ref,"Novi opis","Novi potpis"),{alt:"Novi opis",caption:"Novi potpis"});
 });
+
+import {referralVisit} from "../src/crawler.js";
+import {destinations,inspect} from "./visibility.mjs";
+test("Dolasci s tražilica i AI servisa bez korisničkih upita i privatnih stranica",()=>{
+  const html=new Response("",{headers:{"content-type":"text/html"}});
+  const via=(referer,path="/kalendar/",ua="Browser")=>referralVisit(new Request("https://example.org/",{headers:{referer,"user-agent":ua}}),path,html);
+  assert.deepEqual(via("https://www.google.hr/search?q=privatno"),{event:"portal_referral",channel:"Google",path:"/kalendar/"});
+  assert.equal(via("https://chatgpt.com/c/abc").channel,"ChatGPT");
+  for(const path of ["/admin/","/lige/zavrtnica/","/pretraga/"]) assert.equal(via("https://bing.com/",path),undefined);
+  assert.equal(via("https://google.com.example.org/"),undefined);
+  assert.equal(via("https://bing.com/","/","Googlebot"),undefined);
+});
+test("Izvještaj prepoznaje stvarne poveznice i izdvaja neuspješne odgovore",async()=>{
+  const href="https://example.org";
+  assert.deepEqual(destinations('<a href="https://squash.place/lige/?q=1">A</a><a href="//squash.place/lige/#x">B</a><a href="https://squash.place.example.org/">C</a>',href),["squash.place/lige/"]);
+  assert.match(await inspect({href},async()=>new Response(null,{status:403})),/403/);
+  assert.match(await inspect({href},async()=>new Response("<html></html>",{headers:{"content-type":"text/html"}})),/ručno/);
+});
