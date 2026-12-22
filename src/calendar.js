@@ -18,6 +18,25 @@ export const tournaments = [...calendar.tournaments.map(event => ({
   profile: event.name.startsWith("Croatian Junior Open") ? "/natjecanja/croatian-junior-open/"
     : event.name.startsWith("Croatian Masters") ? "/natjecanja/croatian-masters/" : undefined,
 })), ...localTournaments.parse(local)].sort((a,b) => a.from.localeCompare(b.from));
+// Evaluate on each calendar request, including in long-lived Workers.
+function splitCalendar(day = zagrebDate()) {
+  const events = tournaments.map(event => {
+    if (event.name === "Croatian Junior Open 2027") return { ...event, city: "Zavrtnica 17, Zagreb", reza: true };
+    if (event.name === "Croatian Masters Open 2027") return {
+      ...event, city: "Zavrtnica 17, Zagreb", reza: true,
+      note: "ESF navodi 4.–6. lipnja, a reza.hr 5.–7. lipnja. Provjeri termin prije prijave.",
+    };
+    return event;
+  });
+  const etc = international.find(e => e.city === "Gibraltar" && e.from === "2027-04-21");
+  if (etc) events.push({ ...etc, reza: true, type: "Međunarodno natjecanje · " + etc.type });
+  events.sort((a,b) => a.from.localeCompare(b.from));
+  return {
+    active: events.filter(e => e.to >= day),
+    past: events.filter(e => e.to < day).reverse(),
+    international: international.filter(e => e !== etc && e.to >= day),
+  };
+}
 const today = zagrebDate();
 const domestic = tournaments.filter(event => event.to >= today);
 export const upcoming = domestic.filter(event => !event.cancelled);
@@ -27,14 +46,18 @@ const internationalGroups = [
   { id: "masters", title: "Masters europski turniri", label: "Masters" },
   { id: "svijet", title: "Najvažniji međunarodni turniri", label: "Svijet" },
 ];
-export const calendarGroups = [
-  { id: "turniri", title: "Turniri u Hrvatskoj", label: "Hrvatska", events: domestic },
+export function calendarForDay(day = zagrebDate()) {
+  const { active, past, international } = splitCalendar(day);
+  return [
+  { id: "turniri", title: "Kalendar hrvatskog squasha", label: "Hrvatska", events: active, past },
   ...internationalGroups.map(group => ({
     ...group,
-    events: international.filter(event => event.group === group.id && event.to >= today)
+    events: international.filter(event => event.group === group.id)
       .sort((a,b) => a.from.localeCompare(b.from)),
   })),
-];
+  ];
+}
+export const calendarGroups = calendarForDay(today);
 export const leagues = [
   { name: "Liga Zavrtnica", city: "Zagreb", href: hub },
   ...skvoshSnapshot.parse(skvosh).leagues

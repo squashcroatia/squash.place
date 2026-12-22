@@ -1,1 +1,83 @@
-[]
+[
+  {
+    "name": "SquashTower Open #1",
+    "city": "Zavrtnica 17, Zagreb",
+    "type": "Otvoreni turnir",
+    "from": "2026-10-03",
+    "to": "2026-10-03",
+    "tentative": false,
+    "href": "https://reza.hr/turnir/1"
+  },
+  {
+    "name": "Timska liga – 1. kolo",
+    "city": "Zavrtnica 17, Zagreb",
+    "type": "Ekipno natjecanje",
+    "from": "2026-10-24",
+    "to": "2026-10-24",
+    "tentative": false,
+    "href": "https://reza.hr/kolo/1"
+  },
+  {
+    "name": "SquashTower Open #2",
+    "city": "Zavrtnica 17, Zagreb",
+    "type": "Otvoreni turnir",
+    "from": "2026-11-14",
+    "to": "2026-11-14",
+    "tentative": false,
+    "href": "https://reza.hr/turnir/2"
+  },
+  {
+    "name": "Timska liga – 2. kolo",
+    "city": "Zavrtnica 17, Zagreb",
+    "type": "Ekipno natjecanje",
+    "from": "2027-01-23",
+    "to": "2027-01-23",
+    "tentative": false,
+    "href": "https://reza.hr/kolo/2"
+  },
+  {
+    "name": "Prvenstvo Hrvatske",
+    "city": "Lokacija još nije objavljena",
+    "type": "Državno prvenstvo",
+    "from": "2027-02-06",
+    "to": "2027-02-06",
+    "tentative": false,
+    "href": "https://reza.hr/prvenstvo-hrvatske"
+  },
+  {
+    "name": "Timska liga – 3. kolo",
+    "city": "Zavrtnica 17, Zagreb",
+    "type": "Ekipno natjecanje",
+    "from": "2027-03-06",
+    "to": "2027-03-06",
+    "tentative": false,
+    "href": "https://reza.hr/kolo/3"
+  },
+  {
+    "name": "SquashTower Open #3",
+    "city": "Zavrtnica 17, Zagreb",
+    "type": "Otvoreni turnir",
+    "from": "2027-03-20",
+    "to": "2027-03-20",
+    "tentative": false,
+    "href": "https://reza.hr/turnir/3"
+  },
+  {
+    "name": "Timska liga – 4. kolo",
+    "city": "Zavrtnica 17, Zagreb",
+    "type": "Ekipno natjecanje",
+    "from": "2027-03-27",
+    "to": "2027-03-27",
+    "tentative": false,
+    "href": "https://reza.hr/kolo/4"
+  },
+  {
+    "name": "SquashTower Open #4",
+    "city": "Zavrtnica 17, Zagreb",
+    "type": "Otvoreni turnir",
+    "from": "2027-04-24",
+    "to": "2027-04-24",
+    "tentative": false,
+    "href": "https://reza.hr/turnir/4"
+  }
+]
