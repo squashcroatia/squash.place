@@ -38,7 +38,7 @@ for (const name of article.tags ?? []) {
         {article.modified && article.modified.slice(0,10)>article.date && <span>Ažurirano <time datetime={article.modified}>{new Date(article.modified).toLocaleDateString("hr-HR",{timeZone:"Europe/Zagreb"})}</time></span>}
         <span><Icon name="clock" size={16}/>{article.minutes} min čitanja</span></div>
     </header>
-    <figure>
+    <figure class:list={{portrait:photo.width<photo.height}}>
       <ArticlePhoto photo={photo} priority />
       <PhotoCredit photo={photo}/>
     </figure>
@@ -92,6 +92,7 @@ for (const name of article.tags ?? []) {
   figure { margin-block: 1.8rem; }
   figure :global(img) { border-radius: var(--radius); width: 100%; aspect-ratio: 1.76; height: auto; object-fit: cover; object-position: center 27%; }
   figcaption { margin-top: .55rem; font-size: .81rem; line-height: 1.6; }
+  .portrait :global(img) { object-fit: contain; background: var(--soft); aspect-ratio:auto; max-height: min(72vh,640px); }
   .story-body { margin: 2.1rem auto 0; max-width: 66ch; font-size: clamp(1.0625rem, 2vw, 1.17rem); line-height: 1.75; overflow-wrap: anywhere; }
   .story-body p + p { margin-top: 1.25em; }
   .sources { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1.45rem; }

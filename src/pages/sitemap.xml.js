@@ -17,8 +17,8 @@ export function GET({site,locals}) {
     ...profiles.map(p=>p.href),
     ...articles.map(a=>"/vijesti/"+a.slug+"/"),
   ];
-  const extra=[["/za-pocetnike/",locals.portal?.guide?.modified],
-    ...guides(locals.portal).map(g=>[g.href,g.modified])];
+  const extra=[["/za-pocetnike/",locals.portal?.guide?.modified,locals.portal?.guide],
+    ...guides(locals.portal).map(g=>[g.href,g.modified,g])];
   return new Response(portalMap(paths, articles, site, Date.now(), extra), {
     headers:{"Content-Type":"application/xml; charset=utf-8"},
   });

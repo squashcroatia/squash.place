@@ -22,6 +22,14 @@ const paths=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>{
 assert.equal(paths.length,new Set(paths).size);
 assert.ok(paths.includes("/") && paths.includes("/profili/") && paths.includes("/hrvatska/squash-tereni/"));
 assert.ok(!paths.some(p=>p.includes("/admin/")||p==="/pretraga/"||p.startsWith("/lige/zavrtnica/")));
+assert.ok(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+const imageMap=new Map();
+for(const [,url,body] of xml.matchAll(/<url><loc>(.*?)<\/loc>([\s\S]*?)<\/url>/g)){
+  const images=[...body.matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map(m=>m[1].replaceAll("&amp;","&"));
+  assert.equal(new Set(images).size,images.length,url);
+  if(images.length) imageMap.set(url,images);
+}
+assert.ok(imageMap.size>0);
 const changes=new Map([...xml.matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)].map(m=>[m[1],m[2]]));
 assert.ok(changes.size>0);
 const [rss]=await get("/rss.xml");
@@ -73,6 +81,19 @@ async function worker(){
     assert.match(meta("robots"),prod?/max-image-preview:large/:/noindex/);
     const data=JSON.parse(find("script","type","application/ld+json").text);
     assert.equal(data.url,url,path);
+    const photos=Array.isArray(data.image) ? data.image : [];
+    assert.deepEqual(photos.map(p=>p.contentUrl),imageMap.get(url) || [],path);
+    for(const photo of photos){
+      assert.ok(photo["@type"]==="ImageObject" && photo.description.trim() && photo.width>0 && photo.height>0,path);
+      const img=find("img","src",photo.contentUrl);
+      assert.ok(img && img.alt===photo.description && img.srcset && img.sizes,path);
+      assert.equal(new URL(photo.contentUrl).origin,"https://cdn.sanity.io",path);
+      if(photo.creator) assert.ok(photo.creditText && html.includes(photo.creator.name),path);
+    }
+    if(data["@type"]==="NewsArticle"){
+      const lead=find("img","fetchpriority","high");
+      assert.ok(lead?.alt?.trim() && lead.loading==="eager" && lead.srcset,path);
+    }
     assert.equal(find("link","type","application/rss+xml")?.href,site+"/rss.xml",path);
     if(data.dateModified || changes.has(url)){
       assert.equal(new Date(data.dateModified).toISOString(),changes.get(url),path);
@@ -114,6 +135,7 @@ async function worker(){
 }
 await Promise.all([worker(),worker(),worker()]);
 for(const id of references) assert.ok(id && locations.has(id),id);
+console.log("Slike",imageMap.size,"stranica",new Set([...imageMap.values()].flat()).size,"različitih slika");
 console.log("RSS",linksRSS.length,"lastmod",changes.size,"lokacije",locations.size);
 for(const id of calendarLinks) assert.ok(calendarIds.has(id),id);
 console.log("SEO OK",site,paths.length,"URL, bez poveznica na profile igrača");

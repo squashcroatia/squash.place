@@ -2,12 +2,13 @@
 import { Image, getImage } from "astro:assets";
 import { photos } from "../articles.js";
 import { imageFor } from "../photos.js";
-const { photo, variant = "story", priority = false } = Astro.props;
+const { photo, variant = "story", priority = false, descriptive = false } = Astro.props;
 const variants = {
-  lead: { widths: [480, 800, 1152, 1536], sizes: "(max-width: 56rem) 100vw, (max-width: 1380px) 60vw, 808px" },
-  compact: { widths: [144, 256, 384], sizes: "112px" },
-  card: { widths: [360, 540, 800], sizes: "(max-width: 37rem) 100vw, (max-width: 56rem) 46vw, 400px" },
-  story: { widths: [480, 800, 1152, 1536], sizes: "(max-width: 940px) 92vw, 900px" },
+  lead: { widths: [360, 400, 480, 640, 800, 960, 1152, 1280, 1536], sizes: "(max-width: 56rem) 100vw, (max-width: 1380px) 60vw, 808px" },
+  compact: { widths: [112, 224, 336], sizes: "112px" },
+  card: { widths: [320, 400, 480, 640, 800], sizes: "(max-width: 37rem) 100vw, (max-width: 56rem) 46vw, 400px" },
+  inline: { widths: [360, 400, 540, 640, 720, 800, 960, 1320, 1600], sizes: "(max-width: 760px) 92vw, 750px" },
+  story: { widths: [360, 400, 480, 640, 800, 960, 1152, 1280, 1536], sizes: "(max-width: 940px) 92vw, 900px" },
 };
 const src = imageFor(photo);
 const {widths, sizes} = variants[variant];
@@ -19,7 +20,7 @@ const fallback = replacement?.illustration
 const fallbackCredit = replacement?.illustration ? "Ilustracija generirana umjetnom inteligencijom."
   : replacement ? `${replacement.caption} ${replacement.author} · ${replacement.license}` : undefined;
 const common = {
-  alt: variant === "story" ? photo.alt : "",
+  alt: variant === "story" || descriptive ? photo.alt : "",
   loading: priority ? "eager" : "lazy",
   fetchpriority: priority ? "high" : "auto",
   decoding: "async",
@@ -27,7 +28,7 @@ const common = {
 ---
 {photo.illustration
   ? <Image src={src} widths={widths} width={widths.at(-1)} sizes={sizes} quality={78} {...common} />
-  : <img src={src} width={photo.width} height={photo.height}
+  : <img src={photo.sanitySrc && variant!=="story" ? photo.sanitySrc+"&w="+candidates.at(-1) : src} width={photo.width} height={photo.height}
       style={photo.focusX !== undefined ? `object-position:${photo.focusX}% ${photo.focusY ?? 50}%` : undefined}
       srcset={candidates.length ? candidates.map(w=>`${photo.sanitySrc}&w=${w} ${w}w`).join(", ") : photo.preview480 ? `${photo.preview480} 480w, ${src} ${photo.width}w` : undefined}
       sizes={candidates.length || photo.preview480 ? sizes : undefined} {...common}
@@ -39,6 +40,7 @@ const common = {
   for (const image of document.querySelectorAll<HTMLImageElement>("img[data-fallback]")) {
     function fallback() {
       if (!image.dataset.fallback) return;
+      image.removeAttribute("srcset");
       image.src = image.dataset.fallback;
       delete image.dataset.fallback;
       image.style.removeProperty("object-position");

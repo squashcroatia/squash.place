@@ -18,7 +18,7 @@ const catalog=portal ? photoCatalog(portal) : Object.values(photos);
     <div class="gallery">
       {catalog.filter(photo => !photo.illustration && !photo.ai).map(photo => (
         <figure>
-          <ArticlePhoto photo={photo} variant="card"/>
+          <ArticlePhoto photo={photo} variant="card" descriptive/>
           <PhotoCredit photo={photo}/>
         </figure>
       ))}
@@ -28,7 +28,7 @@ const catalog=portal ? photoCatalog(portal) : Object.values(photos);
     <div class="gallery">
       {catalog.filter(photo => photo.illustration || photo.ai).map(photo => (
         <figure>
-          <ArticlePhoto photo={photo} variant="card"/>
+          <ArticlePhoto photo={photo} variant="card" descriptive/>
           <figcaption>{photo.alt}</figcaption>
         </figure>
       ))}
