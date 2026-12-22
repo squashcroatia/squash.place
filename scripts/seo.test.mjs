@@ -85,3 +85,24 @@ test("Ručni odabir skriva upute iz oznaka i dopušta samo javne ciljeve bez dup
   assert.deepEqual(pathsFor(row,[{slug:"test",title:"Test"}]),["/squash/rijeka/","/kalendar/#juniori","/vijesti/test/"]);
   assert.deepEqual(pathsFor({...row,relatedPaths:["isključeno"]}),[]);
 });
+
+import {crawlerVisit} from "../src/crawler.js";
+test("Posjeti robota ne uključuju privatne podatke, administraciju i pogreške",()=>{
+  const req=new Request("https://example.org/?q=test",{headers:{"user-agent":"Mozilla (compatible; GPTBot/1.2)"}});
+  const html=new Response("",{headers:{"content-type":"text/html; charset=utf-8"}});
+  assert.deepEqual(crawlerVisit(req,"/vijesti/",html),{event:"ai_crawler",agent:"GPTBot",path:"/vijesti/"});
+  for(const path of ["/admin/","/lige/zavrtnica/admin/","/pretraga/","/igraci/test/"]) assert.equal(crawlerVisit(req,path,html),undefined);
+  assert.equal(crawlerVisit(req,"/",new Response(null,{status:404})),undefined);
+  assert.equal(crawlerVisit(new Request(req.url),"/",html),undefined);
+});
+test("Ista lokacija u klubu i gradskom imeniku",()=>{
+  const court=directory[0];
+  const club=profileEntity({type:"klubovi",court},"https://example.org/klubovi/test/");
+  assert.equal(club.location["@id"],courtList([court],"https://example.org","/squash/osijek/").itemListElement[0].item["@id"]);
+});
+test("Datum izmjene se ne izvodi iz trenutka izgradnje",()=>{
+  const articles=[{slug:"a",modified:"2026-01-02"},{slug:"b",modified:"2028-01-01"}];
+  const xml=portalMap(["/","/vijesti/a/","/vijesti/b/"],articles,"https://example.org",Date.parse("2026-03-05"));
+  assert.equal(xml.match(/<lastmod>/g).length,1);
+  assert.ok(xml.includes("<lastmod>2026-01-02T00:00:00.000Z</lastmod>"));
+});

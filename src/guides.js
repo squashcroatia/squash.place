@@ -22,7 +22,7 @@ export const guideURL = slug => guideHome+slug+"/";
 
 export function firstVisit(guide) {
   if (production || guide?.title !== "Squash za početnike") return guide;
-  return {...guide,...snapshot.first,summary:snapshot.first.excerpt};
+  return {...guide,...snapshot.first,modified:undefined,summary:snapshot.first.excerpt};
 }
 
 // Never query Sanity drafts from a public Worker. Only the preview may use the reviewed copy.
@@ -32,7 +32,7 @@ export function guides(portal, live=production) {
     const copy=live ? null : snapshot[topic.slug];
     if (!published && !copy) return [];
     const article=published ?? {
-      ...copy, modified:"2026-12-21",author:"Squash.place",
+      ...copy,author:"Squash.place",
       body:copy.body.map(line=>({_type:"block",style:line.startsWith("#")?"h2":"normal",
         children:[{_type:"span",text:line.replace(/^#/,"")}]}))
     };

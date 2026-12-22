@@ -9,6 +9,7 @@
     { "pattern": "liga.squash.place", "custom_domain": true },
     { "pattern": "squash.place/*", "zone_name": "squash.place" }
   ],
+  "observability": {"enabled":true,"logs":{"enabled":true,"invocation_logs":false}},
   "assets": {
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash"

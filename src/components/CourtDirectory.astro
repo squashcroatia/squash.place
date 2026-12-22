@@ -33,7 +33,7 @@ const phoneLink = number => `tel:${number.replace(/[^+\d]/g, "")}`;
     <a class="back" href={area ? "/hrvatska/squash-tereni/" : "/hrvatska/"}><Icon name="back" size={17}/> {area ? "Svi tereni u Hrvatskoj" : "Hrvatska"}</a>
     <header class="service-head">
       <h1>{heading}</h1>
-      <p>{area?.intro ?? "Odaberi grad, usporedi terene i rezerviraj termin izravno u sportskom centru."}</p>
+      <p>{area?.intro ?? `Tereni su raspoređeni na ${courts.length} lokacija u ${areas.length} područja. Termini se rezerviraju izravno u sportskim centrima.`}</p>
     </header>
     {!area && <nav class="places" aria-label="Squash po gradovima">
       {areas.map(a=><a href={a.href}>{a.name}<span aria-label="broj lokacija">{a.courts.length}</span></a>)}

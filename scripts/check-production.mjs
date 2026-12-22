@@ -46,6 +46,8 @@ try{
   const map=await get(portal+"/sitemap.xml");
   assert.ok(map.includes("xmlns:news=") && !map.includes("/admin/"));
   assert.ok(!map.includes("/igraci/"));
+  const rss=await get(portal+"/rss.xml");
+  assert.ok(rss.includes("<item>") && !/vodic-|squash-za-pocetnike|drafts\./.test(rss));
   const search=await get(portal+"/pretraga.json");
   assert.ok(!search.includes("/igraci/"));
   const directory=await get(portal+"/hrvatska/squash-tereni/");

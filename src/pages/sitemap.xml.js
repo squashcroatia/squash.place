@@ -17,7 +17,9 @@ export function GET({site,locals}) {
     ...profiles.map(p=>p.href),
     ...articles.map(a=>"/vijesti/"+a.slug+"/"),
   ];
-  return new Response(portalMap(paths, articles, site), {
+  const extra=[["/za-pocetnike/",locals.portal?.guide?.modified],
+    ...guides(locals.portal).map(g=>[g.href,g.modified])];
+  return new Response(portalMap(paths, articles, site, Date.now(), extra), {
     headers:{"Content-Type":"application/xml; charset=utf-8"},
   });
 }

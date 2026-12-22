@@ -22,6 +22,16 @@ const paths=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>{
 assert.equal(paths.length,new Set(paths).size);
 assert.ok(paths.includes("/") && paths.includes("/profili/") && paths.includes("/hrvatska/squash-tereni/"));
 assert.ok(!paths.some(p=>p.includes("/admin/")||p==="/pretraga/"||p.startsWith("/lige/zavrtnica/")));
+const changes=new Map([...xml.matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)].map(m=>[m[1],m[2]]));
+assert.ok(changes.size>0);
+const [rss]=await get("/rss.xml");
+const linksRSS=[...rss.matchAll(/<guid>(.*?)<\/guid>/g)].map(m=>m[1]);
+assert.ok(linksRSS.length && linksRSS.length<=30 && new Set(linksRSS).size===linksRSS.length);
+for(const link of linksRSS){
+  const u=new URL(link);
+  assert.ok(u.origin===site && paths.includes(u.pathname) && /^\/vijesti\/(?!vodic-)[^/]+\/$/.test(u.pathname),link);
+}
+const locations=new Set(),references=new Set();
 const titles=new Set(), descriptions=new Set();
 assert.ok(!paths.some(path=>path.startsWith("/igraci/")));
 const [search]=await get("/pretraga.json");
@@ -63,6 +73,19 @@ async function worker(){
     assert.match(meta("robots"),prod?/max-image-preview:large/:/noindex/);
     const data=JSON.parse(find("script","type","application/ld+json").text);
     assert.equal(data.url,url,path);
+    assert.equal(find("link","type","application/rss+xml")?.href,site+"/rss.xml",path);
+    if(data.dateModified || changes.has(url)){
+      assert.equal(new Date(data.dateModified).toISOString(),changes.get(url),path);
+      assert.ok(Date.parse(data.dateModified)<=Date.now(),path);
+    }
+    if(path==="/hrvatska/squash-tereni/"){
+      for(const {item} of data.mainEntity.itemListElement) locations.add(item["@id"]);
+      assert.equal(locations.size,data.mainEntity.numberOfItems);
+    }else{
+      for(const {item} of data.mainEntity?.itemListElement ?? [])
+        if(item["@type"]==="SportsActivityLocation") references.add(item["@id"]);
+      if(data.mainEntity?.location) references.add(data.mainEntity.location["@id"]);
+    }
     assert.ok(data.publisher?.logo,path);
     if(path!=="/")assert.equal(data.breadcrumb?.itemListElement?.at(-1)?.item,url,path);
     assert.ok(!html.includes("/igraci/") && !html.includes("/profili/#igraci"),path+" poveznica na uklonjeni profil");
@@ -90,6 +113,8 @@ async function worker(){
   }
 }
 await Promise.all([worker(),worker(),worker()]);
+for(const id of references) assert.ok(id && locations.has(id),id);
+console.log("RSS",linksRSS.length,"lastmod",changes.size,"lokacije",locations.size);
 for(const id of calendarLinks) assert.ok(calendarIds.has(id),id);
 console.log("SEO OK",site,paths.length,"URL, bez poveznica na profile igrača");
 
