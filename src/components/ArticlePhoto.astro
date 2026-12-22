@@ -20,7 +20,7 @@ const fallback = replacement?.illustration
 const fallbackCredit = replacement?.illustration ? "Ilustracija generirana umjetnom inteligencijom."
   : replacement ? `${replacement.caption} ${replacement.author} · ${replacement.license}` : undefined;
 const common = {
-  alt: variant === "story" || descriptive ? photo.alt : "",
+  alt: variant === "story" || variant === "inline" || descriptive ? photo.alt : "",
   loading: priority ? "eager" : "lazy",
   fetchpriority: priority ? "high" : "auto",
   decoding: "async",
