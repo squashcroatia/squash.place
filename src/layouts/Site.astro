@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "../styles/site.css";
 import latinFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import centralFont from "../styles/inter-central.woff2?url";
+import {imageObject,indexPhotos} from "../image-seo.js";
 import {breadcrumbs,profileEntity} from "../seo.js";
 import Brand from "../components/Brand.astro";
 import {hub,leaguePath,production} from "../domains.js";
@@ -17,7 +18,7 @@ const {
   description = "Prati hrvatski i svjetski squash, provjeri PSA ljestvice i kalendar natjecanja te pronađi teren za igru u Hrvatskoj.",
   article, profile, items, related=[],
 } = Astro.props;
-const photo = article?.photo ?? Astro.locals.portal?.lead?.photo ?? (Astro.locals.portal ? {src:"/znak.svg",alt:"Squash.place"} : lead.photo);
+const photo = article?.photo ?? (article ? undefined : Astro.locals.portal?.lead?.photo) ?? (Astro.locals.portal ? {src:"/znak.svg",alt:"Squash.place"} : lead.photo);
 const image = imageFor(photo);
 const canonical = Astro.url.pathname === leaguePath ? hub : Astro.url.pathname === "/media-clanci/" ? "/media/" : Astro.url.pathname;
 const url = new URL(canonical, Astro.site ?? Astro.url);
@@ -27,6 +28,7 @@ const base = Astro.site ?? new URL("/",url);
 const publisher = {"@type":"Organization","@id":new URL("/#publisher",base).href,name:"Squash.place",url:base.href,logo:new URL("/znak.svg",base).href};
 const hidden = Astro.response.status===404 || Astro.url.pathname===leaguePath || Astro.url.pathname==="/pretraga/";
 const published = article?.publishedAt || article?.date;
+const photos=indexPhotos(article).map(imageObject);
 const schema = {
   "@context":"https://schema.org",
   "@type":article ? (article.section === "za-pocetnike" ? "Article" : "NewsArticle") : items ? "CollectionPage" : Astro.url.pathname === "/" ? "WebSite" : "WebPage",
@@ -35,7 +37,7 @@ const schema = {
   mentions:related.filter(link=>/^\/(klubovi|natjecanja)\//.test(link.href)).map(link=>({"@id":new URL(link.href,base).href+"#entity"})),
   url:url.href, name:article?.title ?? title, description, inLanguage:"hr", publisher,
   ...(article && {headline:article.title, datePublished:published, dateModified:article.modified, articleSection:article.category, author:article.author && article.author!=="Squash.place" ? {"@type":"Person",name:article.author} : publisher,
-     image:photo.previewOnly ? undefined : imageUrl.href, mainEntityOfPage:url.href}),
+     image:photos.length ? photos : photo.previewOnly || !article.photo ? undefined : imageUrl.href, mainEntityOfPage:url.href}),
   mainEntity: profile ? profileEntity(profile,url.href) : items,
   breadcrumb:hidden ? undefined : breadcrumbs(url,title,article,profile),
 };
@@ -64,6 +66,7 @@ const schema = {
     {Astro.site && <link rel="canonical" href={url} />}
     {Astro.site && <meta property="og:url" content={url} />}
     <meta property="og:image" content={imageUrl} />
+    {photos[0]?.url===imageUrl.href && <><meta property="og:image:width" content={String(photos[0].width)} /><meta property="og:image:height" content={String(photos[0].height)} /></>}
     <meta property="og:image:alt" content={photo.previewOnly ? "Squash.place" : photo.alt} />
     {published && <meta property="article:published_time" content={published} />}
     <link rel="icon" href="/znak.svg" type="image/svg+xml" />
