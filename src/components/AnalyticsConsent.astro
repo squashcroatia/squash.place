@@ -1,0 +1,43 @@
+---
+const { measure } = Astro.props;
+---
+<button id="cookie-settings" type="button" aria-controls="cookie-choice" aria-expanded="false" hidden>Postavke kolačića</button>
+<section id="cookie-choice" data-measure={measure ? "yes" : "no"} aria-labelledby="cookie-title" hidden>
+  <h2 tabindex="-1" id="cookie-title">Analitički kolačići</h2>
+  <button type="button" id="cookie-close" aria-label="Zatvori postavke">×</button>
+  <p>Uz tvoju privolu Google Analytics mjeri čitanost i klikove kako bismo poboljšali portal. Možeš odbiti i koristiti cijeli portal. Odluku možeš promijeniti u podnožju.</p>
+  <p id="cookie-state" role="status"></p>
+  <details>
+    <summary>Privatnost i kolačići</summary>
+    <p>Voditelj obrade je Squash.place (contact@squash.place). Portal koristi Google Tag Manager i Google Analytics 4 samo uz privolu. Google Ireland Limited prima podatke o posjećenim stranicama, izvoru posjeta, uređaju, klikovima, čitanju i pseudonimne identifikatore preglednika i sesije. Ne tražimo privolu za oglašavanje.</p>
+    <p>Odluka se pamti u ovom pregledniku do 180 dana. Kolačići <code>_ga</code> i <code>_ga_*</code> razlikuju posjetitelje i sesije. Njihovo trajanje ograničavamo na 180 dana. Za povlačenje privole odaberi „Odbij” u postavkama kolačića. Time se zaustavlja daljnje mjerenje i brišu analitički kolačići na portalu.</p>
+    <p>Google može obrađivati podatke i izvan Europskog gospodarskog prostora. Pročitaj <a href="https://policies.google.com/technologies/partner-sites?hl=hr" target="_blank" rel="noopener noreferrer">kako Google upotrebljava podatke</a> i <a href="https://policies.google.com/privacy/frameworks?hl=hr" target="_blank" rel="noopener noreferrer">kako ih prenosi</a>.</p>
+    <p>Za pitanja, pristup, ispravak, brisanje, ograničenje obrade ili prijenos podataka piši na <a href="mailto:contact@squash.place">contact@squash.place</a>. Privolu možeš povući u bilo kojem trenutku bez utjecaja na zakonitost ranije obrade. Pritužbu možeš podnijeti <a href="https://azop.hr/" target="_blank" rel="noopener noreferrer">AZOP-u</a>.</p>
+  </details>
+  <div class="choices">
+    <button type="button" data-choice="no">Odbij</button>
+    <button type="button" data-choice="yes">Prihvati</button>
+  </div>
+</section>
+<script>
+  import { initAnalytics } from "../analytics.js";
+  initAnalytics();
+</script>
+<style>
+  #cookie-settings { color:inherit; min-height:44px; font-weight:560; text-decoration:underline; }
+  #cookie-settings:hover { color:var(--volt); }
+  #cookie-choice { position:fixed; bottom:max(12px,env(safe-area-inset-bottom)); right:12px; z-index:100;
+    width:min(440px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto;
+    padding:18px 20px; border:1px solid var(--line); border-top:4px solid var(--volt);
+    background:white; color:var(--ink); box-shadow:0 6px 36px #08112230;
+    border-radius:var(--radius); font-size:.9rem; line-height:1.45; text-align:left; }
+  #cookie-title { font-size:1.16rem; padding-right:32px; }
+  #cookie-close { position:absolute; top:4px; right:6px; width:44px; height:44px; font-size:1.6rem; }
+  p:not(:empty),details { margin-top:10px; }
+  #cookie-state,summary { font-weight:650; }
+  summary,a { text-decoration:underline; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .choices button { min-height:44px; background:var(--ink); color:white; border-radius:9px; font-weight:700; }
+  .choices button:hover { background:var(--volt); color:var(--ink); }
+  #cookie-choice :focus-visible { outline-color:#2362e3; }
+</style>

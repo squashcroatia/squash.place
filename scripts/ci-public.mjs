@@ -42,6 +42,38 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),url);
   }
   await visit(site+"/");
+  if (prod) {
+    // All third-party requests are intercepted above, including the GTM loader.
+    await page.locator("#cookie-choice").waitFor();
+    const tags=page.locator('script[src*="googletagmanager.com"]');
+    assert.equal(await tags.count(),0);
+    await page.locator('[data-choice="no"]').click();
+    await page.reload();
+    assert.equal(await tags.count(),0);
+    assert.ok(await page.locator("#cookie-choice").isHidden());
+    await page.locator("#cookie-settings").click();
+    await page.locator('[data-choice="yes"]').click();
+    assert.equal(await tags.count(),1);
+    assert.equal(await tags.getAttribute("src"),"https://www.googletagmanager.com/gtm.js?id=GTM-TH8VZX2N");
+    for (const path of ["/kontakt/","/pretraga/","/lige/","/?q=test"]) {
+      await visit(site+path);
+      assert.equal(await tags.count(),0,path);
+    }
+    await visit(site+"/");
+    await tags.waitFor({state:"attached"});
+    await page.evaluate(()=>{ document.cookie="_ga=fixture; Path=/; Secure"; });
+    await page.locator("#cookie-settings").click();
+    await Promise.all([
+      page.waitForEvent("load"),
+      page.locator('[data-choice="no"]').click()
+    ]);
+    assert.equal(await tags.count(),0);
+    assert.ok(!(await page.context().cookies()).some(c=>c.name==="_ga"));
+    console.log("Privola, izuzeća i povlačenje OK");
+  } else {
+    assert.equal(await page.locator('script[src*="googletagmanager.com"]').count(),0);
+    assert.ok(await page.locator("#cookie-choice").isHidden());
+  }
   const menu=page.locator(".nav-toggle");
   assert.ok(await menu.isVisible());
   assert.ok(!await page.locator("#rubrike").isVisible());

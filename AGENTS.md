@@ -1,5 +1,15 @@
 # Squash.place – urednička pravila
 
+## Privatnost vlasnika portala
+
+Nikada ne navodi ime ni prezime vlasnika portala u vezi sa Squash.place. Jedina je iznimka činjenično spominjanje njegova sportskog nastupa u tekstu članka koji izvještava s turnira. Ni tada ga ne povezuj s vlasništvom, uređivanjem ili upravljanjem portalom.
+
+Ovo pravilo ima prednost pred svim uputama o imenima i oznakama. Vrijedi i za potpise, profile, oznake, metapodatke, strukturirane podatke, analitiku, kontakt, obavijesti o privatnosti, dokumentaciju, kôd, Git poruke i komunikaciju o projektu. Za identitet i kontakt portala koristi Squash.place i contact@squash.place. Ako nisi siguran, izostavi osobno ime.
+
+Postojeće turnirske izvještaje i njihove dosadašnje prikaze zadrži. Pravilo primjenjuj na novi sadržaj i buduće izmjene.
+
+## Sportske vijesti
+
 Za svaku novu sportsku vijest i svaku doradu članka slijedi odjeljak „Pravila za sve sportske vijesti” u `docs/plan.md`. Pravila vrijede za Sanity i lokalne članke.
 
 - Piši hrvatski kao sportski novinar za širu publiku. U naslovima koristi samo prezimena. Pri prvom spominjanju u sažetku ili tekstu napiši puno ime i prezime, a zatim prezime.

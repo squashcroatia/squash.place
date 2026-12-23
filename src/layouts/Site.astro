@@ -5,6 +5,7 @@ import latinFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.
 import centralFont from "../styles/inter-central.woff2?url";
 import {imageObject,indexPhotos} from "../image-seo.js";
 import {breadcrumbs,profileEntity} from "../seo.js";
+import AnalyticsConsent from "../components/AnalyticsConsent.astro";
 import Brand from "../components/Brand.astro";
 import {hub,leaguePath,production} from "../domains.js";
 import Icon from "../components/Icon.astro";
@@ -95,6 +96,7 @@ const schema = {
         </div>
         <div class="bottom">
           <span>Squash.place</span>
+          {Astro.url.pathname !== leaguePath && <AnalyticsConsent measure={!hidden && !/^\/(kontakt|lige|admin)(\/|$)/.test(Astro.url.pathname)} />}
           <a href="/rss.xml">RSS vijesti</a>
           <a href="/pretraga/">Pretraga</a>
         </div>
