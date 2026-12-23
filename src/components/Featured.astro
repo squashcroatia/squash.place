@@ -43,7 +43,7 @@ const { stories } = Astro.props;
     function schedule() {
       window.clearTimeout(timer);
       if (!document.hidden && !featured.querySelector("h2 a:focus")) {
-        timer = window.setTimeout(() => show(current + 1), 5 * 60 * 1000);
+        timer = window.setTimeout(() => show(current + 1), 5000);
       }
     }
     function show(index: number) {
