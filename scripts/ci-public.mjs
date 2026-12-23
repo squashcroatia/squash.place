@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {upcomingDomestic} from "../src/calendar.js";
 import {chromium} from "playwright";
 
 const site = process.argv[2];
@@ -75,6 +76,10 @@ try {
     assert.ok(await page.locator("#cookie-choice").isHidden());
   }
   assert.equal(await page.locator("main #turniri").innerText(),"Događanja u Hrvatskoj");
+  const preview=await page.locator('main [aria-labelledby="turniri"] .event').evaluateAll(links=>
+    links.map(link=>[link.dataset.from,link.querySelector("h3").textContent]));
+  assert.deepEqual(preview,upcomingDomestic().map(event=>[event.from,event.name]),"Događanja na naslovnici");
+  console.log("Događanja na naslovnici",JSON.stringify(preview));
   const menu=page.locator(".nav-toggle");
   assert.ok(await menu.isVisible());
   assert.ok(!await page.locator("#rubrike").isVisible());

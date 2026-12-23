@@ -8,6 +8,21 @@ import { readEvents, saveEvents } from "../editor/tournaments.mjs";
 import { createStore } from "../editor/store.mjs";
 import { localTournaments } from "../src/feed-schema.js";
 import { tournamentPeriod } from "../src/tournament-dates.js";
+import { upcomingDomestic } from "../src/calendar.js";
+
+test("Naslovnica iznova bira tri najbliža domaća termina po zagrebačkom vremenu", () => {
+  const events = [
+    {from:"2027-01-30"}, {from:"2027-01-21",to:"2027-01-26"},
+    {from:"2027-01-24",cancelled:true}, {from:"2027-01-25"},
+    {from:"2027-01-23"}, {from:"2027-01-27"}, {from:"2027-01-01"},
+  ];
+  const dates = iso => upcomingDomestic(new Date(iso),events).map(event => event.from);
+  assert.deepEqual(dates("2027-01-23T22:59:59Z"),["2027-01-23","2027-01-25","2027-01-27"]);
+  assert.deepEqual(dates("2027-01-23T23:00:00Z"),["2027-01-25","2027-01-27","2027-01-30"]);
+  assert.deepEqual(dates("2027-01-30T12:00:00Z"),["2027-01-30"]);
+  assert.deepEqual(dates("2027-01-30T23:00:00Z"),[]);
+  assert.deepEqual(upcomingDomestic(new Date("2027-06-05T22:00:00Z"),[{from:"2027-06-05"}]),[]);
+});
 
 async function sandbox(t) {
   const parent = resolve(projectRoot, ".astro");

@@ -1,14 +1,15 @@
 ---
-import { upcoming } from "../calendar.js";
+import { upcomingDomestic } from "../calendar.js";
 import { tournamentPeriod } from "../tournament-dates.js";
 import Icon from "./Icon.astro";
+const upcoming = upcomingDomestic();
 ---
 <section class="schedule" aria-labelledby="turniri">
   <div class="section-title"><h2 id="turniri">Događanja u Hrvatskoj</h2><Icon name="calendar" size={23}/></div>
-  {upcoming.slice(0, 3).map(event => {
+  {upcoming.map(event => {
     const {full, days, month} = tournamentPeriod(event.from, event.to);
     return (
-      <a class="event" href={event.profile ?? "/kalendar/#turniri"}>
+      <a class="event" data-from={event.from} href={event.profile ?? "/kalendar/#turniri"}>
         <span class="date">
           {days ? <><strong>{days}</strong>{month}</> : full}
         </span>
@@ -16,7 +17,7 @@ import Icon from "./Icon.astro";
       </a>
     );
   })}
-  {upcoming.length === 0 && <p>Trenutačno nema najavljenih turnira.</p>}
+  {upcoming.length === 0 && <p>Trenutačno nema najavljenih događanja.</p>}
   <a class="read-link" href="/kalendar/">Cijeli kalendar <Icon name="arrow" size={17}/></a>
 </section>
 <style>

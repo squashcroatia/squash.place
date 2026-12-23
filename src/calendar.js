@@ -37,9 +37,12 @@ function splitCalendar(day = zagrebDate()) {
     international: international.filter(e => e !== etc && e.to >= day),
   };
 }
-const today = zagrebDate();
-const domestic = tournaments.filter(event => event.to >= today);
-export const upcoming = domestic.filter(event => !event.cancelled);
+// A Worker can stay alive across midnight. Select events when rendering each homepage.
+export function upcomingDomestic(now = new Date(), events = tournaments) {
+  const day = zagrebDate(now);
+  return events.filter(event => !event.cancelled && event.from >= day)
+    .sort((a,b) => a.from.localeCompare(b.from)).slice(0, 3);
+}
 
 const internationalGroups = [
   { id: "juniori", title: "Juniorski europski turniri", label: "Juniori" },
@@ -57,7 +60,7 @@ export function calendarForDay(day = zagrebDate()) {
   })),
   ];
 }
-export const calendarGroups = calendarForDay(today);
+export const calendarGroups = calendarForDay();
 export const leagues = [
   { name: "Liga Zavrtnica", city: "Zagreb", href: hub },
   ...skvoshSnapshot.parse(skvosh).leagues
