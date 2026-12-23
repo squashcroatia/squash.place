@@ -9,7 +9,7 @@ import publishedCovers from "../src/content/published-covers.json" with {type:"j
 
 const [target, ...flags] = process.argv.slice(2);
 const migration = flags.includes("--migration");
-import {firstVisit,topicFor,guideURL} from "../src/guides.js";
+import {topicFor} from "../src/guides.js";
 const guide = "squash-za-pocetnike";
 const failures = [];
 
@@ -121,9 +121,7 @@ async function verify() {
       continue;
     }
     bySlug.set(slug, article);
-    const topic=topicFor(slug);
-    if (topic) {routes.set(guideURL(topic.slug),article);continue;}
-    if (slug===guide && base.hostname!=="squash.place") Object.assign(article,firstVisit(article));
+    if (slug.startsWith("vodic-")) continue;
     if (!archived.has(slug)) routes.set(slug === guide ? "/za-pocetnike/" : `/vijesti/${slug}/`, article);
   }
   if (!bySlug.has(guide)) failures.push("Nedostaje objavljeni vodič za početnike.");

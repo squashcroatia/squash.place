@@ -1,5 +1,5 @@
 import {crawlerVisit,referralVisit} from "./crawler.js";
-import {topicFor,guideURL} from "./guides.js";
+import {topicFor,topics} from "./guides.js";
 import { defineMiddleware } from "astro:middleware";
 import { forPage, oldGuides, guideSlug } from "./sanity.js";
 import { resolveDomain, leaguePath, adminPath, production, portalOrigin } from "./domains.js";
@@ -21,7 +21,9 @@ export const onRequest = defineMiddleware(async (context,next)=>{
   }
   const slug = /^\/vijesti\/([^/]+)\/?$/.exec(path)?.[1];
   const topic=topicFor(slug);
-  if (topic) return context.redirect(guideURL(topic.slug),301);
+  if (topic || path === "/squash/" || topics.some(t=>path==="/squash/"+t.slug+"/")) {
+    return context.redirect("/za-pocetnike/",302);
+  }
   if (oldGuides.has(slug) || slug===guideSlug || /^\/(oprema|trening)\/?$/.test(path)) {
     return context.redirect("/za-pocetnike/",301);
   }

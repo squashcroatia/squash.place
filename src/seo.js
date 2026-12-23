@@ -30,8 +30,7 @@ export function breadcrumbs(url, title, article, profile) {
   if (profile) items.push(["Klubovi i natjecanja","/profili/"]);
   if (article && article.section!=="za-pocetnike") items.push(["Vijesti","/vijesti/"]);
   if (url.pathname==="/hrvatska/squash-tereni/") items.push(["Hrvatska","/hrvatska/"]);
-  if (article?.section==="za-pocetnike") items.push(["Squash vodič","/squash/"]);
-  else if (url.pathname!=="/squash/" && url.pathname.startsWith("/squash/")) items.push(["Hrvatska","/hrvatska/"],["Squash tereni u Hrvatskoj","/hrvatska/squash-tereni/"]);
+  if (url.pathname!=="/squash/" && url.pathname.startsWith("/squash/")) items.push(["Hrvatska","/hrvatska/"],["Squash tereni u Hrvatskoj","/hrvatska/squash-tereni/"]);
   items.push([profile?.name || article?.title || title.replace(/ — Squash\.place$/,""), url.href]);
   return {"@type":"BreadcrumbList",itemListElement:items.map(([name,path],i)=>({
     "@type":"ListItem", position:i+1, name, item:new URL(path,url).href

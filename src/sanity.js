@@ -1,5 +1,5 @@
 import {photoText} from "./image-seo.js";
-import {topicFor,topics,firstVisit} from "./guides.js";
+import {topicFor,topics} from "./guides.js";
 import { fragment } from "./search.js";
 import { articleSources, articleTags, orderedResults } from "./news-format.js";
 import photoInfo from "./content/photos.json" with {type:"json"};
@@ -135,7 +135,7 @@ export function edition(rows) {
       sources:articleSources(d.sources ?? []).flatMap(s=>safeUrl(s.url) ? [{name:s.label || s.url,url:safeUrl(s.url)}] : []),
       seoTitle:d.seoTitle,seoDescription:d.seoDescription,
     };
-    if (d.slug===guideSlug) guide=firstVisit(article);
+    if (d.slug===guideSlug) guide=article;
     else if (topicFor(d.slug)) guides.push(article);
     else if (d.slug.startsWith("vodic-") || d.tags?.includes("Squash vodič")) continue;
     else news.push(article);
@@ -170,7 +170,7 @@ export async function forPage(path,request=fetch) {
   const search = path==="/pretraga.json" || path==="/pretraga/";
   const cityPage = !topic && path!=="/squash/" && path.startsWith("/squash/");
   const articles = path==="/rss.xml" || path==="/squash/" || cityPage || !!detail || search || path==="/lige/zavrtnica/" || /^\/(?:(?:hrvatska|svijet|vijesti|juniori|fotografije)\/|(?:klubovi|natjecanja)\/[^/]+\/|sitemap\.xml)?$/.test(path);
-  const includeCourts = path==="/za-klubove/" || !!story || cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
+  const includeCourts = !!story || cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
   const media = path==="/media/" || path==="/media-clanci/";
   const fields = [];
   if (articles) {

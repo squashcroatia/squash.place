@@ -50,14 +50,19 @@ for(const slug of ["franka-vidovic","martin-kegel","dora-rezic","igor-levak","pa
   assert.match(res.headers.get("x-robots-tag"),/noindex/);
   await res.body?.cancel();
 }
-assert.ok(paths.includes("/za-klubove/") && search.includes('"/za-klubove/"'));
-const guidePaths=topics.map(t=>guideURL(t.slug));
-assert.ok(paths.includes("/squash/") && search.includes('"/squash/"'));
-const [hub]=await get("/squash/");
-for (const path of guidePaths) {
-  if (prod && !paths.includes(path)) continue;
-  assert.ok(paths.includes(path) && hub.includes('href="'+path+'"') && search.includes('"'+path+'"'),path);
-  assert.ok(!search.includes("/vijesti/vodic-"));
+for(const path of ["/za-pocetnike/","/kontakt/","/squash/zagreb/"]) {
+  assert.ok(paths.includes(path) && search.includes('"'+path+'"'), path);
+}
+assert.ok(!search.includes("/vijesti/vodic-"));
+for (const path of ["/za-klubove/","/squash/",...topics.map(t=>guideURL(t.slug))]) {
+  assert.ok(!paths.includes(path) && !search.includes('"'+path+'"'), path);
+  const response=await fetch(site+path,{redirect:"manual",signal:AbortSignal.timeout(15000)});
+  if (path==="/za-klubove/") assert.equal(response.status,404,path);
+  else {
+    assert.equal(response.status,302,path);
+    assert.equal(new URL(response.headers.get("location"),site).pathname,"/za-pocetnike/",path);
+  }
+  await response.body?.cancel();
 }
 const calendarIds=new Set(),calendarLinks=new Set();
 const iter=paths.values();
@@ -111,18 +116,12 @@ async function worker(){
     assert.ok(data.publisher?.logo,path);
     if(path!=="/")assert.equal(data.breadcrumb?.itemListElement?.at(-1)?.item,url,path);
     assert.ok(!html.includes("/igraci/") && !html.includes("/profili/#igraci"),path+" poveznica na uklonjeni profil");
-    if(guidePaths.includes(path) || path==="/za-pocetnike/"){
+    if(path==="/za-pocetnike/"){
       assert.equal(data["@type"],"Article",path);
-      assert.equal(data.breadcrumb.itemListElement.at(-2).item,site+"/squash/",path);
+      assert.equal(data.breadcrumb.itemListElement.at(-2).item,site+"/",path);
       assert.ok(nodes.some(n=>n.tag==="h2") && data.headline && data.author,path);
     }
-    if(path==="/za-klubove/"){
-      for(const {item} of data.mainEntity.itemListElement){
-        const u=new URL(item.url);
-        assert.ok(u.origin===site && paths.includes(u.pathname) && find("a","href",u.pathname),item.url);
-      }
-      assert.ok(data.mainEntity.numberOfItems>4);
-    }
+    assert.ok(!find("a","href","/za-klubove/") && !find("a","href","/squash/"),path);
     if(path==="/kalendar/") for(const n of nodes) if(n.id) calendarIds.add(n.id);
     const links=nodes.filter(n=>n["data-related"]).map(n=>n["data-related"]);
     assert.ok(links.length<=3 && links.length===new Set(links).size,path);
