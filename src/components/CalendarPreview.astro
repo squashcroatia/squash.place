@@ -4,7 +4,7 @@ import { tournamentPeriod } from "../tournament-dates.js";
 import Icon from "./Icon.astro";
 ---
 <section class="schedule" aria-labelledby="turniri">
-  <div class="section-title"><h2 id="turniri">Turniri u Hrvatskoj</h2><Icon name="calendar" size={23}/></div>
+  <div class="section-title"><h2 id="turniri">Događanja u Hrvatskoj</h2><Icon name="calendar" size={23}/></div>
   {upcoming.slice(0, 3).map(event => {
     const {full, days, month} = tournamentPeriod(event.from, event.to);
     return (

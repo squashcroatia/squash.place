@@ -5,9 +5,6 @@ import TournamentList from "../components/TournamentList.astro";
 import Icon from "../components/Icon.astro";
 import { internationalCalendars, calendarForDay } from "../calendar.js";
 import "../styles/services.css";
-import LeagueGames from "../components/LeagueGames.astro";
-import {getLeague,hub,period} from "../league.js";
-const league = await getLeague();
 
 const calendarGroups = calendarForDay();
 const previewSize = 4;
@@ -19,7 +16,6 @@ const previewSize = 4;
       <p>Kalendar obuhvaća domaće turnire, europska juniorska i Masters natjecanja te najveće turnire PSA Toura. U svakoj su skupini turniri poredani po datumu.</p>
       <nav aria-label="Skupine turnira">
         {calendarGroups.map(group => <a href={`#${group.id}`}>{group.label}</a>)}
-        {league&&<a href="#zavrtnica">Liga Zavrtnica</a>}
       </nav>
     </header>
     {calendarGroups.map(({id, title, events, past}) => (
@@ -50,11 +46,6 @@ const previewSize = 4;
         )}
       </section>
     ))}
-    {league&&<section aria-labelledby="zavrtnica">
-      <div class="section-title"><h2 id="zavrtnica">Liga Zavrtnica</h2></div>
-      {league.schedule.length ? <LeagueGames games={league.schedule.slice(0,5)}/> : <p class="service-note">Termini sljedećih mečeva još nisu objavljeni.</p>}
-      <nav aria-label="Mjesečni poredak Lige Zavrtnica">{league.months.map(m=><a href={hub+"?mjesec="+m}>{period(m)} →</a>)}</nav>
-    </section>}
     <section aria-labelledby="medunarodni" class="sources">
       <h2 id="medunarodni">Cjeloviti kalendari</h2>
       {internationalCalendars.map(calendar => (

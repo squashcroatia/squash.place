@@ -9,6 +9,11 @@ import { esfRankings, rankingPages } from "../rankings.js";
 
 const { category } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, "/");
+const historyPath = "/vijesti/kako-je-nastao-squash/";
+const guideLinks = [
+  { href: "/za-pocetnike/", label: "Squash za početnike" },
+  { href: historyPath, label: "Kako je nastao squash" },
+];
 const sections = [
   { label: "Naslovnica", href: home },
   ...categories.map(({name, slug}) => ({label: name, href: `/${slug}/`})),
@@ -32,7 +37,7 @@ const directory = "/hrvatska/squash-tereni/";
     </div>
     <nav id="rubrike" aria-label="Glavni izbornik">
       {sections.map(({label,href}) => (
-        <a href={href} aria-current={path === (href===home?"/":href) ? "page" : category === label ? "true" : undefined}>{label}</a>
+        <a href={href} aria-current={path === (href===home?"/":href) ? "page" : path !== historyPath && category === label ? "true" : undefined}>{label}</a>
       ))}
       <details name="rubrike">
         <summary class:list={[{ active: path.startsWith("/ranking/") }]}>Ljestvice <Icon name="down" size={15}/></summary>
@@ -55,9 +60,12 @@ const directory = "/hrvatska/squash-tereni/";
         </ul>
       </details>
       <details name="rubrike">
-        <summary class:list={[{ active: path === "/za-pocetnike/" }]}>Squash vodič <Icon name="down" size={15}/></summary>
+        <summary class:list={[{ active: guideLinks.some(link => link.href === path) }]}>Squash vodič <Icon name="down" size={15}/></summary>
         <ul>
-          <li><a href="/za-pocetnike/" aria-current={path === "/za-pocetnike/" ? "page" : undefined}>Squash za početnike</a></li>
+          {guideLinks.map(({href, label}) => (
+            <li><a href={!import.meta.env.PORTAL_LIVE && href === historyPath ? "https://squash.place" + href : href}
+              aria-current={path === href ? "page" : undefined}>{label}</a></li>
+          ))}
         </ul>
       </details>
       <a href="/media/" aria-current={path === "/media/" ? "page" : undefined}>Mediji</a>

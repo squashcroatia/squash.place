@@ -74,6 +74,7 @@ try {
     assert.equal(await page.locator('script[src*="googletagmanager.com"]').count(),0);
     assert.ok(await page.locator("#cookie-choice").isHidden());
   }
+  assert.equal(await page.locator("main #turniri").innerText(),"Događanja u Hrvatskoj");
   const menu=page.locator(".nav-toggle");
   assert.ok(await menu.isVisible());
   assert.ok(!await page.locator("#rubrike").isVisible());
@@ -85,7 +86,20 @@ try {
   const fonts=await page.evaluate(()=>performance.getEntriesByType("resource")
     .filter(r=>r.name.includes(".woff2")).map(r=>new URL(r.name).pathname));
   assert.ok(fonts.some(f=>f.includes("inter-central")),fonts.join(", "));
-  for(const path of ["/vijesti/","/kalendar/","/za-pocetnike/"]) await visit(site+path);
+  await visit(site+"/vijesti/");
+  await visit(site+"/kalendar/");
+  assert.equal(await page.locator('main #zavrtnica,main a[href="#zavrtnica"]').count(),0);
+  assert.ok(!(await page.locator("main").innerText()).includes("Liga Zavrtnica"));
+  await menu.click();
+  const guide=page.locator("#rubrike details").filter({hasText:"Squash vodič"});
+  await guide.locator("summary").click();
+  assert.deepEqual(await guide.locator("a").allTextContents(),["Squash za početnike","Kako je nastao squash"]);
+  const history=guide.getByRole("link",{name:"Kako je nastao squash"});
+  assert.equal(await history.getAttribute("href"),"/vijesti/kako-je-nastao-squash/");
+  await history.click();
+  await page.waitForURL(site+"/vijesti/kako-je-nastao-squash/");
+  assert.match(await page.locator("main h1").innerText(),/Od zatvorskih zidova do Olimpijskih igara/);
+  await visit(site+"/za-pocetnike/");
   await page.locator('label[for="servis-left"]').click();
   assert.ok(await page.locator("#servis-left").isChecked());
   assert.equal(await page.locator('#rubrike a[href="/za-pocetnike/"]').count(),1);
