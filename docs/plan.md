@@ -27,7 +27,7 @@ Za domaće juniorske turnire na kojima nastupaju samo hrvatski igrači i igrači
 
 ### Redoslijed u naslovnom vrtuljku
 
-Među tri najnovije vijesti u Sanityju oznakama `Vrtuljak 1`, `Vrtuljak 2` i `Vrtuljak 3` možeš odabrati položaje. Označi i najnoviju vijest. Slobodna mjesta popunjavaju se kronološki. Ove se oznake ne prikazuju čitateljima. Kad nova vijest bez oznake preuzme prvo mjesto, ponovno vrijedi automatski odabir.
+Vrtuljak prikazuje tri najnovije vijesti prema datumu i vremenu objave, od najnovije prema starijima. Vijesti se izmjenjuju svakih pet sekundi. Oznake `Vrtuljak 1`, `Vrtuljak 2`, `Vrtuljak 3` i `Istaknuto` ne utječu na odabir ni na redoslijed. Rubrika Najnovije prikazuje sljedeće četiri vijesti.
 
 ## Što se ažurira
 

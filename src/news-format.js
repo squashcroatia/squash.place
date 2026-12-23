@@ -6,17 +6,9 @@ function categoryOrder(division) {
   return (women ? 0 : 1000) + age;
 }
 
-// Urednički raspored vrijedi samo dok je vodeća vijest dio odabira.
 export function carouselSelection(articles) {
-  const recent = articles.slice(0, 3);
-  if (!recent[0]?.carouselPosition) return [];
-  const slots = new Map();
-  for (const article of recent) {
-    const position = article.carouselPosition;
-    if (position && position <= recent.length && !slots.has(position)) slots.set(position, article);
-  }
-  const rest = recent.filter(item => slots.get(item.carouselPosition) !== item);
-  return recent.map((_, i) => slots.get(i + 1) ?? rest.shift());
+  const timestamp = item => Date.parse(item.publishedAt || item.order || item.date);
+  return [...articles].sort((a, b) => timestamp(b) - timestamp(a)).slice(0, 3);
 }
 
 export function orderedResults(rows) {

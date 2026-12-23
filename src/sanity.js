@@ -126,7 +126,6 @@ export function edition(rows) {
       modified:Date.parse(d._updatedAt)>=Date.parse(dated) && Date.parse(d._updatedAt)<=Date.now() ? d._updatedAt : undefined, dateLabel:dateFormat.format(new Date(date)), order:dated,
       tags:tags.filter(tag=>!isLink(tag)),
       relatedPaths:tags.filter(isLink).map(tag=>tag.slice(tag.indexOf(":")+1).trim()),
-      carouselPosition:carouselTag ? Number(carouselTag.at(-1)) : undefined,
       featured:d.tags?.some(s=>s?.toLowerCase()==="istaknuto"), author:d.author,
       paragraphs, body:d.body, photo, minutes:Math.max(1, Math.ceil((d.text||"").trim().split(/\s+/).length/150)),
       results:orderedResults(d.results), gallery:safeUrl(d.photoGalleryUrl),

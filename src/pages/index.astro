@@ -5,27 +5,22 @@ import NewsCard from "../components/NewsCard.astro";
 import Icon from "../components/Icon.astro";
 import RankPreview from "../components/RankPreview.astro";
 import CalendarPreview from "../components/CalendarPreview.astro";
-import { articles as offlineArticles, categories, lead as offlineLead } from "../articles.js";
+import { articles as offlineArticles, categories } from "../articles.js";
 import { carouselSelection } from "../news-format.js";
-const { articles,lead } = Astro.locals.portal ?? {articles:offlineArticles,lead:offlineLead};
-
-const curated = carouselSelection(articles);
-const pinned = curated.length ? undefined : articles.find(item => item !== lead && item.featured);
-const remaining = articles.filter(item => item !== lead && item !== pinned && !curated.includes(item));
+const articles = Astro.locals.portal?.articles ?? offlineArticles;
+const features = carouselSelection(articles);
+const remaining = articles.filter(item => !features.includes(item));
 const latest = remaining.slice(0, 4);
 const sections = categories.map(section => ({
   ...section,
   entries: remaining.filter(item => item.section === section.slug && !latest.includes(item)).slice(0, 2),
 }));
-const covered = new Set([lead, ...latest, ...sections.flatMap(section => section.entries)]);
-const features = curated.length ? curated : lead ? [lead, ...remaining.filter(item => !covered.has(item) && (item.photo.ref ?? item.photo.src) !== (lead.photo.ref ?? lead.photo.src)).slice(0, pinned ? 1 : 2)] : [];
-if (pinned) features.push(pinned);
 ---
 <Site>
   <h1 class="sr-only">Squash vijesti iz Hrvatske i svijeta</h1>
   <div class="homepage">
     <div class="columns">
-      {lead ? <Featured stories={features}/> : <p>Trenutačno nema objavljenih vijesti.</p>}
+      {features.length ? <Featured stories={features}/> : <p>Trenutačno nema objavljenih vijesti.</p>}
       <section class="latest" aria-labelledby="najnovije">
         <div class="section-title">
           <h2 id="najnovije">Najnovije</h2>

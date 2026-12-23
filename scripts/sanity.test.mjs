@@ -8,17 +8,18 @@ const cover = {ref:"image-abc123-1400x900-webp",alt:"Utakmica",credit:"Autor"};
 const example = {_id:"abc", slug:"vijest", category:"Hrvatska", title:"Rezultat", mainImage:cover,
   publishedAt:"2026-12-16T08:03:00Z",text:"Prvi set.\nDrugi set."};
 
-test("Vrtuljak poštuje uredničke pozicije bez promjene datuma i javnih oznaka", () => {
-  const rows = [
+test("Vrtuljak bira tri najnovije objave prema vremenu, ne prema oznakama", () => {
+  const {articles} = edition([
     {...example,slug:"oi",tags:["Vrtuljak 2","OI"]},
-    {...example,slug:"zg",publishedAt:"2026-12-15T20:00:00Z",tags:["Vrtuljak 1"]},
-    {...example,slug:"sp",publishedAt:"2026-12-15T11:00:00Z"},
-  ];
-  const {articles}=edition(rows);
-  assert.deepEqual(carouselSelection(articles).map(a=>a.slug),["zg","oi","sp"]);
-  assert.deepEqual(articles[0].tags,["OI"]);
-  assert.deepEqual(carouselSelection([example,...articles]),[]);
+    {...example,slug:"zg",publishedAt:"2026-12-16T08:02:00Z",tags:["Vrtuljak 1","Istaknuto"]},
+    {...example,slug:"sp",publishedAt:"2026-12-16T09:00:00+01:00"},
+    {...example,slug:"staro",publishedAt:"2026-12-15T20:00:00Z",tags:["Vrtuljak 3"]},
+  ]);
+  assert.deepEqual(carouselSelection(articles).map(a=>a.slug),["oi","zg","sp"]);
+  assert.deepEqual(articles.find(a=>a.slug==="oi").tags,["OI"]);
+  assert.equal(carouselSelection([{...example, publishedAt:"2026-12-17"},...articles])[0].slug,"vijest");
   assert.deepEqual(carouselSelection(articles.slice(0,1)),articles.slice(0,1));
+  assert.deepEqual(carouselSelection([]),[]);
 });
 
 test("Juniori i seniori ostaju u zasebnim skupinama", () => {

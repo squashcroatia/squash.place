@@ -63,20 +63,25 @@ test("Kalendar prikazuje četiri skupine, a lige imaju izravne poveznice", async
   await expect(page.getByRole("link",{name:/Poredak i informacije za SQUASHer/})).toHaveAttribute("href","https://www.squasher.hr/dashboard/league");
 });
 
-test("Naslovnica nakon pet minuta mijenja vijest, Quito je treći", async ({page}) => {
+test("Naslovnica svakih pet sekundi izmjenjuje tri najnovije vijesti", async ({page}) => {
   await page.clock.install();
   await page.goto("/");
   const cards = page.locator(".featured article");
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(2).locator("a")).toHaveAttribute("href","/vijesti/franka-vidovic-quito-2026/");
+  const dates = await cards.locator("time").evaluateAll(nodes => nodes.map(n => n.dateTime));
+  expect(dates).toEqual([...dates].sort().reverse());
+  const links = await cards.locator("a").evaluateAll(nodes => nodes.map(n => n.href));
+  expect(new Set(links).size).toBe(3);
+  const latest = await page.locator(".latest a").evaluateAll(nodes => nodes.map(n => n.href));
+  expect(links.filter(href => latest.includes(href))).toEqual([]);
   await expect(page.locator(".featured .controls")).toBeVisible();
-  await page.clock.fastForward(299000);
+  await page.clock.fastForward(4000);
   await expect(cards.first()).toBeVisible();
   await page.clock.fastForward(1000);
   await expect(cards.nth(1)).toBeVisible();
-  await page.clock.fastForward(300000);
+  await page.clock.fastForward(5000);
   await expect(cards.nth(2)).toBeVisible();
-  await page.clock.fastForward(300000);
+  await page.clock.fastForward(5000);
   await expect(cards.first()).toBeVisible();
 });
 
