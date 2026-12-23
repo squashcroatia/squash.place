@@ -54,7 +54,12 @@ const directory = "/hrvatska/squash-tereni/";
           </a></li>)}
         </ul>
       </details>
-      <a href="/za-pocetnike/" aria-current={path === "/za-pocetnike/" ? "page" : undefined}>Za početnike</a>
+      <details name="rubrike">
+        <summary class:list={[{ active: path === "/za-pocetnike/" }]}>Squash vodič <Icon name="down" size={15}/></summary>
+        <ul>
+          <li><a href="/za-pocetnike/" aria-current={path === "/za-pocetnike/" ? "page" : undefined}>Squash za početnike</a></li>
+        </ul>
+      </details>
       <a href="/media/" aria-current={path === "/media/" ? "page" : undefined}>Mediji</a>
       <a href="/kontakt/" aria-current={path === "/kontakt/" ? "page" : undefined}>Kontakt</a>
       <a href={directory} class="mobile-directory" aria-current={path === directory ? "page" : undefined}>Squash tereni</a>
