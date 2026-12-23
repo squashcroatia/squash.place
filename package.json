@@ -16,7 +16,7 @@
     "editor": "node editor/server.mjs",
     "preview": "astro preview",
     "test": "playwright test",
-    "test:content": "node --test scripts/content.test.mjs scripts/sanity.test.mjs scripts/league.test.mjs"
+    "test:content": "node --test scripts/content.test.mjs scripts/sanity.test.mjs scripts/league.test.mjs scripts/contact.test.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

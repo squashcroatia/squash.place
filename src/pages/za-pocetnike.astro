@@ -1,5 +1,4 @@
 ---
-import {firstVisit} from "../guides.js";
 import Site from "../layouts/Site.astro";
 import ArticlePhoto from "../components/ArticlePhoto.astro";
 import ArticleBody from "../components/ArticleBody.astro";
@@ -10,7 +9,7 @@ import offlineGuide from "../content/beginner-guide.json";
 import "../styles/services.css";
 const guide=Astro.locals.portal?.guide;
 if (Astro.locals.portal && !guide) { Astro.response.status=404; return Astro.rewrite("/404/"); }
-const content=guide ?? firstVisit(offlineGuide);
+const content=guide ?? offlineGuide;
 const photo=guide?.photo ?? photos["bijeli-squash-teren"];
 // Use the caption's stable Sanity key so editors can rename the heading.
 const blocks = content.body ?? [];
@@ -18,7 +17,6 @@ const diagram = blocks.findIndex(block => block._key === "servisSkica");
 ---
 <Site title={content.seoTitle || content.title+" — Squash.place"} description={content.seoDescription || content.summary} article={guide && {...guide,section:"za-pocetnike"}}>
   <article class="guide service-page">
-    <a class="back" href="/squash/">← Squash vodič</a>
     <header class="service-head">
       <h1>{content.title}</h1>
       <p>{content.summary}</p>

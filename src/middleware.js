@@ -1,5 +1,5 @@
 import {crawlerVisit,referralVisit} from "./crawler.js";
-import {topicFor,guideURL} from "./guides.js";
+import {topicFor,topics} from "./guides.js";
 import { defineMiddleware } from "astro:middleware";
 import { forPage, oldGuides, guideSlug } from "./sanity.js";
 import { resolveDomain, leaguePath, adminPath, production, portalOrigin } from "./domains.js";
@@ -13,9 +13,17 @@ export const onRequest = defineMiddleware(async (context,next)=>{
   const {redirect,rewrite}=resolveDomain(context.url);
   if (redirect) return context.redirect(redirect,302);
   const path = rewrite ?? context.url.pathname;
+  if (path === "/kontakt/") {
+    const {env} = await import("cloudflare:workers");
+    const {contactKey, submitContact} = await import("./contact.js");
+    if (context.request.method === "POST") return submitContact(context.request, env);
+    context.locals.contactKey = contactKey(env);
+  }
   const slug = /^\/vijesti\/([^/]+)\/?$/.exec(path)?.[1];
   const topic=topicFor(slug);
-  if (topic) return context.redirect(guideURL(topic.slug),301);
+  if (topic || path === "/squash/" || topics.some(t=>path==="/squash/"+t.slug+"/")) {
+    return context.redirect("/za-pocetnike/",302);
+  }
   if (oldGuides.has(slug) || slug===guideSlug || /^\/(oprema|trening)\/?$/.test(path)) {
     return context.redirect("/za-pocetnike/",301);
   }
@@ -36,7 +44,7 @@ export const onRequest = defineMiddleware(async (context,next)=>{
   }
   try {
     // Only the player detail renders news. Standings and results use Supabase alone.
-    if (path===leaguePath && !context.url.searchParams.get("igrac")) context.locals.portal={};
+    if (path==="/kontakt/" || (path===leaguePath && !context.url.searchParams.get("igrac"))) context.locals.portal={};
     else if (path!==adminPath) context.locals.portal=await forPage(path);
   } catch (error) {
     console.error("Sanity:", error.message);

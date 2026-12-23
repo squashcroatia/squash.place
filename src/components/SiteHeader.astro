@@ -54,8 +54,14 @@ const directory = "/hrvatska/squash-tereni/";
           </a></li>)}
         </ul>
       </details>
-      <a href="/squash/" aria-current={path === "/squash/" ? "page" : undefined}>Squash vodič</a>
+      <details name="rubrike">
+        <summary class:list={[{ active: path === "/za-pocetnike/" }]}>Squash vodič <Icon name="down" size={15}/></summary>
+        <ul>
+          <li><a href="/za-pocetnike/" aria-current={path === "/za-pocetnike/" ? "page" : undefined}>Squash za početnike</a></li>
+        </ul>
+      </details>
       <a href="/media/" aria-current={path === "/media/" ? "page" : undefined}>Mediji</a>
+      <a href="/kontakt/" aria-current={path === "/kontakt/" ? "page" : undefined}>Kontakt</a>
       <a href={directory} class="mobile-directory" aria-current={path === directory ? "page" : undefined}>Squash tereni</a>
     </nav>
   </div>
@@ -103,7 +109,7 @@ const directory = "/hrvatska/squash-tereni/";
   .masthead { position: relative; z-index: 4; background: var(--ink); color: white; }
   .bar, nav, nav a, summary, .actions { display: flex; align-items: center; }
   .bar { min-height: 78px; justify-content: space-between; gap: 1.25rem; }
-  nav { gap: clamp(.65rem, 9vw - 6.5rem, 1.65rem); }
+  nav { gap: clamp(.65rem, 7vw - 4.7rem, 1.25rem); }
   @media (70rem < width < 75rem) {
     .bar { gap:.7rem; }
     .actions { gap:.55rem; }

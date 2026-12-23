@@ -19,7 +19,7 @@ try {
   const feed=await (await fetch(site+"/rss.xml")).text();
   const first=feed.match(/<guid>.*?(\/vijesti\/[^/]+\/)<\/guid>/)?.[1];
   assert.ok(first);
-  for(const path of ["/",first,"/za-pocetnike/","/za-klubove/","/squash/zagreb/","/kalendar/"]){
+  for(const path of ["/",first,"/za-pocetnike/","/kontakt/","/squash/zagreb/","/kalendar/"]){
     assert.equal((await plain.goto(site+path)).status(),200,path);
     assert.ok(await plain.locator(path==="/"?"#rubrike":"h1").first().isVisible(),path);
     assert.ok((await plain.locator("main").innerText()).length>120,path);
@@ -56,12 +56,10 @@ try {
   for(const path of ["/vijesti/","/kalendar/","/za-pocetnike/"]) await visit(site+path);
   await page.locator('label[for="servis-left"]').click();
   assert.ok(await page.locator("#servis-left").isChecked());
-  await visit(site+"/squash/");
-  assert.ok(await page.locator('main a[href="/za-pocetnike/"]').count());
-  if(!prod) {
-    await visit(site+"/squash/dimenzije-terena/");
-    assert.ok(await page.locator("article svg[role=img]").count());
-  }
+  assert.equal(await page.locator('#rubrike a[href="/za-pocetnike/"]').count(),1);
+  assert.equal(await page.locator('a[href="/squash/"],a[href="/za-klubove/"]').count(),0);
+  await visit(site+"/kontakt/");
+  assert.ok(await page.locator('main a[href="mailto:contact@squash.place"]').isVisible());
   await visit(site+"/hrvatska/squash-tereni/");
   assert.ok(await page.locator('.places a[href="/squash/zagreb/"]').count());
   await visit(site+"/squash/rijeka/");
