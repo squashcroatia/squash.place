@@ -14,7 +14,12 @@ export function getStaticPaths() {
 }
 const found = Astro.props.profile ?? profiles.find(item=>item.type===Astro.params.vrsta && item.slug===Astro.params.profil);
 if (!found) { Astro.response.status=404; return Astro.rewrite("/404/"); }
-const p = found.court && Astro.locals.portal?.courts ? {...found,court:Astro.locals.portal.courts.find(c=>c.name===found.court.name)} : found;
+const base = found.court && Astro.locals.portal?.courts ? {...found,court:Astro.locals.portal.courts.find(c=>c.name===found.court.name)} : found;
+const events = Astro.locals.portal?.events;
+const p = events && base.type==="natjecanja" ? {...base,events:[
+  ...events.filter(e=>e.profile===base.href || e.name===base.name),
+  ...base.events.filter(e=>!e.from),
+]} : base;
 const areas=courtCities(Astro.locals.portal?.courts);
 const city=profileCity(p,areas);
 const related=(Astro.locals.portal?.articles ?? articles).filter(a=>{

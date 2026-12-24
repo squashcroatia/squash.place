@@ -162,6 +162,20 @@ function courts(rows) {
   });
 }
 
+export const eventsQuery = '*[_type=="calendarEvent"] | order(startDate asc,title asc){title,city,category,startDate,endDate,group,url,note,profile,cancelled,abroad,reza}';
+
+export function calendarEvents(rows) {
+  return rows.flatMap(row=>{
+    const {title:name,city,category:type,startDate:from,group,note,cancelled,abroad,reza} = row;
+    const to = row.endDate || from;
+    if (!name || !city || !type || !from || from>to ||
+        !["turniri","juniori","masters","svijet"].includes(group)) return [];
+    const profile = ["/natjecanja/croatian-junior-open/","/natjecanja/croatian-masters/"].includes(row.profile)
+      ? row.profile : undefined;
+    return [{name,city,type,from,to,group,note,cancelled,abroad,reza,profile,href:safeUrl(row.url)}];
+  });
+}
+
 export async function forPage(path,request=fetch) {
   const story = /^\/vijesti\/([^/]+)\/?$/.exec(path)?.[1];
   const topic=topics.find(t=>path==="/squash/"+t.slug+"/");
@@ -172,6 +186,8 @@ export async function forPage(path,request=fetch) {
   const includeCourts = !!story || cityPage || path==="/sitemap.xml" || search || path==="/hrvatska/squash-tereni/" || /^\/(klubovi|natjecanja)\//.test(path);
   const media = path==="/media/" || path==="/media-clanci/";
   const fields = [];
+  const calendar = path==="/" || path==="/kalendar/" || search || path.startsWith("/natjecanja/");
+  if (calendar) fields.push('"events":'+eventsQuery);
   if (articles) {
     fields.push('"news":'+articlesQuery(path==="/sitemap.xml"));
   }
@@ -180,6 +196,7 @@ export async function forPage(path,request=fetch) {
   if (!fields.length) return {};
   const data = await published("{"+fields.join(",")+"}",articles?{detail}:{},request);
   return {
+    ...(calendar ? {events:calendarEvents(data.events)} : {}),
     ...(articles ? edition(data.news) : {}),
     ...(includeCourts ? {courts:courts(data.courts)} : {}),
     ...(media ? {media:data.media.filter(m=>safeUrl(m.url))} : {}),

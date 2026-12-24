@@ -6,7 +6,7 @@ import Icon from "../components/Icon.astro";
 import { internationalCalendars, calendarForDay } from "../calendar.js";
 import "../styles/services.css";
 
-const calendarGroups = calendarForDay();
+const calendarGroups = calendarForDay(undefined, Astro.locals.portal?.events);
 const previewSize = 4;
 ---
 <Site items={itemList(calendarGroups.flatMap(group=>group.events.map(e=>({"@type":"Thing",name:e.name,isPartOf:e.profile ? {"@id":new URL(e.profile,Astro.site ?? Astro.url).href+"#entity"} : undefined,description:e.city+" · "+e.type}))))} title="Kalendar squash natjecanja — Squash.place" description="Turniri u Hrvatskoj, europski juniorski i Masters ciklus, velika prvenstva i vodeći turniri PSA Toura.">

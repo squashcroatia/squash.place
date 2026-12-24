@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import {upcomingDomestic} from "../src/calendar.js";
+import {calendarEvents,eventsQuery,published} from "../src/sanity.js";
+import {calendarForDay,upcomingDomestic} from "../src/calendar.js";
 import {chromium} from "playwright";
 
 const site = process.argv[2];
@@ -78,7 +79,9 @@ try {
   assert.equal(await page.locator("main #turniri").innerText(),"Događanja u Hrvatskoj");
   const preview=await page.locator('main [aria-labelledby="turniri"] .event').evaluateAll(links=>
     links.map(link=>[link.dataset.from,link.querySelector("h3").textContent]));
-  assert.deepEqual(preview,upcomingDomestic().map(event=>[event.from,event.name]),"Događanja na naslovnici");
+  const events=calendarEvents(await published(eventsQuery));
+  console.log("Sanity kalendar",events.length);
+  assert.deepEqual(preview,upcomingDomestic(new Date(),events).map(event=>[event.from,event.name]),"Događanja na naslovnici");
   console.log("Događanja na naslovnici",JSON.stringify(preview));
   const menu=page.locator(".nav-toggle");
   assert.ok(await menu.isVisible());
@@ -93,6 +96,11 @@ try {
   assert.ok(fonts.some(f=>f.includes("inter-central")),fonts.join(", "));
   await visit(site+"/vijesti/");
   await visit(site+"/kalendar/");
+  for (const group of calendarForDay(undefined,events)) {
+    const actual=await page.locator('section[aria-labelledby="'+group.id+'"] li[data-from]').evaluateAll(items=>
+      items.map(item=>[item.dataset.from,item.dataset.to,item.querySelector("h3").textContent.replace(" ↗","").trim()]));
+    assert.deepEqual(actual,[...group.events,...(group.past??[])].map(e=>[e.from,e.to,e.name]),group.id);
+  }
   assert.equal(await page.locator('main #zavrtnica,main a[href="#zavrtnica"]').count(),0);
   assert.ok(!(await page.locator("main").innerText()).includes("Liga Zavrtnica"));
   await menu.click();

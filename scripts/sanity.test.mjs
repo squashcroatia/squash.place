@@ -112,3 +112,17 @@ test("Naslovna slika, izrez i nova slika u Sanityju",()=>{
   assert.equal(asPhoto({ref:"javascript:alert(1)"}),undefined);
   assert.notEqual(p.src,asPhoto({ref:"image-abc456-1200x900-jpg"}).src);
 });
+
+import {calendarForDay, upcomingDomestic} from "../src/calendar.js";
+test("CMS kalendar odvaja arhivu, otkazane i inozemne termine",async()=>{
+  const base={title:"Kup",city:"Zagreb",group:"turniri",category:"Kup",startDate:"2027-01-02"};
+  const events=[base,{...base,abroad:true},{...base,cancelled:true},{...base,group:"masters"},
+    {...base,startDate:"2027-01-01"},{...base,endDate:"2026-12-30"}];
+  const page=await forPage("/kalendar/",async()=>Response.json({result:{events}}));
+  const groups=calendarForDay(base.startDate,page.events);
+  assert.equal(groups[0].past.length,1);
+  assert.equal(groups[0].events.length,3);
+  assert.equal(groups[2].events.length,1);
+  assert.deepEqual(upcomingDomestic(new Date("2027-01-02T10:00Z"),page.events).map(e=>e.to),[base.startDate]);
+  assert.equal(calendarForDay(base.startDate,[])[0].events.length,0);
+});

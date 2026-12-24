@@ -2,7 +2,7 @@
 import { upcomingDomestic } from "../calendar.js";
 import { tournamentPeriod } from "../tournament-dates.js";
 import Icon from "./Icon.astro";
-const upcoming = upcomingDomestic();
+const upcoming = upcomingDomestic(new Date(), Astro.locals.portal?.events);
 ---
 <section class="schedule" aria-labelledby="turniri">
   <div class="section-title"><h2 id="turniri">Događanja u Hrvatskoj</h2><Icon name="calendar" size={23}/></div>
