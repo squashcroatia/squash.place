@@ -2,13 +2,14 @@ import {courtCities} from "../court-cities.js";
 import {hub} from "../domains.js";
 import { articles as archive, categories } from "../articles.js";
 import { rankingPages } from "../rankings.js";
-import { leagues, calendarGroups } from "../calendar.js";
+import { leagues, calendarForDay } from "../calendar.js";
 import locations from "../content/squash-tereni.json" with {type:"json"};
 import { fragment } from "../search.js";
 import { profiles, types } from "../profiles.js";
 
 export function GET({locals}) {
   const {articles,courts,guide} = locals.portal ?? {articles:archive,courts:locations};
+  const calendarGroups = calendarForDay(undefined, locals.portal?.events);
   const links = [
     {title:"Kontakt",href:"/kontakt/",keywords:"pitanja prijedlozi ideje kritike"},
     { title:"Liga Zavrtnica", href:hub, keywords:"Zagreb igrači rezultati raspored poredak lige" },
