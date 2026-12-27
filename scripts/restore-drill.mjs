@@ -16,7 +16,17 @@ const instance="drill"+randomUUID().replaceAll("-","");
 const env={PATH:process.env.PATH,HOME:cwd,CI:"true"};
 function run(command,args,input){
   try{return execFileSync(command,args,{cwd,env,input,encoding:"utf8",stdio:["pipe","pipe","pipe"]})}
-  catch {throw Error(command+" failed in isolated recovery drill")}
+  catch (err) {
+    const msg=String(err.stderr||"");
+    const line=Number(msg.match(/psql:<stdin>:(\d+):/)?.[1]||0);
+    const state=msg.match(/ERROR:\s+([A-Z0-9]{5}):/)?.[1]||"unknown";
+    const source=line?input.split("\n")[line-1]||"":"";
+    const managed=/^COPY "?(auth|storage)"?\./.test(source);
+    const op=source.match(/^(COPY|SET|ALTER|CREATE|GRANT|SELECT|REVOKE|DROP|COMMENT) /)?.[1]||"other";
+    const failure=Error(command+" failed in isolated recovery drill: "+state+" "+op+" line "+line);
+    failure.managed=managed && ["42P01","42703"].includes(state);
+    throw failure;
+  }
 }
 try{
   run("age",["-d","-i",resolve(identity),"-o","backup.tar.gz",resolve(archive)]);
@@ -43,6 +53,7 @@ try{
     const config=join(cwd,"supabase/config.toml");
     writeFileSync(config,readFileSync(config,"utf8").replace(/^project_id = .*$/m,'project_id = "'+instance+'"'));
     assert.ok(readFileSync(config,"utf8").includes('project_id = "'+instance+'"'));
+    writeFileSync(config,readFileSync(config,"utf8").replace(/^major_version = \d+/m,"major_version = 17"));
     try{
       run("supabase",["db","start"]);
       const sql=f=>readFileSync(join(dir,f+".sql"),"utf8");
@@ -59,8 +70,22 @@ try{
         "set session_replication_role=origin;",
         "do $$ begin "+checks.join("\n")+
         " if exists(select 1 from public.matches m left join public.players p on m.a=p.id left join public.players q on m.b=q.id left join public.months t on t.id=m.month_id where p.id is null or q.id is null or t.id is null) then raise exception 'Invalid references'; end if;"+
+        " if exists(select 1 from public.admin_users a left join auth.users u on u.id=a.id where u.id is null) then raise exception 'Missing admin'; end if;"+
         " if has_table_privilege('anon','public.player_contacts','SELECT') then raise exception 'Anonymous contact access'; end if; end $$;"];
-      run("docker",["exec","-i","supabase_db_"+instance,"psql","-X","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1","-1","-f","-"],statements.join("\n"));
+      const restore=batch=>run("docker",["exec","-i","supabase_db_"+instance,"psql","-X","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1","-v","VERBOSITY=verbose","-1","-f","-"],batch.join("\n"));
+      try {restore(statements)}
+      catch(err){
+        if(!err.managed)throw err;
+        // A managed schema can be newer than the CLI image. Retry the rolled-back
+        // transaction with all app tables, history and the referenced Auth users.
+        console.log("::warning::Managed schema mismatch. Testing application data and auth.users only.");
+        const blocks=data.match(/^COPY [^\n]+\n[\s\S]*?^\\\.$/gm)||[];
+        const app=blocks.filter(b=>/^COPY (?:"?(?:public|league_history)"?\.|"?auth"?\."?users"? )/.test(b));
+        assert.ok(app.some(b=>/^COPY "?auth"?\."?users"? /.test(b)));
+        assert.ok(app.some(b=>/^COPY "?league_history"?\."?changes"? /.test(b)));
+        statements[3]=app.join("\n");
+        restore(statements);
+      }
       console.log("Restored database, verified six table counts, references and contact permissions.");
     } finally {run("supabase",["stop","--no-backup"])}
   }
