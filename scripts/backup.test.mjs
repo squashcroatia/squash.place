@@ -34,3 +34,17 @@ for(const kind of ["liga","portal"])test(kind+" archive roundtrip and corruption
   put(kind==="portal"?"assets/test.png":"data.sql","bad");
   assert.throws(()=>verify(dir));
 });
+
+import {verifyAsset,connection} from "./backup.mjs";
+test("Reject a media transformation even if its length is unchanged",()=>{
+  const item={size:3,sourceHash:"a9993e364706816aba3e25717850c26c9cd0d89d"};
+  assert.equal(verifyAsset(item,Buffer.from("abc")),true);
+  assert.equal(verifyAsset(item,Buffer.from("xyz")),false);
+});
+test("Use the production session pooler with escaped credentials and TLS",()=>{
+  const url=connection("demo:/?#@%");
+  assert.equal(decodeURIComponent(new URL(url).password),"demo:/?#@%");
+  assert.equal(connection(url),url);
+  assert.equal(new URL(url).searchParams.get("sslmode"),"require");
+  assert.throws(()=>connection(url.replace("aws-1","other")));
+});

@@ -99,9 +99,23 @@ async function sanity(dir,full){
   const failed=done.find(r=>r.status==="rejected");
   if(failed)throw failed.reason;
 }
+export function connection(raw){
+  const host="aws-1-eu-central-1.pooler.supabase.com";
+  const user="postgres.huicowbbxpwdsxdazvyl";
+  if(!raw)throw Error("Missing database credential");
+  if(!/^postgres(ql)?:\/\//.test(raw)){
+    return "postgresql://"+user+":"+encodeURIComponent(raw)+"@"+host+":5432/postgres?sslmode=require";
+  }
+  let parsed;
+  try {parsed=new URL(raw)} catch {throw Error("Invalid database URI")}
+  if(parsed.hostname!==host||parsed.username!==user||!parsed.password||parsed.port!=="5432"||parsed.pathname!=="/postgres"){
+    throw Error("Expected production session pooler on port 5432");
+  }
+  parsed.search="?sslmode=require";
+  return parsed.href;
+}
 function database(dir){
-  const url=env("BACKUP_DB_URL");
-  assert.ok(/^postgres(ql)?:\/\//.test(url) && url.includes("huicowbbxpwdsxdazvyl"),"Expected league production connection");
+  const url=connection(env("BACKUP_DB_URL"));
   for(const [name,flags] of [["roles",["--role-only"]],["schema",[]],["data",["--data-only","--use-copy"]]]){
     run("supabase",["db","dump","--db-url",url,"--file",join(dir,name+".sql"),...flags]);
   }
