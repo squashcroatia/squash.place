@@ -2,7 +2,7 @@ import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {existsSync,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,readdirSync,statSync} from "node:fs";
 import {tmpdir} from "node:os";
-import {join,resolve} from "node:path";
+import {basename,join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
 
@@ -49,7 +49,13 @@ export function verify(dir){
   if(JSON.stringify(manifest(dir))!==JSON.stringify(meta.files))throw Error("Archive checksum mismatch");
   if(meta.kind==="portal"){
     docs(dir);
-    if(meta.full)for(const item of assets(dir))assert.ok(verifyAsset(item,readFileSync(item.path)),"Asset does not match Sanity metadata");
+    if(meta.full)for(const item of assets(dir)){
+      const variant=join(dir,"cdn-variants",basename(item.path));
+      if(existsSync(variant)){
+        const data=readFileSync(variant);
+        assert.ok(!existsSync(item.path) && data.length>16 && data.toString("ascii",0,4)==="RIFF" && data.toString("ascii",8,12)==="WEBP" && data.readUInt32LE(4)+8===data.length,"Invalid CDN variant");
+      }else assert.ok(verifyAsset(item,readFileSync(item.path)),"Asset does not match Sanity metadata");
+    }
   } else {
     assert.equal(meta.kind,"liga");
     for(const f of ["schema.sql","roles.sql","data.sql"])assert.ok(statSync(join(dir,f)).size>0);
@@ -80,17 +86,38 @@ async function sanity(dir,full){
   if(!full)return;
   mkdirSync(join(dir,"assets"));
   const queue=assets(dir);
+  const local=new Map();
+  for(const root of ["public","src"])for(const rel of list(root)){
+    if(!/\.(webp|jpe?g|png|avif|gif)$/i.test(rel))continue;
+    const file=join(root,rel);
+    local.set(createHash("sha1").update(readFileSync(file)).digest("hex"),file);
+  }
+  mkdirSync(join(dir,"cdn-variants"));
   console.log("Exported CMS documents:",docs(dir).length,"media:",queue.length);
   async function download(){
     while(queue.length){
       const item=queue.shift();
+      const source=local.get(item.sourceHash);
+      if(source){
+        const original=readFileSync(source);
+        if(verifyAsset(item,original)){writeFileSync(item.path,original);continue}
+      }
+      let variant;
       for(const suffix of ["?dl=","?dl=original",""]){
         const response=await fetch(item.url.href+suffix,{signal:AbortSignal.timeout(120000),redirect:"error",headers:{Accept:"application/octet-stream"}});
         if(!response.ok){await response.body?.cancel();continue}
         const bytes=Buffer.from(await response.arrayBuffer());
-        if(!verifyAsset(item,bytes))continue;
+        if(!verifyAsset(item,bytes)){
+          if(item.path.endsWith(".webp") && response.headers.get("content-type")?.startsWith("image/webp"))variant=bytes;
+          continue;
+        }
         writeFileSync(item.path,bytes);
         break;
+      }
+      if(!existsSync(item.path)&&variant){
+        writeFileSync(join(dir,"cdn-variants",basename(item.path)),variant);
+        console.log("::warning::CDN WebP variant preserved separately, original not verified: "+item.sourceHash);
+        continue;
       }
       assert.ok(existsSync(item.path),"Cannot fetch original media: "+item.sourceHash);
     }
