@@ -1,6 +1,6 @@
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,readdirSync,statSync} from "node:fs";
+import {existsSync,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,readdirSync,statSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
@@ -37,15 +37,19 @@ function assets(dir){
     assert.ok(url.origin==="https://cdn.sanity.io" && /^\/(images|files)\/lcj9mo6y\/production\/[\w.-]+$/.test(url.pathname));
     const file=url.pathname.split("/").pop();
     assert.ok(file!=="."&&file!=="..");
-    return {url,path:join(dir,"assets",file),size:d.size};
+    return {url,path:join(dir,"assets",file),size:d.size,sourceHash:d.sha1hash};
   });
+}
+export function verifyAsset(item,data){
+  if(data.length!==item.size)return false;
+  return !item.sourceHash||createHash("sha1").update(data).digest("hex")===item.sourceHash;
 }
 export function verify(dir){
   const meta=JSON.parse(readFileSync(join(dir,"manifest.json")));
   if(JSON.stringify(manifest(dir))!==JSON.stringify(meta.files))throw Error("Archive checksum mismatch");
   if(meta.kind==="portal"){
     docs(dir);
-    if(meta.full)for(const item of assets(dir))assert.equal(statSync(item.path).size,item.size);
+    if(meta.full)for(const item of assets(dir))assert.ok(verifyAsset(item,readFileSync(item.path)),"Asset does not match Sanity metadata");
   } else {
     assert.equal(meta.kind,"liga");
     for(const f of ["schema.sql","roles.sql","data.sql"])assert.ok(statSync(join(dir,f)).size>0);
@@ -75,15 +79,43 @@ async function sanity(dir,full){
   writeFileSync(join(dir,"data.ndjson"),await res.text());
   if(!full)return;
   mkdirSync(join(dir,"assets"));
-  for(const item of assets(dir)){
-    const response=await fetch(item.url,{signal:AbortSignal.timeout(120000),redirect:"error"});
-    assert.equal(response.status,200);
-    writeFileSync(item.path,Buffer.from(await response.arrayBuffer()));
+  const queue=assets(dir);
+  console.log("Exported CMS documents:",docs(dir).length,"media:",queue.length);
+  async function download(){
+    while(queue.length){
+      const item=queue.shift();
+      for(const suffix of ["?dl=","?dl=original",""]){
+        const response=await fetch(item.url.href+suffix,{signal:AbortSignal.timeout(120000),redirect:"error",headers:{Accept:"application/octet-stream"}});
+        if(!response.ok){await response.body?.cancel();continue}
+        const bytes=Buffer.from(await response.arrayBuffer());
+        if(!verifyAsset(item,bytes))continue;
+        writeFileSync(item.path,bytes);
+        break;
+      }
+      assert.ok(existsSync(item.path),"Cannot fetch original media: "+item.sourceHash);
+    }
   }
+  const done=await Promise.allSettled(Array.from({length:4},download));
+  const failed=done.find(r=>r.status==="rejected");
+  if(failed)throw failed.reason;
+}
+export function connection(raw){
+  const host="aws-1-eu-central-1.pooler.supabase.com";
+  const user="postgres.huicowbbxpwdsxdazvyl";
+  if(!raw)throw Error("Missing database credential");
+  if(!/^postgres(ql)?:\/\//.test(raw)){
+    return "postgresql://"+user+":"+encodeURIComponent(raw)+"@"+host+":5432/postgres?sslmode=require";
+  }
+  let parsed;
+  try {parsed=new URL(raw)} catch {throw Error("Invalid database URI")}
+  if(parsed.hostname!==host||parsed.username!==user||!parsed.password||parsed.port!=="5432"||parsed.pathname!=="/postgres"){
+    throw Error("Expected production session pooler on port 5432");
+  }
+  parsed.search="?sslmode=require";
+  return parsed.href;
 }
 function database(dir){
-  const url=env("BACKUP_DB_URL");
-  assert.ok(/^postgres(ql)?:\/\//.test(url) && url.includes("huicowbbxpwdsxdazvyl"),"Expected league production connection");
+  const url=connection(env("BACKUP_DB_URL"));
   for(const [name,flags] of [["roles",["--role-only"]],["schema",[]],["data",["--data-only","--use-copy"]]]){
     run("supabase",["db","dump","--db-url",url,"--file",join(dir,name+".sql"),...flags]);
   }
