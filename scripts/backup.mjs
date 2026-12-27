@@ -25,13 +25,14 @@ function manifest(dir){
   return Object.fromEntries(list(dir).map(p=>[p,sha(readFileSync(join(dir,p)))]));
 }
 function docs(dir){
-  const rows=readFileSync(join(dir,"data.ndjson"),"utf8").trim().split("\n").map(line=>JSON.parse(line));
+  const rows=readFileSync(join(dir,"data.ndjson"),"utf8").trim().split("\n").map(line=>{try{return JSON.parse(line)}catch {throw Error("Invalid CMS export record")}});
   assert.ok(rows.some(d=>d._type==="article")&&rows.every(d=>d._id&&d._type&&!d.error),"Incomplete CMS export");
   assert.equal(new Set(rows.map(d=>d._id)).size,rows.length);
   return rows;
 }
 function assets(dir){
   return docs(dir).filter(d=>["sanity.imageAsset","sanity.fileAsset"].includes(d._type)).map(d=>{
+    assert.ok(typeof d.url==="string" && d.url.startsWith("https://cdn.sanity.io/"),"Unexpected media URL");
     const url=new URL(d.url);
     assert.ok(url.origin==="https://cdn.sanity.io" && /^\/(images|files)\/lcj9mo6y\/production\/[\w.-]+$/.test(url.pathname));
     const file=url.pathname.split("/").pop();
