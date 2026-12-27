@@ -57,7 +57,7 @@ Ako je problem samo u novijem izdanju Workera, vratiti zadnju provjerenu verziju
 
 GitHub Actions provjerava PR i promjene na mainu. Lokalno koristiti Node 24, npm ci, provjeru tipova, test:content te build i build:production. Za provjeru s izoliranim podacima pokrenuti `node scripts/check-admin.mjs http://localhost:8787 --built` i `node scripts/check-admin.mjs https://liga.squash.place --built`. Provjera test:production treba pristup javnim podacima Sanityja i Supabasea.
 
-Za objavu koristiti zasebne tajne CF_PREVIEW_TOKEN i CF_PRODUCTION_TOKEN s pravima samo za pripadajući Worker te varijable CF_PREVIEW_ACCOUNT i CF_PRODUCTION_ACCOUNT. PREVIEW_DEPLOY=enabled uključuje objavu testne verzije. PRODUCTION_DEPLOY=enabled dodatno uključuje produkciju nakon uspješne provjere testne verzije. Na oba Workera bilježe se oznaka i SHA commita. U slučaju problema vratiti prethodnu verziju istog Workera i uskladiti main. Izdanja prije odvajanja baze ne koristiti za testne upise.
+Testno izdanje objavljuje Cloudflare Workers Builds nakon promjene maina. GitHub Actions provjerava SHA i testni portal prije aktivacije provjerenog paketa u okruženju production s postojećom tajnom CLOUDFLARE_API_TOKEN. Povratak pokrenuti preko Squash CI/CD s punim ID-jem prethodne verzije, zatim uskladiti main. Izdanja prije odvajanja baze ne koristiti za testne upise.
 
 Provjera dostupnosti pokreće se svakih šest sati na glavnoj grani. Rezultati i pogreške su u GitHub Actions. Sanity cache je lokalan instanci, traje minutu i dopušta starije objavljene podatke do pet minuta kod privremene pogreške.
 
