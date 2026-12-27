@@ -1,0 +1,64 @@
+{
+  "Rules": [
+    {
+      "ID": "liga-daily",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "liga/daily/"
+      },
+      "Expiration": {
+        "Days": 14
+      }
+    },
+    {
+      "ID": "liga-weekly",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "liga/weekly/"
+      },
+      "Expiration": {
+        "Days": 56
+      }
+    },
+    {
+      "ID": "liga-monthly",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "liga/monthly/"
+      },
+      "Expiration": {
+        "Days": 365
+      }
+    },
+    {
+      "ID": "portal-daily",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "portal/daily/"
+      },
+      "Expiration": {
+        "Days": 14
+      }
+    },
+    {
+      "ID": "portal-weekly",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "portal/weekly/"
+      },
+      "Expiration": {
+        "Days": 28
+      }
+    },
+    {
+      "ID": "portal-monthly",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "portal/monthly/"
+      },
+      "Expiration": {
+        "Days": 183
+      }
+    }
+  ]
+}

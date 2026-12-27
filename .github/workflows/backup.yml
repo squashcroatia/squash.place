@@ -1,0 +1,48 @@
+name: Private offsite backup
+on:
+  schedule:
+    - cron: '15 2 * * *'
+      timezone: Europe/Zagreb
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: offsite-backups
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.BACKUPS_ENABLED == 'true' || vars.BACKUPS_ENABLED == 'portal')
+    runs-on: ubuntu-latest
+    environment: backup
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ${{ fromJSON(vars.BACKUPS_ENABLED == 'true' && '["liga","portal"]' || '["portal"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y age
+          node --test scripts/backup.test.mjs
+      - if: matrix.source == 'liga'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" supabase@2.39.2 --no-audit --no-fund
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Export, verify, encrypt and read back
+        env:
+          BACKUP_DB_URL: ${{ matrix.source == 'liga' && secrets.BACKUP_DB_URL || '' }}
+          SANITY_READ_TOKEN: ${{ matrix.source == 'portal' && secrets.SANITY_READ_TOKEN || '' }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: node scripts/backup.mjs ${{ matrix.source }} ${{ github.event_name == 'workflow_dispatch' && '--full --drill' || '' }}
