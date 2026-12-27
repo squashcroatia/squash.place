@@ -1,3 +1,4 @@
+import {collectPages} from "../league-data.js";
 import {createClient} from "@supabase/supabase-js";
 import {leagueOrigin,publicKey} from "../league-config.js";
 export const db = createClient(leagueOrigin, publicKey, {
@@ -10,16 +11,14 @@ export const db = createClient(leagueOrigin, publicKey, {
 
 
 export async function all<T>(table: string, order: string, secondary?: string) {
-  const rows: T[] = [];
-  for (let start = 0; ; start += 500) {
+  return collectPages<T>(async(start,limit)=>{
     let query = db!
       .from(table)
       .select("*")
       .order(order, { ascending: false });
     if (secondary) query = query.order(secondary);
-    const { data, error } = await query.range(start, start + 499);
+    const { data, error } = await query.range(start, start + limit - 1);
     if (error) throw error;
-    rows.push(...(data as T[]));
-    if (data.length < 500) return rows;
-  }
+    return data as T[];
+  });
 }

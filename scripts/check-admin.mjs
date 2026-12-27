@@ -11,7 +11,8 @@ assert.ok(production || /^https:\/\/(?:[a-z0-9-]+-)?squash-place\.squashcroatia\
 const browser=await chromium.launch({channel:"chrome"});
 const page=await browser.newPage({serviceWorkers:"block", viewport:{width:375,height:812}});
 page.setDefaultTimeout(7500);
-const local = process.argv.includes("--built") ? localWorker(production?"production-dist/server":"worker-dist/server") : null;
+const builtDir=process.argv.includes("--split")?"split-dist/liga-production":production?"production-dist":"worker-dist";
+const local = process.argv.includes("--built") ? localWorker(builtDir+"/server") : null;
 const failures=[],writes=[],reads=[];
 const tables={
   players:[{id:1,name:"Ana Test"},{id:2,name:"Ivan Test"}],
@@ -32,7 +33,7 @@ await page.route("**/*",async route=>{
       return route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:await res.text()});
     }
     if(!/^\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.(?:js|css|woff2|svg|webp|png)$/.test(path))return route.abort();
-    return route.fulfill({path:(production?"production-dist/client":"worker-dist/client")+path});
+    return route.fulfill({path:(builtDir+"/client")+path});
   }
   const ok=json=>route.fulfill({json,headers:{"access-control-allow-origin":origin}});
   if(url.origin===database){

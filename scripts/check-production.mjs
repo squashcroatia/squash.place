@@ -1,7 +1,13 @@
 import {localWorker} from "./local-worker.mjs";
 import {checkAdminResponse} from "./admin-response.mjs";
 import assert from "node:assert/strict";
-const mf=localWorker("production-dist/server");
+const split=process.argv.includes("--split");
+const newsWorker=localWorker(split?"split-dist/portal-production/server":"production-dist/server");
+const leagueWorker=split?localWorker("split-dist/liga-production/server"):newsWorker;
+const mf={
+  dispatchFetch:(url,opts)=>(new URL(url).hostname==="liga.squash.place"?leagueWorker:newsWorker).dispatchFetch(url,opts),
+  dispose:()=>Promise.all([...new Set([newsWorker,leagueWorker])].map(worker=>worker.dispose()))
+};
 // Both hostnames are simulated inside workerd. Only the portal's normal
 // read-only data requests to Sanity and Supabase leave the simulator.
 const portal="https://squash.place",league="https://liga.squash.place";

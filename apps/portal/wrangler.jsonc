@@ -1,0 +1,21 @@
+{
+  "name": "squash-portal-staging",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "compatibility_date": "2026-12-14",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  },
+  "assets": {
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash"
+  }
+}
