@@ -1,14 +1,17 @@
+import {localWorker} from "./local-worker.mjs";
 import { chromium } from "playwright";
 import { checkAdminResponse } from "./admin-response.mjs";
 import assert from "node:assert/strict";
-import { leagueOrigin as database } from "../src/league-config.js";
+import { leagueConfig } from "../src/league-config.js";
 
 const origin=new URL(process.argv[2] || "http://localhost:8787").origin;
 const production=origin==="https://liga.squash.place";
+const {leagueOrigin:database}=leagueConfig(production);
 assert.ok(production || /^https:\/\/(?:[a-z0-9-]+-)?squash-place\.squashcroatia\.workers\.dev$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin));
 const browser=await chromium.launch({channel:"chrome"});
 const page=await browser.newPage({serviceWorkers:"block", viewport:{width:375,height:812}});
 page.setDefaultTimeout(7500);
+const local = process.argv.includes("--built") ? localWorker(production?"production-dist/server":"worker-dist/server") : null;
 const failures=[],writes=[],reads=[];
 const tables={
   players:[{id:1,name:"Ana Test"},{id:2,name:"Ivan Test"}],
@@ -20,9 +23,17 @@ let admin=false;
 page.on("pageerror",error=>failures.push(error.message));
 page.on("console",msg=>{if(msg.type()==="error")failures.push(msg.text().slice(0,200))});
 // Only fetch the test page and its static resources. No real API requests, including authentication.
-await page.route("**/*",route=>{
+await page.route("**/*",async route=>{
   const req=route.request(),url=new URL(req.url()),path=url.pathname,method=req.method();
-  if(url.origin===origin && method==="GET")return route.continue();
+  if(url.origin===origin && method==="GET") {
+    if(!local)return route.continue();
+    if(path===(production?"/admin/":"/lige/zavrtnica/admin/")){
+      const res=await local.dispatchFetch(url.href);
+      return route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:await res.text()});
+    }
+    if(!/^\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.(?:js|css|woff2|svg|webp|png)$/.test(path))return route.abort();
+    return route.fulfill({path:(production?"production-dist/client":"worker-dist/client")+path});
+  }
   const ok=json=>route.fulfill({json,headers:{"access-control-allow-origin":origin}});
   if(url.origin===database){
     if(path==="/auth/v1/token")return ok({access_token:"test.session.only",token_type:"bearer",expires_in:3600,refresh_token:"fixture",user:{id:"test-user"}});
@@ -59,14 +70,14 @@ try {
   // Playwright joins repeated headers (e.g. Server-Timing) with newlines.
   // Read only the fields under test without re-parsing unrelated values.
   const headers=response.headers();
-  checkAdminResponse({get: name => headers[name.toLowerCase()] ?? null}, await response.text());
+  checkAdminResponse({get: name => headers[name.toLowerCase()] ?? null}, await response.text(),production);
   await login();
   await page.getByText("Ovaj račun nema administratorska prava.").waitFor();
   assert.deepEqual(reads,[]);
   await button("Odjavi se").click();
   admin=true;
   await login();
-  if(!production)await button("Otvori administraciju aktivne lige").click();
+  if(!production)await button("Otvori administraciju testne lige").click();
   await page.getByText("Nova mjesečna liga",{exact:true}).waitFor();
   await fits();
   await button("Svi igrači").click();
@@ -110,4 +121,4 @@ try {
 } catch(e) {
   console.error(failures,(await page.locator("body").innerText()).slice(0,480));
   throw e;
-} finally { await browser.close() }
+} finally { await browser.close(); await local?.dispose() }

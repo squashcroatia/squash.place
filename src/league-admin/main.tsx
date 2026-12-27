@@ -5,78 +5,16 @@ import React, {
   useState,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { createClient } from "@supabase/supabase-js";
 import { movementStatus, orientMatch } from "./profileStats";
-import { leagueOrigin, publicKey } from "../league-config.js";
+import {db,all} from "./database";
+import type {Contact, Player, Month, Entry, Match} from "./models";
+import {adminTranslations} from "./translations";
+import {monthlyStandings} from "./standings";
+import {season as activeSeason, coefficients as leagueCoefficients, weightedPoints,compareRows} from "../scoring.js";
 import { hub, production } from "../domains.js";
 import en from "./en.json";
 import { ScoreForm } from "./ScoreForm";
-const adminTranslations: Record<string, string> = {
-  "Izbriši igrača": "Delete player",
-  "Trajno izbrisati igrača? Izbrisat će se i svi njegovi mečevi, rezultati, članstva i kontaktni podaci.":
-    "Permanently delete this player? All their matches, results, memberships and contact details will also be deleted.",
-  "Još nema članova u objavljenim ligama.":
-    "No members in published leagues yet.",
-  "Poeni po setovima": "Points by game",
-  Pobjednik: "Winner",
-  "Vrijeme unosa": "Entry time",
-  "Status lige": "League status",
-  Radnje: "Actions",
-  "Trajno izbrisati meč i njegov rezultat?":
-    "Permanently delete this match and its result?",
-  "Izbriši meč": "Delete match",
-  "Slobodno mjesto": "Open slot",
-  "Liga je popunjena. Maksimalno je 10 igrača.":
-    "This league is full. The limit is 10 players.",
-  "Prijedlog premašuje broj slobodnih mjesta. Dodaj igrače pojedinačno.":
-    "The suggestion exceeds the available places. Add players individually.",
-  "Ukloni igrača": "Remove player",
-  "Ima upisan rezultat": "Has a recorded result",
-  "Igrača s upisanim rezultatom nije moguće ukloniti. Uklanjanjem igrača brišu se i njegovi neodigrani parovi.":
-    "Players with recorded results cannot be removed. Removing a player also deletes their unplayed fixtures.",
-  "Nova mjesečna liga": "New monthly league",
-  "Kreiraj skicu lige": "Create league draft",
-  "Prijedlog sastava iz prethodnog zaključenog razdoblja":
-    "Suggested roster from the previous closed period",
-  "Prijedlog primjenjuje prijelaz po dva igrača prema poretku, kad postoje susjedne lige i barem četiri igrača s odigranim mečem.":
-    "The suggestion moves two players up or down based on the standings when adjacent leagues exist and at least four players have played a match.",
-  "Dodaj predložene igrače": "Add suggested players",
-};
-const db = createClient(leagueOrigin, publicKey, {
-  auth: {
-    storage: window.sessionStorage,
-    storageKey: "zavrtnica-admin",
-    detectSessionInUrl: false,
-  },
-});
-type Contact = {
-  player_id: number;
-  phone: string | null;
-  email: string | null;
-};
-type Player = { id: number; name: string };
-type Month = {
-  id: number;
-  season: string;
-  month: string;
-  league: number;
-  published: boolean;
-  season_approved?: boolean;
-};
-type Entry = { month_id: number; player_id: number };
-type Match = {
-  id: number;
-  month_id: number;
-  a: number;
-  b: number;
-  starts_at: string | null;
-  court: number | null;
-  played_on?: string | null;
-  result_entered_at?: string | null;
-  sets: [number, number][];
-};
 const rosterLimit = 10;
-const activeSeason = "2026/2027";
 const seasonAliases = new Set([
   activeSeason,
   "2026/27",
@@ -161,20 +99,6 @@ function App() {
         A(false);
         return;
       }
-      async function all<T>(table: string, order: string, secondary?: string) {
-        const rows: T[] = [];
-        for (let start = 0; ; start += 500) {
-          let query = db!
-            .from(table)
-            .select("*")
-            .order(order, { ascending: false });
-          if (secondary) query = query.order(secondary);
-          const { data, error } = await query.range(start, start + 499);
-          if (error) throw error;
-          rows.push(...(data as T[]));
-          if (data.length < 500) return rows;
-        }
-      }
       const [p, m, e, g] = await Promise.all([
         all<Player>("players", "id"),
         all<Month>("months", "month", "id"),
@@ -239,45 +163,7 @@ function App() {
   );
   const seasonal = tab === "Sezona";
   function standings(id: number) {
-    return players
-      .filter((p) =>
-        entries.some((e) => e.month_id === id && e.player_id === p.id),
-      )
-      .map((p) => {
-        let played = 0,
-          wins = 0,
-          sw = 0,
-          sl = 0,
-          pw = 0,
-          pl = 0,
-          points = 0;
-        for (const g of matches.filter((m) => m.month_id === id)) {
-          if (!g.sets.length || (g.a !== p.id && g.b !== p.id)) continue;
-          let won = 0,
-            lost = 0;
-          for (const set of g.sets) {
-            const [x, y] = g.a === p.id ? set : [set[1], set[0]];
-            pw += x;
-            pl += y;
-            if (x > y) won++;
-            else lost++;
-          }
-          played++;
-          wins += Number(won > lost);
-          points += won > lost ? 4 : won > 0 ? 2 : 1;
-          sw += won;
-          sl += lost;
-        }
-        return { ...p, played, wins, sw, sl, pw, pl, points };
-      })
-      .sort(
-        (a, b) =>
-          b.points - a.points ||
-          2 * b.wins - b.played - (2 * a.wins - a.played) ||
-          b.sw - b.sl - (a.sw - a.sl) ||
-          b.pw - b.pl - (a.pw - a.pl) ||
-          a.name.localeCompare(b.name, "hr"),
-      );
+    return monthlyStandings(id,players,entries,matches);
   }
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Europe/Zagreb",
@@ -286,7 +172,6 @@ function App() {
     day: "2-digit",
   }).format(new Date());
   const currentMonth = today.slice(0, 7);
-  const leagueCoefficients = [2, 1.4, 1, 0.7, 0.5];
   const totals = new Map<
     number,
     {
@@ -318,7 +203,7 @@ function App() {
       };
       const coefficient = leagueCoefficients[m.league - 1];
       if (coefficient === undefined) return;
-      row.points = Math.round((row.points + p.points * coefficient) * 10) / 10;
+      row.points = weightedPoints(row.points,p.points,coefficient);
       row.months++;
       row.played += p.played;
       row.wins += p.wins;
@@ -431,31 +316,12 @@ function App() {
       sharedPlace = index + 1;
     seasonPositionById.set(player.id, sharedPlace);
   });
-  function orderLeagueRows<
-    T extends {
-      id: number;
-      points: number;
-      wins: number;
-      played: number;
-      sw: number;
-      sl: number;
-      pw: number;
-      pl: number;
-      name: string;
-    },
-  >(rows: T[]) {
-    return [...rows].sort(
-      (a, b) =>
-        b.points - a.points ||
-        2 * b.wins - b.played - (2 * a.wins - a.played) ||
-        b.sw - b.sl - (a.sw - a.sl) ||
-        b.pw - b.pl - (a.pw - a.pl) ||
-        (a.points === 0 && b.points === 0
-          ? (seasonPositionById.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
-            (seasonPositionById.get(b.id) ?? Number.MAX_SAFE_INTEGER)
-          : 0) ||
-        a.name.localeCompare(b.name, "hr"),
-    );
+  function orderLeagueRows(rows: ReturnType<typeof standings>) {
+    return [...rows].sort((a,b) =>
+      compareRows(a,b) ||
+      (!a.points ? (seasonPositionById.get(a.id) ?? Infinity) -
+        (seasonPositionById.get(b.id) ?? Infinity) : 0) ||
+      a.name.localeCompare(b.name,"hr"));
   }
   const displayRank = orderLeagueRows(rank);
   const playerLink = (id: number) => (
@@ -758,8 +624,8 @@ function App() {
         {!production && (
           <p className="live-warning">
             {lang === "hr"
-              ? "Testni portal · Promjene se spremaju u aktivnu bazu Lige Zavrtnica."
-              : "Test site · Changes are saved to the live league database."}
+              ? "Testni portal · Promjene se spremaju samo u testnu bazu."
+              : "Test site · Changes are saved only to the test database."}
           </p>
         )}
         {message && (
@@ -810,8 +676,8 @@ function App() {
           <section>
             <button onClick={() => confirmLive(true)}>
               {lang === "hr"
-                ? "Otvori administraciju aktivne lige"
-                : "Open live league administration"}
+                ? "Otvori administraciju testne lige"
+                : "Open test league administration"}
             </button>
           </section>
         ) : (

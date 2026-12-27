@@ -45,6 +45,7 @@ jobs:
           node scripts/ci-public.mjs http://127.0.0.1:8787
           node scripts/check-admin.mjs http://127.0.0.1:8787
       - run: npm run build:production
+      - run: node scripts/check-admin.mjs https://liga.squash.place --built
       - run: npm run test:production
       - name: Spremi provjereni paket
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

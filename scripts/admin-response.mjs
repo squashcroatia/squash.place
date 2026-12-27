@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { leagueOrigin as database } from "../src/league-config.js";
+import { leagueConfig } from "../src/league-config.js";
 
 // Inspect the original HTML too: CSP can block an injected script before any request.
-export function checkAdminResponse(headers, html) {
+export function checkAdminResponse(headers, html, live = true) {
+  const {leagueOrigin:database}=leagueConfig(live);
   const cache = headers.get("cache-control")?.toLowerCase().split(/\s*,\s*/) ?? [];
   for (const directive of ["private", "no-store", "no-transform"]) {
     assert.ok(cache.includes(directive), "Missing Cache-Control directive: " + directive);

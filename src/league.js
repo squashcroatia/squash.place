@@ -2,15 +2,11 @@
 import { api, publicKey } from "./league-config.js";
 import { hub } from "./domains.js";
 export { hub };
-export const season = "2026/2027";
-export const coefficients = [2,1.4,1,.7,.5];
+import {season,coefficients,score,record,emptyStats,weightedPoints,compareRows} from "./scoring.js";
+export {season,coefficients,score};
 export const period = date => new Intl.DateTimeFormat("hr-HR",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(date));
 export const day = date => date ? new Date(date).toLocaleDateString("hr-HR",{timeZone:"Europe/Zagreb"}) : "";
 export const profile = id => hub+"?igrac="+id;
-export const score = g => {
-  const wins=g.sets.filter(([a,b])=>a>b).length;
-  return [wins,g.sets.length-wins];
-};
 export function movement(group, groups, player) {
   const adjacent = offset => groups.some(g=>g.month===group.month && g.league===group.league+offset);
   if (!group.rows.some(p=>p.points>0)) return "";
@@ -19,25 +15,10 @@ export function movement(group, groups, player) {
   return "";
 }
 
-const emptyStats=()=>({played:0,wins:0,setsWon:0,setsLost:0,pointsWon:0,pointsLost:0});
 export const percent=(won,total)=>total?Math.round(100*won/total)+" %":"–";
 export function difference(won,lost) {
   const delta=won-lost;
   return `(${delta>0?"+":""}${delta})`;
-}
-
-function record(p,g,id){
-  const [a,b]=score(g);
-  const [won,lost]=id===g.a?[a,b]:[b,a];
-  p.played++;
-  p.wins+=Number(won>lost);
-  p.setsWon+=won;
-  p.setsLost+=lost;
-  for(const [x,y] of g.sets){
-    p.pointsWon+=id===g.a?x:y;
-    p.pointsLost+=id===g.a?y:x;
-  }
-  return won>lost?4:won?2:1;
 }
 
 export function playerStats(data,id,now=new Date()){
@@ -87,7 +68,7 @@ export function standings(months,entries,players,games) {
     if(weight) for(const p of rows){
       const t=totals.get(p.id)??{id:p.id,name:p.name,...stats()};
       for(const field of ["played","wins","sets","diff","setsWon","setsLost","pointsWon","pointsLost"]) t[field]+=p[field];
-      t.points=Math.round((t.points+p.points*weight)*10)/10;
+      t.points=weightedPoints(t.points,p.points,weight);
       totals.set(p.id,t);
     }
     return {...m,rows,all};
@@ -95,7 +76,7 @@ export function standings(months,entries,players,games) {
   const table=[...totals.values()].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name,"hr"));
   table.forEach((p,i)=>p.place=i&&p.points===table[i-1].points?table[i-1].place:i+1);
   for(const {rows} of groups){
-    rows.sort((a,b)=>b.points-a.points||2*(b.wins-a.wins)-b.played+a.played||b.sets-a.sets||b.diff-a.diff||
+    rows.sort((a,b)=>compareRows(a,b)||
       (!a.points?(totals.get(a.id)?.place??Infinity)-(totals.get(b.id)?.place??Infinity):0)||a.name.localeCompare(b.name,"hr"));
     rows.forEach((p,i)=>p.place=i+1);
   }
