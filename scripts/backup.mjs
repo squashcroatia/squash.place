@@ -44,6 +44,12 @@ export function verifyAsset(item,data){
   if(data.length!==item.size)return false;
   return !item.sourceHash||createHash("sha1").update(data).digest("hex")===item.sourceHash;
 }
+function imageVariant(data){
+  if(data.length<24)return false;
+  if(data.toString('ascii',0,4)==='RIFF')return data.toString('ascii',8,12)==='WEBP' && data.readUInt32LE(4)+8===data.length;
+  if(data.readUInt16BE(0)===0xffd8)return data.readUInt16BE(data.length-2)===0xffd9;
+  return data.readUInt32BE(0)===0x89504e47 && data.toString('ascii',data.length-8,data.length-4)==='IEND';
+}
 export function verify(dir){
   const meta=JSON.parse(readFileSync(join(dir,"manifest.json")));
   if(JSON.stringify(manifest(dir))!==JSON.stringify(meta.files))throw Error("Archive checksum mismatch");
@@ -53,7 +59,7 @@ export function verify(dir){
       const variant=join(dir,"cdn-variants",basename(item.path));
       if(existsSync(variant)){
         const data=readFileSync(variant);
-        assert.ok(!existsSync(item.path) && data.length>16 && data.toString("ascii",0,4)==="RIFF" && data.toString("ascii",8,12)==="WEBP" && data.readUInt32LE(4)+8===data.length,"Invalid CDN variant");
+        assert.ok(!existsSync(item.path) && imageVariant(data),"Invalid CDN variant");
       }else assert.ok(verifyAsset(item,readFileSync(item.path)),"Asset does not match Sanity metadata");
     }
   } else {
@@ -103,12 +109,12 @@ async function sanity(dir,full){
         if(verifyAsset(item,original)){writeFileSync(item.path,original);continue}
       }
       let variant;
-      for(const suffix of ["?dl=","?dl=original",""]){
-        const response=await fetch(item.url.href+suffix,{signal:AbortSignal.timeout(120000),redirect:"error",headers:{Accept:"application/octet-stream"}});
+      for(const suffix of ["","?dl=","?dl=original","?dl"]){
+        const response=await fetch(item.url.href+suffix,{signal:AbortSignal.timeout(120000),redirect:"error",headers:{Accept:"*/*","Accept-Encoding":"identity"}});
         if(!response.ok){await response.body?.cancel();continue}
         const bytes=Buffer.from(await response.arrayBuffer());
         if(!verifyAsset(item,bytes)){
-          if(item.path.endsWith(".webp") && response.headers.get("content-type")?.startsWith("image/webp"))variant=bytes;
+          if(imageVariant(bytes) && (!variant||bytes.length>variant.length))variant=bytes;
           continue;
         }
         writeFileSync(item.path,bytes);
@@ -116,7 +122,7 @@ async function sanity(dir,full){
       }
       if(!existsSync(item.path)&&variant){
         writeFileSync(join(dir,"cdn-variants",basename(item.path)),variant);
-        console.log("::warning::CDN WebP variant preserved separately, original not verified: "+item.sourceHash);
+        console.log("::warning::CDN variant preserved separately, original not verified: "+item.sourceHash);
         continue;
       }
       assert.ok(existsSync(item.path),"Cannot fetch original media: "+item.sourceHash);
@@ -125,6 +131,7 @@ async function sanity(dir,full){
   const done=await Promise.allSettled(Array.from({length:4},download));
   const failed=done.find(r=>r.status==="rejected");
   if(failed)throw failed.reason;
+  console.log("Verified original assets:",list(join(dir,"assets")).length,"CDN variants:",list(join(dir,"cdn-variants")).length);
 }
 export function connection(raw){
   const host="aws-1-eu-central-1.pooler.supabase.com";
