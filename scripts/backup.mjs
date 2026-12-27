@@ -9,8 +9,22 @@ import assert from "node:assert/strict";
 const sha = data=>createHash("sha256").update(data).digest("hex");
 const env = key=>{assert.ok(process.env[key],"Missing "+key);return process.env[key]};
 function run(cmd,args,options={}){
-  try {return execFileSync(cmd,args,{stdio:["ignore","pipe","pipe"],...options})}
-  catch {throw Error(cmd+" failed. Check credentials, tools and available space.")}
+  try {return execFileSync(cmd,args,{maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"],...options})}
+  catch (err) {
+    // Only fixed labels may be logged. CLI messages can include the connection URI.
+    const msg=String(err.stderr||"");
+    const reasons=[
+      /password authentication failed|28P01/i, /tenant or user not found/i,
+      /connection refused/i, /timeout|timed out/i, /no such host/i,
+      /server version mismatch/i, /permission denied/i, /invalid port|invalid URL|invalid userinfo/i,
+      /no space left/i, /not found|does not exist/i, /too many requests/i,
+      /certificate|TLS handshake/i, /network is unreachable/i, /failed to pull/i,
+      /connection reset|unexpected EOF/i, /circuit breaker/i, /unknown flag/i
+    ];
+    const reason=reasons.find(pattern=>pattern.test(msg))?.source||"unclassified";
+    const step=cmd==="supabase"?basename(args[5]):cmd;
+    throw Error(step+" failed: "+reason+" ("+(err.code||err.status)+")");
+  }
 }
 export function plan(date=new Date(),force=false){
   const day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zagreb"}).format(date);
