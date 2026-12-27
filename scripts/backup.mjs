@@ -29,7 +29,7 @@ function run(cmd,args,options={}){
 export function plan(date=new Date(),force=false){
   const day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zagreb"}).format(date);
   const weekly=new Date(day).getUTCDay()===1, monthly=day.endsWith("-01");
-  return {day,full:force||weekly||monthly,tiers:["daily",...weekly?["weekly"]:[],...monthly?["monthly"]:[]]};
+  return {day,full:force||weekly||monthly,drill:monthly,tiers:["daily",...weekly?["weekly"]:[],...monthly?["monthly"]:[]]};
 }
 function list(dir){
   return readdirSync(dir,{recursive:true}).filter(p=>statSync(join(dir,p)).isFile()&&p!=="manifest.json")
@@ -156,7 +156,8 @@ export function connection(raw){
   }
   let parsed;
   try {parsed=new URL(raw)} catch {throw Error("Invalid database URI")}
-  if(parsed.hostname!==host||parsed.username!==user||!parsed.password||parsed.port!=="5432"||parsed.pathname!=="/postgres"){
+  const allowedUsers=[user,"squash_backup.huicowbbxpwdsxdazvyl"];
+  if(parsed.hostname!==host||!allowedUsers.includes(parsed.username)||!parsed.password||parsed.port!=="5432"||parsed.pathname!=="/postgres"){
     throw Error("Expected production session pooler on port 5432");
   }
   parsed.search="?sslmode=require";
@@ -185,7 +186,7 @@ function store(path,keys){
 }
 async function backup(kind){
   assert.ok(["portal","liga"].includes(kind));
-  const {day,full,tiers}=plan(new Date(),process.argv.includes("--full"));
+  const {day,full,tiers,drill:monthlyDrill}=plan(new Date(),process.argv.includes("--full"));
   const recipient=env("AGE_RECIPIENT");
   assert.match(recipient,/^(age1[a-z0-9]{58}|ssh-ed25519 [A-Za-z0-9+/=]+( [^\r\n]+)?)$/);
   const root=mkdtempSync(join(tmpdir(),"squash-backup-"));
@@ -196,7 +197,7 @@ async function backup(kind){
     else database(dir);
     pack(dir,archive,kind,full);
     // Only the owner retains a permanent identity. A one-use identity allows a drill on this runner.
-    const drill=process.argv.includes("--drill");
+    const drill=monthlyDrill||process.argv.includes("--drill");
     const identity=join(root,"drill.key");
     const recipients=["-r",recipient];
     if(drill){
