@@ -7,7 +7,8 @@ import React, {
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { movementStatus, orientMatch } from "./profileStats";
-import {db,all} from "./database";
+import {beginSession, forgetSession, remaining, watchSession} from "./session";
+import {db,all,authKey} from "./database";
 import type {Contact, Player, Month, Entry, Match} from "./models";
 import {adminTranslations} from "./translations";
 import {adminStandings} from "./standings";
@@ -79,6 +80,29 @@ function App() {
   const [adminView, setAdminView] = useState("players");
 
   const loadVersion = useRef(0);
+  const expiring = useRef(false);
+  function expire() {
+    if (expiring.current) return;
+    expiring.current = true;
+    loadVersion.current++;
+    A(false);
+    setSignedIn(false);
+    setContacts([]);
+    document.body.hidden = true;
+    const reset = () => {
+      forgetSession();
+      sessionStorage.removeItem(authKey);
+      sessionStorage.removeItem(authKey + "-user");
+      window.location.replace(window.location.pathname);
+    };
+    // Lock the page even if the network is down during sign-out.
+    const fallback = window.setTimeout(reset, 2500);
+    const finish = () => { window.clearTimeout(fallback); reset(); };
+    void db.auth.signOut({scope:"local"}).then(finish, finish);
+  }
+  useEffect(() => {
+    if (signedIn) return watchSession(expire);
+  }, [signedIn]);
   async function load(background = false) {
     const version = ++loadVersion.current;
     if (!background) U(true);
@@ -87,6 +111,7 @@ function App() {
         data: { session },
       } = await db.auth.getSession();
       if (version !== loadVersion.current) return;
+      if (session && !remaining()) return expire();
       setSignedIn(Boolean(session));
       if (!session) {
         A(false);
@@ -132,6 +157,7 @@ function App() {
     void load();
     const sub = db.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
+        forgetSession();
         loadVersion.current++;
         A(false);
         setContacts([]);
@@ -597,6 +623,9 @@ function App() {
                     db.auth.signInWithPassword({
                       email: field(f, "email"),
                       password: String(f.get("password")),
+                    }).then(result => {
+                      if (result.data.session) beginSession();
+                      return result;
                     }),
                   ),
               )}
