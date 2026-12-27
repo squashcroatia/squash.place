@@ -48,7 +48,8 @@ export const onRequest = defineMiddleware(async (context,next)=>{
     else if (path!==adminPath) context.locals.portal=await forPage(path);
   } catch (error) {
     console.error("Sanity:", error.message);
-    return new Response("Vijesti su privremeno nedostupne. Pokušaj ponovno za nekoliko trenutaka.", {
+    if (path===leaguePath) context.locals.portal={};
+    else return new Response("Vijesti su privremeno nedostupne. Pokušaj ponovno za nekoliko trenutaka.", {
       status:503,headers:{...headers,"Retry-After":"15","Content-Type":"text/plain; charset=utf-8"},
     });
   }

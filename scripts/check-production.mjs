@@ -1,20 +1,7 @@
-import {Miniflare} from "miniflare";
+import {localWorker} from "./local-worker.mjs";
 import {checkAdminResponse} from "./admin-response.mjs";
-import workerd from "workerd";
 import assert from "node:assert/strict";
-import fs from 'node:fs';
-const root='production-dist/server';
-const config=JSON.parse(fs.readFileSync(root+'/wrangler.json','utf8'));
-const modules=Object.fromEntries(fs.readdirSync(root,{recursive:true})
-  .filter(x=>x.endsWith('.mjs'))
-  .map(path=>[path.replaceAll('\\','/'),{type:"esm",contents:fs.readFileSync(root+'/'+path,'utf8')}]));
-const compatibilityDate=[config.compatibility_date,workerd.compatibilityDate].sort()[0];
-console.log("Lokalni workerd",compatibilityDate,"· Cloudflare",config.compatibility_date);
-const mf=new Miniflare({workers:[{config:{
-  name:config.name,compatibilityDate,compatibilityFlags:config.compatibility_flags,
-  manifest:{mainModule:config.main,modules}
-}}]});
-
+const mf=localWorker("production-dist/server");
 // Both hostnames are simulated inside workerd. Only the portal's normal
 // read-only data requests to Sanity and Supabase leave the simulator.
 const portal="https://squash.place",league="https://liga.squash.place";

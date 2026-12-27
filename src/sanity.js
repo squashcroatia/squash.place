@@ -1,3 +1,6 @@
+import {createPublishedCache} from "./published-cache.js";
+import {production as isLive} from "./domains.js";
+const cached = createPublishedCache();
 import {photoText} from "./image-seo.js";
 import {topicFor,topics} from "./guides.js";
 import { fragment } from "./search.js";
@@ -189,12 +192,16 @@ export async function forPage(path,request=fetch) {
   const calendar = path==="/" || path==="/kalendar/" || search || path.startsWith("/natjecanja/");
   if (calendar) fields.push('"events":'+eventsQuery);
   if (articles) {
-    fields.push('"news":'+articlesQuery(path==="/sitemap.xml"));
+    const titlesOnly = '*[_type=="article" && defined(title)] | order(coalesce(publishedAt,_createdAt) desc,_id asc){_id,title,"slug":'+storyAddress+',category,tags,publishedAt,eventDate,_createdAt,"resultPlayers":results[].player}';
+    fields.push('"news":'+(path==="/lige/zavrtnica/" ? titlesOnly : articlesQuery(path==="/sitemap.xml")));
   }
   if (includeCourts) fields.push('"courts":'+courtsQuery);
   if (media) fields.push('"media":'+mediaQuery);
   if (!fields.length) return {};
-  const data = await published("{"+fields.join(",")+"}",articles?{detail}:{},request);
+  const query="{"+fields.join(",")+"}";
+  const get=()=>published(query,articles?{detail}:{},request);
+  const data = isLive && request===fetch && detail.length<200
+    ? await cached(JSON.stringify([query,detail]),get) : await get();
   return {
     ...(calendar ? {events:calendarEvents(data.events)} : {}),
     ...(articles ? edition(data.news) : {}),
