@@ -6,6 +6,20 @@ on:
 permissions:
   contents: read
 jobs:
+  backup-health:
+    if: github.ref == 'refs/heads/main' && github.repository == 'squashcroatia/squash.place'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: node scripts/backup-health.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
   monitor:
     runs-on: ubuntu-latest
     timeout-minutes: 3
