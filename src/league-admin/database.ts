@@ -3,7 +3,7 @@ import {leagueOrigin,publicKey} from "../league-config.js";
 export const db = createClient(leagueOrigin, publicKey, {
   auth: {
     storage: window.sessionStorage,
-    storageKey: "zavrtnica-admin",
+    storageKey: "zavrtnica-admin:" + leagueOrigin,
     detectSessionInUrl: false,
   },
 });
