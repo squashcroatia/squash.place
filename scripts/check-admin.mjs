@@ -74,10 +74,22 @@ try {
   // Read only the fields under test without re-parsing unrelated values.
   const headers=response.headers();
   checkAdminResponse({get: name => headers[name.toLowerCase()] ?? null}, await response.text(),production);
+  const password=page.getByLabel("Lozinka",{exact:true});
+  await password.waitFor();
+  assert.equal(await password.getAttribute("type"),"password");
+  await password.fill("fixture-only");
+  await button("Prikaži lozinku").click();
+  assert.equal(await password.getAttribute("type"),"text");
+  assert.equal(await password.inputValue(),"fixture-only");
+  await button("Sakrij lozinku").press("Space");
+  assert.equal(await password.getAttribute("type"),"password");
+  await fits();
+  await button("Prikaži lozinku").click();
   await login();
   await page.getByText("Ovaj račun nema administratorska prava.").waitFor();
   assert.deepEqual(reads,[]);
   await button("Odjavi se").click();
+  assert.equal(await password.getAttribute("type"),"password");
   admin=true;
   await login();
   if(!production)await button("Otvori administraciju testne lige").click();

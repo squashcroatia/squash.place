@@ -790,6 +790,22 @@ tr.inactive td a {
 .login-panel label { font-size:.86rem; font-weight:650 }
 .login-panel input { margin-top:.4rem; font-weight:400 }
 .login-panel h2 { font-size:1.08rem }
+.password-field {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  margin-top:.4rem;
+}
+.password-field input { margin:0; border-radius:9px 0 0 9px; min-width:0 }
+.login-panel .password-field button {
+  margin-left:-1px;
+  border-radius:0 9px 9px 0;
+  background:#f4f6f7;
+  border-color:#bdcdd4;
+  font-size:.85rem;
+  font-weight:650;
+  color:var(--ink);
+}
+.password-field :focus-visible { z-index:1 }
 .live-warning { margin:.75rem 0; font-size:.84rem; padding:.55rem .8rem }
 .admin-menu { margin:1rem 0; padding:.3rem; gap:.3rem }
 .admin-menu button { display:flex; align-items:center; justify-content:center; gap:.5rem }
