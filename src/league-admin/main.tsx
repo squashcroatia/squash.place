@@ -27,6 +27,7 @@ const seasonLabel = (season: string) =>
   seasonAliases.has(season) ? activeSeason : season;
 
 function App() {
+  const [showPassword, setShowPassword] = useState(false);
   const [confirmed, confirmLive] = useState(production);
   const [exporting, setExporting] = useState(false);
   const [lang, setLang] = useState(() =>
@@ -630,6 +631,7 @@ function App() {
             <h2>{tr("Prijava administratora")}</h2>
             <form
               method="post"
+              onSubmitCapture={() => setShowPassword(false)}
               onSubmit={form(
                 (f) =>
                   void action(() =>
@@ -652,15 +654,31 @@ function App() {
                 placeholder={tr("E-pošta")}
                 required
               /></label>
-              <label>{tr("Lozinka")}
-              <input
-                name="password"
-                autoComplete="current-password"
-                aria-label={tr("Lozinka")}
-                type="password"
-                placeholder={tr("Lozinka")}
-                required
-              /></label>
+              <div>
+                <label htmlFor="admin-password">{tr("Lozinka")}</label>
+                <div className="password-field">
+                  <input
+                    id="admin-password"
+                    name="password"
+                    autoComplete="current-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder={tr("Lozinka")}
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                  />
+                  <button
+                    type="button"
+                    aria-controls="admin-password"
+                    aria-label={lang === "hr"
+                      ? showPassword ? "Sakrij lozinku" : "Prikaži lozinku"
+                      : showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword(visible => !visible)}
+                  >
+                    {lang === "hr" ? showPassword ? "Sakrij" : "Prikaži" : showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
               <button disabled={busy}>{tr("Prijavi se")}</button>
             </form>
           </section>
