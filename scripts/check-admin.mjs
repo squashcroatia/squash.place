@@ -81,9 +81,16 @@ try {
   admin=true;
   await login();
   if(!production)await button("Otvori administraciju testne lige").click();
+  await page.locator(".score-picker").waitFor();
+  await button("Lige i sastavi").click();
   await page.getByText("Nova mjesečna liga",{exact:true}).waitFor();
   await fits();
   await button("Svi igrači").click();
+  const search=page.getByRole("searchbox");
+  await search.fill("ivan");
+  assert.equal(await page.locator(".directory-list tbody tr").count(),1);
+  await search.clear();
+  await fits();
   await page.getByText("Ana Test",{exact:true}).first().waitFor();
   await button("Pregledi").click();
   await button("Unos rezultata").click();
@@ -98,6 +105,15 @@ try {
   await score.nth(2).fill("11");await score.nth(3).fill("8");
   await save.click();
   await button("Uredi rezultat").waitFor();
+  await page.locator(".match-list summary").click();
+  for (const width of [320,375,1050,1440]) {
+    await page.setViewportSize({width,height:812});
+    await fits();
+    assert.ok(await page.locator(".match-actions").evaluate(el=>el.scrollWidth<=el.clientWidth));
+  }
+  await page.setViewportSize({width:375,height:812});
+  await button("+ Novi meč").click();
+  assert.equal(await score.count(),0);
   assert.deepEqual(tables.matches[0].sets,[[11,6],[11,8]]);
   await fits();
   await button("Uredi rezultat").click();

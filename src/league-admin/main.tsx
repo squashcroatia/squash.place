@@ -49,7 +49,7 @@ function App() {
     [entries, E] = useState<Entry[]>([]),
     [matches, G] = useState<Match[]>([]);
   const [selected, S] = useState(0),
-    [tab, T] = useState("Ljestvica"),
+    [tab, T] = useState("Rezultati"),
     [admin, A] = useState(false),
     [message, B] = useState(""),
     [busy, U] = useState(true);
@@ -77,7 +77,14 @@ function App() {
   const [editingContact, setEditingContact] = useState<number | null>(null);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [signedIn, setSignedIn] = useState(false);
-  const [adminView, setAdminView] = useState("players");
+  const [adminView, setAdminView] = useState("results");
+  const [query, setQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(20);
+  useEffect(() => setVisibleCount(20), [resultPeriod, resultLeague, resultPlayer, adminView]);
+  const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d").trim();
+  const search = normalize(query);
+  const directory = players.filter(p => normalize(p.name).includes(search))
+    .sort((a,b) => a.name.localeCompare(b.name, lang));
 
   const loadVersion = useRef(0);
   const expiring = useRef(false);
@@ -167,7 +174,11 @@ function App() {
         E([]);
         setSignedIn(false);
         confirmLive(production);
-        setAdminView("players");
+        setAdminView("results");
+        T("Rezultati");
+        setQuery("");
+        setScoreA("");
+        setScoreB("");
         B("");
         U(false);
       } else if (event === "TOKEN_REFRESHED")
@@ -189,7 +200,9 @@ function App() {
       .map((m) => m.id),
   );
   const seasonal = tab === "Sezona";
-  const {groups,seasonRank} = adminStandings(months.filter(m=>seasonIds.has(m.id)),players,entries,matches);
+  const {groups,seasonRank} = React.useMemo(() =>
+    adminStandings(months.filter(m=>m.season===month?.season && m.published),players,entries,matches),
+    [months, month?.season, players, entries, matches]);
   function standings(id: number) {
     return groups.get(id) ?? adminStandings(months.filter(m=>m.id===id),players,entries,matches).groups.get(id) ?? [];
   }
@@ -593,7 +606,7 @@ function App() {
           </button>
         )}
       </>, document.getElementById("admin-actions")!)}
-      <main>
+      <main className={admin ? "workspace" : "access"} data-view={admin && confirmed ? adminView : undefined}>
         <h1>{tr("Administracija lige")}</h1>
         {!production && (
           <p className="live-warning">
@@ -630,6 +643,7 @@ function App() {
                   ),
               )}
             >
+              <label>{tr("E-pošta")}
               <input
                 name="email"
                 autoComplete="username"
@@ -637,7 +651,8 @@ function App() {
                 aria-label={tr("E-pošta")}
                 placeholder={tr("E-pošta")}
                 required
-              />
+              /></label>
+              <label>{tr("Lozinka")}
               <input
                 name="password"
                 autoComplete="current-password"
@@ -645,7 +660,7 @@ function App() {
                 type="password"
                 placeholder={tr("Lozinka")}
                 required
-              />
+              /></label>
               <button disabled={busy}>{tr("Prijavi se")}</button>
             </form>
           </section>
@@ -662,11 +677,11 @@ function App() {
             {
               <nav className="admin-menu" aria-label={tr("Administracija")}>
                 {[
-                  ["directory", "Svi igrači"],
-                  ["players", "Lige i sastavi"],
-                  ["results", "Unos rezultata"],
-                  ["overview", "Pregledi"],
-                ].map(([id, label]) => (
+                  ["results", "Unos rezultata", "M4 20h16M5 15l10-10 4 4L9 19H5zM13 7l4 4"],
+                  ["players", "Lige i sastavi", "M5 4h14v16H5zM9 9h6M9 14h6"],
+                  ["directory", "Svi igrači", "M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 20a7 6 0 0 1 14 0"],
+                  ["overview", "Pregledi", "M4 20V4m0 16h16M9 15v-4m5 4V6m5 9V9"],
+                ].map(([id, label, icon]) => (
                   <button
                     className={adminView === id ? "active" : ""}
                     aria-pressed={adminView === id}
@@ -676,14 +691,18 @@ function App() {
                       T(id === "results" ? "Rezultati" : "Ljestvica");
                     }}
                   >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d={icon}/></svg>
                     {tr(label)}
                   </button>
                 ))}
               </nav>
             }
             {adminView === "directory" && (
-              <section>
-                <h2>{tr("Svi igrači")}</h2>
+              <section className="directory">
+                <h2>{tr("Svi igrači")} <span className="count">{directory.length} / {players.length}</span></h2>
+                <input type="search" value={query} onChange={e => setQuery(e.target.value)}
+                  aria-label={lang === "hr" ? "Pretraži igrače" : "Search players"}
+                  placeholder={lang === "hr" ? "Pretraži igrače" : "Search players"} />
                 <button
                   type="button"
                   aria-expanded={addingPlayer}
@@ -720,8 +739,8 @@ function App() {
                     </button>
                   </form>
                 )}
-                <div
-                  className="scroll"
+                {!directory.length && <p role="status">{lang === "hr" ? "Nema igrača za prikaz." : "No players found."}</p>}
+                <div className="scroll directory-list"
                   tabIndex={0}
                   role="region"
                   aria-label={tr("Svi igrači")}
@@ -743,9 +762,7 @@ function App() {
                       </tr>
                     </thead>
                     <tbody>
-                      {[...players]
-                        .sort((a, b) => a.name.localeCompare(b.name, lang))
-                        .map((player) => {
+                      {directory.map((player) => {
                           const membership = months.find(
                             (m) =>
                               m.month.slice(0, 7) === currentMonth &&
@@ -875,7 +892,7 @@ function App() {
               </section>
             )}
             {adminView === "players" && (
-              <section>
+              <section className="draft">
                 <h2>{tr("Nova mjesečna liga")}</h2>
                 <form
                   onSubmit={form(async (f) => {
@@ -973,12 +990,16 @@ function App() {
                       </select>
                     </label>
                   }
+                  <div className="league-totals">
+                    <span>{tr("Svi igrači")} <b>{eligible.length}</b></span>
+                    <span>{tr("Mečevi")} <b>{list.filter(g => g.sets.length).length}</b></span>
+                  </div>
                 </div>
               ) : (
                 !busy && <p>{tr("Još nema dostupnih mjesečnih liga.")}</p>
               ))}
             {month && (adminView === "players" || adminView === "results") && (
-              <section key={selected}>
+              <section key={selected} className={adminView === "results" ? "entry" : "roster"}>
                 <h2>
                   {leagueLabel(month.league)} · {month.month.slice(5, 7)}/
                   {month.month.slice(0, 4)}
@@ -1319,7 +1340,13 @@ function App() {
                 )}
                 {adminView === "results" && !month.season_approved && (
                   <>
-                    <h3 id="match-entry">{tr("Novi meč")}</h3>
+                    <div className="entry-title">
+                      <h3 id="match-entry">{tr("Unos rezultata")}</h3>
+                      {(scoreA || scoreB) && <button type="button" disabled={busy} onClick={() => {
+                        setScoreA(""); setScoreB("");
+                        document.querySelector<HTMLSelectElement>(".score-picker select")?.focus();
+                      }}>+ {tr("Novi meč")}</button>}
+                    </div>
                     <div className="score-picker">
                       <label>
                         {tr("Prvi igrač")}
@@ -1369,17 +1396,8 @@ function App() {
                           first === a ? set : [set[1], set[0]],
                         );
                         return (
-                          <div>
-                            <h3>
-                              {name(first)} — {name(second)}
-                            </h3>
-                            <p>
-                              {tr(
-                                existing?.sets.length
-                                  ? "Uredi spremljeni rezultat"
-                                  : "Unesi rezultat odabranog meča",
-                              )}
-                            </p>
+                          <div className="score-sheet">
+                            {!!existing?.sets.length && <p className="notice">{tr("Uredi spremljeni rezultat")}</p>}
                             <ScoreForm
                               key={selected + ":" + first + ":" + second}
                               names={[name(first), name(second)]}
@@ -1528,40 +1546,8 @@ function App() {
                       {resultFilters}
                       {exportButton}
                       {filteredResults.length ? (
-                        <div
-                          className="scroll"
-                          tabIndex={0}
-                          role="region"
-                          aria-label={tr("Rezultati")}
-                        >
-                          <table>
-                            <thead>
-                              <tr>
-                                {[
-                                  "ID",
-                                  "Sezona",
-                                  "Razdoblje",
-                                  "Liga",
-                                  "Prvi igrač",
-                                  "Drugi igrač",
-                                  "Setovi",
-                                  "Poeni po setovima",
-                                  "Pobjednik",
-                                  "Datum meča",
-                                  "Termin",
-                                  "Teren",
-                                  "Vrijeme unosa",
-                                  "Status lige",
-                                  "Radnje",
-                                ].map((label) => (
-                                  <th key={label} scope="col">
-                                    {tr(label)}
-                                  </th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {displayedResults.map(({ match: g, league }) => {
+                        <ul className="match-list" aria-label={tr("Rezultati")}>
+                          {displayedResults.slice(0,visibleCount).map(({ match: g, league }) => {
                                 const won = g.sets.filter(
                                   ([a, b]) => a > b,
                                 ).length;
@@ -1574,46 +1560,26 @@ function App() {
                                       )
                                     : "—";
                                 return (
-                                  <tr key={g.id}>
-                                    <td>{g.id}</td>
-                                    <td>{seasonLabel(league.season)}</td>
-                                    <td>
-                                      {league.month.slice(5, 7)}/
-                                      {league.month.slice(0, 4)}
-                                    </td>
-                                    <td>{leagueLabel(league.league)}</td>
-                                    <td>{playerLink(g.a)}</td>
-                                    <td>{playerLink(g.b)}</td>
-                                    <td>
-                                      {won}:{lost}
-                                    </td>
-                                    <td>
-                                      {g.sets
-                                        .map((set) => set.join(":"))
-                                        .join(", ")}
-                                    </td>
-                                    <td>
-                                      {playerLink(won > lost ? g.a : g.b)}
-                                    </td>
-                                    <td>
-                                      {g.played_on
-                                        ?.split("-")
-                                        .reverse()
-                                        .join(".") ?? "—"}
-                                    </td>
-                                    <td>{formatTime(g.starts_at)}</td>
-                                    <td>{g.court ?? "—"}</td>
-                                    <td>{formatTime(g.result_entered_at)}</td>
-                                    <td>
-                                      {tr(
-                                        league.season_approved
-                                          ? "Zaključano"
-                                          : league.published
-                                            ? "Objavljeno"
-                                            : "Skica",
-                                      )}
-                                    </td>
-                                    <td>
+                                  <li key={g.id}>
+                                    <div className="match-info">
+                                      <small>{leagueLabel(league.league)} · {g.played_on?.split("-").reverse().join(".") ?? league.month.slice(0,7)}</small>
+                                      <div>{playerLink(g.a)} <b>{won}:{lost}</b> {playerLink(g.b)}</div>
+                                      <span>{g.sets.map(set => set.join(":")).join(", ")}</span>
+                                    </div>
+                                    <details>
+                                      <summary>{lang === "hr" ? "Detalji" : "Details"}</summary>
+                                      <dl>
+                                        {[
+                                          ["ID", g.id], ["Sezona", seasonLabel(league.season)],
+                                          ["Razdoblje", league.month.slice(5,7) + "/" + league.month.slice(0,4)],
+                                          ["Pobjednik", name(won > lost ? g.a : g.b)],
+                                          ["Termin", formatTime(g.starts_at)], ["Teren", g.court ?? "-"],
+                                          ["Vrijeme unosa", formatTime(g.result_entered_at)],
+                                          ["Status lige", tr(league.season_approved ? "Zaključano" : league.published ? "Objavljeno" : "Skica")]
+                                        ].map(([label, value]) => <div key={label}><dt>{tr(String(label))}</dt><dd>{value}</dd></div>)}
+                                      </dl>
+                                    </details>
+                                    <div className="match-actions">
                                       <button
                                         type="button"
                                         disabled={
@@ -1674,15 +1640,18 @@ function App() {
                                       >
                                         {tr("Izbriši meč")}
                                       </button>
-                                    </td>
-                                  </tr>
+                                    </div>
+                                  </li>
                                 );
                               })}
-                            </tbody>
-                          </table>
-                        </div>
+                        </ul>
                       ) : (
                         <p>{tr("Još nema mečeva za ovaj prikaz.")}</p>
+                      )}
+                      {displayedResults.length > visibleCount && (
+                        <button onClick={() => setVisibleCount(n => n + 20)}>
+                          {lang === "hr" ? "Prikaži još" : "Show more"} ({visibleCount} / {displayedResults.length})
+                        </button>
                       )}
                     </>
                   )}
