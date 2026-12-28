@@ -20,6 +20,10 @@ on:
         options: [check, staging, production]
         default: check
         required: true
+      rollback:
+        description: "Opcionalno, ID prethodne produkcijske verzije odabrane aplikacije"
+        type: string
+        required: false
 permissions:
   contents: read
 env:
@@ -47,6 +51,8 @@ jobs:
           npm run build:liga -- --production
           node scripts/check-split.mjs
           node scripts/check-admin.mjs https://liga.squash.place --built --split
+          node scripts/check-production.mjs --split
+          node --check scripts/ci-release.mjs
       - if: inputs.target == 'staging'
         run: npm run build:${{ inputs.app }}
       - if: github.event_name == 'pull_request' || inputs.target == 'check'
@@ -83,7 +89,28 @@ jobs:
       - run: node scripts/ci-github.mjs current
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - run: .github/tools/node_modules/.bin/wrangler deploy --config release/server/wrangler.json
+      - if: inputs.target == 'staging' && !inputs.rollback
+        run: .github/tools/node_modules/.bin/wrangler deploy --config release/server/wrangler.json
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.SPLIT_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.SPLIT_CLOUDFLARE_ACCOUNT_ID }}
+      - name: Activate league version without changing DNS or routes
+        if: inputs.target == 'production' && inputs.app == 'liga'
+        run: node scripts/ci-release.mjs
+        env:
+          SPLIT_RELEASE_APP: liga
+          ROLLBACK: ${{ inputs.rollback }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.LIGA_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 8c9d0529867fc6468d87049f14912002
+      - name: Activate portal after verifying league routing
+        if: inputs.target == 'production' && inputs.app == 'portal'
+        run: node scripts/ci-release.mjs
+        env:
+          SPLIT_RELEASE_APP: portal
+          ROLLBACK: ${{ inputs.rollback }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 8c9d0529867fc6468d87049f14912002
+  verify:
+    needs: deploy
+    if: inputs.target == 'production' && needs.deploy.result == 'success'
+    uses: ./.github/workflows/verify-production.yml

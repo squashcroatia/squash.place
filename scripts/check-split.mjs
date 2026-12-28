@@ -32,6 +32,7 @@ async function render(worker,url){
   assert.ok([200,302].includes(res.status),url+" "+res.status+" "+body.slice(0,200));
   if(res.status===200 && url===liga+"/admin/")checkAdminResponse(res.headers,body);
   if(url===liga+"/")assert.ok(body.includes("Ana Test"));
+  if(url===liga+"/" && worker!==legacy)assert.equal(res.headers.get("x-squash-app"),"liga");
   if(url===portal+"/")assert.ok(body.includes("Test squash"));
   if(res.status===200 && [portal+"/",liga+"/",liga+"/?prikaz=rezultati"].includes(url)){
     const dir=worker===legacy?"production-dist":"split-dist/"+(url.startsWith(liga)?"liga":"portal")+"-production";

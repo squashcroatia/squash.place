@@ -5,7 +5,13 @@ import {setTimeout as wait} from "node:timers/promises";
 
 const {GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_SHA,GITHUB_REF,GITHUB_EVENT_NAME,
   GITHUB_STEP_SUMMARY,CLOUDFLARE_API_TOKEN,CLOUDFLARE_ACCOUNT_ID,ROLLBACK} = process.env;
-const name="squash-place-production";
+const app=process.env.SPLIT_RELEASE_APP;
+assert.ok(!app || app==="portal" || app==="liga");
+const name=app==="liga"?"squash-liga":"squash-place-production";
+if(app) {
+  assert.equal(GITHUB_EVENT_NAME,"workflow_dispatch");
+  assert.equal(CLOUDFLARE_ACCOUNT_ID,"8c9d0529867fc6468d87049f14912002");
+}
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 assert.equal(GITHUB_ACTIONS,"true");
 assert.equal(GITHUB_REPOSITORY,"squashcroatia/squash.place");
@@ -38,8 +44,22 @@ const previous=before.versions[0].version_id;
 assert.match(previous,uuid);
 appendFileSync(GITHUB_STEP_SUMMARY,"Prethodna verzija: `"+previous+"`\n\n");
 let id=ROLLBACK;
-const cfg=["--config",ROLLBACK?"wrangler.production.jsonc":"production-dist/server/wrangler.json"];
-assert.equal(JSON.parse(readFileSync(cfg[1],"utf8")).name,name);
+const cfg=["--config",app?"release/server/wrangler.json":ROLLBACK?"wrangler.production.jsonc":"production-dist/server/wrangler.json"];
+const config=JSON.parse(readFileSync(cfg[1],"utf8"));
+assert.equal(config.name,name);
+if(app){
+  assert.equal(config.workers_dev,false);
+  assert.equal(config.preview_urls,false);
+  assert.deepEqual(config.routes,[{pattern:app==="liga"?"liga.squash.place/*":"squash.place/*",zone_name:"squash.place"}]);
+  if(app==="portal")assert.deepEqual(config.send_email,[{name:"CONTACT_EMAIL",destination_address:"contact@squash.place"}]);
+}
+async function ensureLeagueRoute(){
+  const res=await fetch("https://liga.squash.place/",{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000)});
+  assert.equal(res.status,200);
+  assert.equal(res.headers.get("x-squash-app"),"liga","Zasebna liga mora biti aktivna prije prijelaza portala.");
+  assert.ok((await res.text()).includes("Prikazi rezultate"));
+}
+if(app==="portal"&&!ROLLBACK)await ensureLeagueRoute();
 if (id) {
   assert.ok(history.some(d=>d.versions.some(v=>v.version_id===id && v.percentage===100)),"Verzija nije pronađena u povijesti punih objava.");
 } else {
@@ -47,6 +67,7 @@ if (id) {
   id=output.match(/Worker Version ID:\s*([a-f0-9-]+)/i)?.[1];
   assert.match(id,uuid);
 }
+if(app==="portal"&&!ROLLBACK)await ensureLeagueRoute();
 assert.equal((await deployments())[0].id,before.id,"Produkcija se promijenila tijekom pripreme.");
 if(id!==previous)cli(["versions","deploy",id+"@100%",...cfg,"--message",(ROLLBACK?"Rollback ":"Release ")+GITHUB_SHA,"--yes"]);
 for(let i=0;;i++){
