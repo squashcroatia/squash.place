@@ -4,7 +4,7 @@ import {createPublishedCache} from "../src/published-cache.js";
 import {leagueConfig,leagueOrigin} from "../src/league-config.js";
 import {forPage} from "../src/sanity.js";
 import {standings} from "../src/league.js";
-import {monthlyStandings} from "../src/league-admin/standings.ts";
+import {adminStandings} from "../src/league-admin/standings.ts";
 
 test("Preview is isolated and defaults to test",()=>{
   assert.equal(leagueOrigin,leagueConfig(false).leagueOrigin);
@@ -39,7 +39,7 @@ test("Admin and public points agree for both orientations and unplayed fixtures"
     const games=[{month_id:1,a:1,b:2,sets}];
     const visible=standings([{id:1,month:"2026-12-01",league:1}],entries,players,games);
     const fields=({id,points,played,wins,setsWon,setsLost,pointsWon,pointsLost})=>[id,points,played,wins,setsWon,setsLost,pointsWon,pointsLost];
-    assert.deepEqual(monthlyStandings(1,players,entries,games).map(fields),visible.groups[0].rows.map(fields));
+    assert.deepEqual(adminStandings([{id:1,month:"2026-12-01",league:1}],players,entries,games).groups.get(1).map(fields),visible.groups[0].rows.map(fields));
   }
 });
 
@@ -50,4 +50,11 @@ test("Points, match difference, sets and points difference break ties in order",
     assert.ok(compareRows({...base,[field]:base[field]+1},base)<0);
   }
   assert.equal(compareRows(base,{...base}),0);
+});
+
+import {collectPages} from "../src/league-data.js";
+test("Both data clients collect every page and reject partial errors",async()=>{
+  const data=Array.from({length:1001},(_,i)=>i);
+  assert.deepEqual(await collectPages(async(offset,size)=>data.slice(offset,offset+size)),data);
+  await assert.rejects(collectPages(async offset=>offset?null:data.slice(0,500)));
 });

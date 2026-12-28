@@ -4,13 +4,15 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { movementStatus, orientMatch } from "./profileStats";
-import {db,all} from "./database";
+import {beginSession, forgetSession, remaining, watchSession} from "./session";
+import {db,all,authKey} from "./database";
 import type {Contact, Player, Month, Entry, Match} from "./models";
 import {adminTranslations} from "./translations";
-import {monthlyStandings} from "./standings";
-import {season as activeSeason, coefficients as leagueCoefficients, weightedPoints,compareRows} from "../scoring.js";
+import {adminStandings} from "./standings";
+import {season as activeSeason, compareRows} from "../scoring.js";
 import { hub, production } from "../domains.js";
 import en from "./en.json";
 import { ScoreForm } from "./ScoreForm";
@@ -78,6 +80,29 @@ function App() {
   const [adminView, setAdminView] = useState("players");
 
   const loadVersion = useRef(0);
+  const expiring = useRef(false);
+  function expire() {
+    if (expiring.current) return;
+    expiring.current = true;
+    loadVersion.current++;
+    A(false);
+    setSignedIn(false);
+    setContacts([]);
+    document.body.hidden = true;
+    const reset = () => {
+      forgetSession();
+      sessionStorage.removeItem(authKey);
+      sessionStorage.removeItem(authKey + "-user");
+      window.location.replace(window.location.pathname);
+    };
+    // Lock the page even if the network is down during sign-out.
+    const fallback = window.setTimeout(reset, 2500);
+    const finish = () => { window.clearTimeout(fallback); reset(); };
+    void db.auth.signOut({scope:"local"}).then(finish, finish);
+  }
+  useEffect(() => {
+    if (signedIn) return watchSession(expire);
+  }, [signedIn]);
   async function load(background = false) {
     const version = ++loadVersion.current;
     if (!background) U(true);
@@ -86,6 +111,7 @@ function App() {
         data: { session },
       } = await db.auth.getSession();
       if (version !== loadVersion.current) return;
+      if (session && !remaining()) return expire();
       setSignedIn(Boolean(session));
       if (!session) {
         A(false);
@@ -131,6 +157,7 @@ function App() {
     void load();
     const sub = db.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
+        forgetSession();
         loadVersion.current++;
         A(false);
         setContacts([]);
@@ -162,8 +189,9 @@ function App() {
       .map((m) => m.id),
   );
   const seasonal = tab === "Sezona";
+  const {groups,seasonRank} = adminStandings(months.filter(m=>seasonIds.has(m.id)),players,entries,matches);
   function standings(id: number) {
-    return monthlyStandings(id,players,entries,matches);
+    return groups.get(id) ?? adminStandings(months.filter(m=>m.id===id),players,entries,matches).groups.get(id) ?? [];
   }
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Europe/Zagreb",
@@ -172,48 +200,6 @@ function App() {
     day: "2-digit",
   }).format(new Date());
   const currentMonth = today.slice(0, 7);
-  const totals = new Map<
-    number,
-    {
-      id: number;
-      name: string;
-      points: number;
-      months: number;
-      played: number;
-      wins: number;
-      sw: number;
-      sl: number;
-      pw: number;
-      pl: number;
-    }
-  >();
-  for (const m of months.filter((m) => seasonIds.has(m.id))) {
-    standings(m.id).forEach((p) => {
-      const row = totals.get(p.id) ?? {
-        id: p.id,
-        name: p.name,
-        points: 0,
-        months: 0,
-        played: 0,
-        wins: 0,
-        sw: 0,
-        sl: 0,
-        pw: 0,
-        pl: 0,
-      };
-      const coefficient = leagueCoefficients[m.league - 1];
-      if (coefficient === undefined) return;
-      row.points = weightedPoints(row.points,p.points,coefficient);
-      row.months++;
-      row.played += p.played;
-      row.wins += p.wins;
-      row.sw += p.sw;
-      row.sl += p.sl;
-      row.pw += p.pw;
-      row.pl += p.pl;
-      totals.set(p.id, row);
-    });
-  }
   const activity = new Map<number, number>();
   for (const g of matches) {
     if (!seasonIds.has(g.month_id) || !g.sets.length) continue;
@@ -306,16 +292,7 @@ function App() {
       : [];
   const rank = standings(selected);
 
-  const seasonRank = [...totals.values()].sort(
-    (a, b) => b.points - a.points || a.name.localeCompare(b.name, "hr"),
-  );
-  const seasonPositionById = new Map<number, number>();
-  let sharedPlace = 1;
-  seasonRank.forEach((player, index) => {
-    if (index > 0 && seasonRank[index - 1].points !== player.points)
-      sharedPlace = index + 1;
-    seasonPositionById.set(player.id, sharedPlace);
-  });
+  const seasonPositionById = new Map(seasonRank.map(p=>[p.id,p.place]));
   function orderLeagueRows(rows: ReturnType<typeof standings>) {
     return [...rows].sort((a,b) =>
       compareRows(a,b) ||
@@ -591,10 +568,7 @@ function App() {
   );
   return (
     <>
-      <header>
-        <a className="site-brand" href={hub}>
-          LIGA ZAVRTNICA
-        </a>
+      {createPortal(<>
         <a href={hub}>{tr("Javni prikaz")}</a>
         <button
           className="language-toggle"
@@ -618,7 +592,7 @@ function App() {
             {tr("Odjavi se")}
           </button>
         )}
-      </header>
+      </>, document.getElementById("admin-actions")!)}
       <main>
         <h1>{tr("Administracija lige")}</h1>
         {!production && (
@@ -649,6 +623,9 @@ function App() {
                     db.auth.signInWithPassword({
                       email: field(f, "email"),
                       password: String(f.get("password")),
+                    }).then(result => {
+                      if (result.data.session) beginSession();
+                      return result;
                     }),
                   ),
               )}
@@ -1718,4 +1695,4 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("admin-content")!).render(<App />);

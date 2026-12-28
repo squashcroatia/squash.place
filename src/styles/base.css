@@ -1,0 +1,25 @@
+/* Central European glyphs use the smaller Inter subset. Keep Fontsource
+   for Latin, extended names and other scripts. See public/inter-LICENSE.txt. */
+@font-face {
+  font-family: "Inter Central";
+  src: url("./inter-central.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-017F;
+}
+:root {
+  color-scheme: light;
+  --ink: #101419;
+  --muted: #59616c;
+  --line: #dfe3e8;
+  --volt: #c1fb38;
+  --soft: #f5f7f8;
+  --radius: 16px;
+  --gap: clamp(24px, 3.2vw, 48px);
+  font-family: "Inter Central", "Inter Variable", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+  text-underline-offset: .2em;
+}

@@ -7,11 +7,14 @@ import { leagueConfig } from "../src/league-config.js";
 const origin=new URL(process.argv[2] || "http://localhost:8787").origin;
 const production=origin==="https://liga.squash.place";
 const {leagueOrigin:database}=leagueConfig(production);
-assert.ok(production || /^https:\/\/(?:[a-z0-9-]+-)?squash-place\.squashcroatia\.workers\.dev$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin));
+const splitStage=origin==="https://squash-liga-staging.squashcroatia.workers.dev";
+assert.ok(!splitStage || (process.argv.includes("--built") && process.argv.includes("--split")));
+assert.ok(splitStage || production || /^https:\/\/(?:[a-z0-9-]+-)?squash-place\.squashcroatia\.workers\.dev$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin));
 const browser=await chromium.launch({channel:"chrome"});
 const page=await browser.newPage({serviceWorkers:"block", viewport:{width:375,height:812}});
 page.setDefaultTimeout(7500);
-const local = process.argv.includes("--built") ? localWorker(production?"production-dist/server":"worker-dist/server") : null;
+const builtDir=splitStage?"split-dist/liga-staging":process.argv.includes("--split")?"split-dist/liga-production":production?"production-dist":"worker-dist";
+const local = process.argv.includes("--built") ? localWorker(builtDir+"/server") : null;
 const failures=[],writes=[],reads=[];
 const tables={
   players:[{id:1,name:"Ana Test"},{id:2,name:"Ivan Test"}],
@@ -27,12 +30,12 @@ await page.route("**/*",async route=>{
   const req=route.request(),url=new URL(req.url()),path=url.pathname,method=req.method();
   if(url.origin===origin && method==="GET") {
     if(!local)return route.continue();
-    if(path===(production?"/admin/":"/lige/zavrtnica/admin/")){
+    if(path===(production||splitStage?"/admin/":"/lige/zavrtnica/admin/")){
       const res=await local.dispatchFetch(url.href);
       return route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:await res.text()});
     }
     if(!/^\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.(?:js|css|woff2|svg|webp|png)$/.test(path))return route.abort();
-    return route.fulfill({path:(production?"production-dist/client":"worker-dist/client")+path});
+    return route.fulfill({path:(builtDir+"/client")+path});
   }
   const ok=json=>route.fulfill({json,headers:{"access-control-allow-origin":origin}});
   if(url.origin===database){
@@ -65,7 +68,7 @@ const login=async()=>{
 };
 const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Preširok prikaz na mobitelu");
 try {
-  const response=await page.goto(origin+(production?"/admin/":"/lige/zavrtnica/admin/"));
+  const response=await page.goto(origin+(production||splitStage?"/admin/":"/lige/zavrtnica/admin/"));
   assert.equal(response.status(),200);
   // Playwright joins repeated headers (e.g. Server-Timing) with newlines.
   // Read only the fields under test without re-parsing unrelated values.
@@ -116,6 +119,20 @@ try {
   assert.equal(tables.months[0].month,"2027-01-01");
   await button("Odjavi se").click();
   await button("Prijavi se").waitFor();
+  // Backdate only the local test clock. Focus must not revive an expired session.
+  for (const [age,inactive] of [[31,31],[481,1]]) {
+    await login();
+    if(!production)await button("Otvori administraciju testne lige").click();
+    await button("Odjavi se").waitFor();
+    await page.evaluate(([age,inactive])=>{
+      const now=Date.now();
+      sessionStorage.setItem("zavrtnica-admin-clock-v1",JSON.stringify([now-age*60000,now-inactive*60000]));
+      window.dispatchEvent(new Event("focus"));
+    },[age,inactive]);
+    await button("Prijavi se").waitFor();
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem("zavrtnica-admin-clock-v1")),null);
+  }
+  console.log("OK session expiry: 30 minutes idle and 8 hours absolute");
   assert.deepEqual(failures,[]);
   console.log("OK · prijava, ovlasti, sastavi, igrači, pregledi, provjera setova, unos, izmjena, brisanje, odjava · simulirana baza");
 } catch(e) {

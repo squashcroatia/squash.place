@@ -1,5 +1,8 @@
 ---
+import "@fontsource-variable/inter";
+import "../../../styles/base.css";
 import "../../../league-admin/style.css";
+import {hub} from "../../../domains.js";
 ---
 <!doctype html>
 <html lang="hr">
@@ -11,15 +14,21 @@ import "../../../league-admin/style.css";
     <title>Administracija Lige Zavrtnica — Squash.place</title>
   </head>
   <body>
-    <div id="root">Učitavanje administracije lige…</div>
+    <div id="root">
+      <header>
+        <a class="site-brand" href={hub}>LIGA ZAVRTNICA</a>
+        <div id="admin-actions" class="header-actions"></div>
+      </header>
+      <div id="admin-content">Učitavanje administracije lige…</div>
+    </div>
     <noscript>Za prijavu je potrebno uključiti JavaScript.</noscript>
     <script>
       if (import.meta.env.PORTAL_LIVE) {
         import("../../../league-admin/main.tsx").catch(()=>{
-          document.getElementById("root")!.textContent="Učitavanje nije uspjelo. Osvježite stranicu.";
+          document.getElementById("admin-content")!.textContent="Učitavanje nije uspjelo. Osvježite stranicu.";
         });
       } else {
-        document.getElementById("root")!.textContent="Administracija je dostupna samo na mrežnom izdanju portala.";
+        document.getElementById("admin-content")!.textContent="Administracija je dostupna samo na mrežnom izdanju portala.";
       }
     </script>
   </body>

@@ -92,7 +92,7 @@ jobs:
     name: ${{ inputs.rollback && format('Povrat na {0}', inputs.rollback) || 'Objava na squash.place i liga.squash.place' }}
     needs: [checks, staging]
     if: >-
-      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      always() && !cancelled() && vars.SPLIT_RELEASES_ENABLED != 'true' && github.ref == 'refs/heads/main' &&
       github.repository == 'squashcroatia/squash.place' &&
       ((github.event_name == 'workflow_dispatch' && inputs.rollback != '') ||
       (github.event_name != 'pull_request' && needs.checks.result == 'success' && needs.staging.result == 'success'))

@@ -1,0 +1,89 @@
+name: Independent Astro releases
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/**'
+      - 'src/**'
+      - 'scripts/**'
+      - '.github/workflows/split.yml'
+      - 'package*.json'
+      - 'astro*.mjs'
+  workflow_dispatch:
+    inputs:
+      app:
+        type: choice
+        options: [portal, liga]
+        required: true
+      target:
+        type: choice
+        options: [check, staging, production]
+        default: check
+        required: true
+permissions:
+  contents: read
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+jobs:
+  build:
+    if: github.repository == 'squashcroatia/squash.place' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:content
+          node --test scripts/seo.test.mjs scripts/backup.test.mjs
+          npm run typecheck:admin
+          npm run build:production
+          npm run build:portal -- --production
+          npm run build:liga -- --production
+          node scripts/check-split.mjs
+          node scripts/check-admin.mjs https://liga.squash.place --built --split
+      - if: inputs.target == 'staging'
+        run: npm run build:${{ inputs.app }}
+      - if: github.event_name == 'pull_request' || inputs.target == 'check'
+        run: |
+          npm run build:portal
+          npm run build:liga
+          node scripts/check-admin.mjs https://squash-liga-staging.squashcroatia.workers.dev --built --split
+      - if: github.event_name == 'workflow_dispatch' && inputs.target != 'check'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: split-release
+          path: split-dist/${{ inputs.app }}-${{ inputs.target }}/
+          include-hidden-files: true
+          retention-days: 2
+          if-no-files-found: error
+  deploy:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.target == 'staging' || (inputs.target == 'production' && vars.SPLIT_RELEASES_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    concurrency: squash-place-${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: split-release
+          path: release
+      - run: npm ci --prefix .github/tools --ignore-scripts --no-audit --no-fund
+      - run: node scripts/ci-github.mjs current
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: .github/tools/node_modules/.bin/wrangler deploy --config release/server/wrangler.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.SPLIT_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.SPLIT_CLOUDFLARE_ACCOUNT_ID }}

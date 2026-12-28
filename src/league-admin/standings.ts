@@ -1,13 +1,12 @@
-import type {Player,Entry,Match} from "./models";
-import {emptyStats,record,compareRows} from "../scoring.js";
+import type {Player,Entry,Match,Month} from "./models";
+import {standings} from "../standings.js";
 
-export function monthlyStandings(id:number,players:Player[],entries:Entry[],matches:Match[]){
-  const roster=new Set(entries.filter(e=>e.month_id===id).map(e=>e.player_id));
-  const games=matches.filter(g=>g.month_id===id && g.sets.length && roster.has(g.a) && roster.has(g.b));
-  return players.filter(p=>roster.has(p.id)).map(p=>{
-    const stats=emptyStats();
-    let points=0;
-    for(const g of games) if(g.a===p.id || g.b===p.id) points+=record(stats,g,p.id);
-    return {...p,...stats,points,sw:stats.setsWon,sl:stats.setsLost,pw:stats.pointsWon,pl:stats.pointsLost};
-  }).sort((a,b)=>compareRows(a,b)||a.name.localeCompare(b.name,"hr"));
+type Row = Player & {points:number;played:number;wins:number;setsWon:number;setsLost:number;pointsWon:number;pointsLost:number;place:number};
+const display = (p:Row) => ({...p,sw:p.setsWon,sl:p.setsLost,pw:p.pointsWon,pl:p.pointsLost});
+
+// Only published months contribute to seasonal points. Drafts remain editable.
+export function adminStandings(months:Month[],players:Player[],entries:Entry[],matches:Match[]){
+  const result = standings(months,entries,players,matches) as {groups:{id:number;rows:Row[]}[];table:Row[]};
+  const groups = new Map(result.groups.map(g=>[g.id,g.rows.map(display)]));
+  return {groups,seasonRank:result.table.map(display)};
 }

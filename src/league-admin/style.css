@@ -1,13 +1,5 @@
 :root {
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-  color: #182c35;
-  background: #f3f6f8;
+  background: var(--soft);
   font-synthesis: none;
 }
 * {
@@ -21,9 +13,9 @@ a {
   color: inherit;
 }
 header {
-  background: #102d38;
+  background: var(--ink);
   color: white;
-  border-bottom: 3px solid #b6eb61;
+  border-bottom: 3px solid var(--volt);
   padding: 1rem max(1rem, calc((100vw - 1240px) / 2));
   display: flex;
   align-items: center;
@@ -38,7 +30,7 @@ header > a:first-child {
   letter-spacing: 0.08em;
   margin-right: auto;
 }
-header > a:nth-child(2) {
+header .header-actions > a {
   font-size: 0.85rem;
   color: #d1e3e6;
 }
@@ -60,7 +52,7 @@ header .logout {
 }
 .language-switch button.selected {
   background: white;
-  color: #102d38;
+  color: var(--ink);
   border-color: white;
 }
 header .logout {
@@ -605,7 +597,7 @@ tr.inactive td a {
     font-size: 1.4rem;
     line-height: 1;
   }
-  header > a:nth-child(2) {
+  header .header-actions > a {
     display: none;
   }
   .mobile-navigation:not([hidden]) {

@@ -19,3 +19,7 @@ test-results/
 *.pem
 *.key
 /docs/prijedlozi/
+
+split-dist/
+*.age
+*.dump
