@@ -57,7 +57,7 @@ async function ensureLeagueRoute(){
   const res=await fetch("https://liga.squash.place/",{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000)});
   assert.equal(res.status,200);
   assert.equal(res.headers.get("x-squash-app"),"liga","Zasebna liga mora biti aktivna prije prijelaza portala.");
-  assert.ok((await res.text()).includes("Prikazi rezultate"));
+  assert.ok((await res.text()).includes("Prika\u017ei rezultate"),"Nedostaje prikaz rezultata lige.");
 }
 if(app==="portal"&&!ROLLBACK)await ensureLeagueRoute();
 if (id) {
