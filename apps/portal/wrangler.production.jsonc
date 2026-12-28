@@ -1,5 +1,5 @@
 {
-  "name": "squash-portal",
+  "name": "squash-place-production",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_flags": [
     "nodejs_compat"

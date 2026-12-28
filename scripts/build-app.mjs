@@ -16,7 +16,7 @@ try {
 }
 const dir="split-dist/"+app+(live?"-production":"-staging");
 const config=JSON.parse(readFileSync(dir+"/server/wrangler.json"));
-assert.equal(config.name,"squash-"+app+(live?"":"-staging"));
+assert.equal(config.name,live && app==="portal"?"squash-place-production":"squash-"+app+(live?"":"-staging"));
 assert.deepEqual(config.routes??[],live?JSON.parse(readFileSync("apps/"+app+"/wrangler.production.jsonc")).routes:[]);
 assert.equal(config.workers_dev,!live);
 if(live && app==="portal"){
