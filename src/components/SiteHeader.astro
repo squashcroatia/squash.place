@@ -12,6 +12,7 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
 const historyPath = "/vijesti/kako-je-nastao-squash/";
 const guideLinks = [
   { href: "/za-pocetnike/", label: "Squash za početnike" },
+  { href: "/vijesti/loptice-za-squash/", label: "Loptice za squash" },
   { href: historyPath, label: "Kako je nastao squash" },
 ];
 const sections = [
@@ -63,7 +64,7 @@ const directory = "/hrvatska/squash-tereni/";
         <summary class:list={[{ active: guideLinks.some(link => link.href === path) }]}>Squash vodič <Icon name="down" size={15}/></summary>
         <ul>
           {guideLinks.map(({href, label}) => (
-            <li><a href={!import.meta.env.PORTAL_LIVE && href === historyPath ? "https://squash.place" + href : href}
+            <li><a href={!import.meta.env.PORTAL_LIVE && href.startsWith("/vijesti/") ? "https://squash.place" + href : href}
               aria-current={path === href ? "page" : undefined}>{label}</a></li>
           ))}
         </ul>
