@@ -106,7 +106,9 @@ try {
   await menu.click();
   const guide=page.locator("#rubrike details").filter({hasText:"Squash vodič"});
   await guide.locator("summary").click();
-  assert.deepEqual(await guide.locator("a").allTextContents(),["Squash za početnike","Kako je nastao squash"]);
+  assert.deepEqual(await guide.locator("a").allTextContents(),["Squash za početnike","Loptice za squash","Kako je nastao squash"]);
+  const balls=guide.getByRole("link",{name:"Loptice za squash",exact:true});
+  assert.equal(await balls.getAttribute("href"),"/vijesti/loptice-za-squash/");
   const history=guide.getByRole("link",{name:"Kako je nastao squash"});
   assert.equal(await history.getAttribute("href"),"/vijesti/kako-je-nastao-squash/");
   await history.click();
